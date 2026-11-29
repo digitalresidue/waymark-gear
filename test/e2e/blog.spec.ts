@@ -141,7 +141,7 @@ test('a published post: cards on /blog, the post with live gear cards, tags, fee
     await o.context().close();
 });
 
-test('the editor: write, paste a gear link for a live card, add a picture, publish', async ({ browser }, testInfo) => {
+test('the editor: write, paste a gear link for a live card, add a picture, publish', async ({ browser, browserName }, testInfo) => {
     test.setTimeout(90000);
     const o = await owner(browser, testInfo.workerIndex);
     const tag = `ed${Date.now().toString(36)}${testInfo.workerIndex}`;
@@ -159,11 +159,20 @@ test('the editor: write, paste a gear link for a live card, add a picture, publi
     await o.keyboard.press('Enter');
 
     // A gear link pasted on its own: a live gear card; then a comparison.
-    const paste = async (text: string) => body.evaluate((el, t) => {
-        const data = new DataTransfer();
-        data.setData('text/plain', t);
-        el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-    }, text);
+    // Firefox ignores clipboard data on a made-up paste event, so there the
+    // toolbar's gear button (which asks for the link) puts them in.
+    const paste = async (text: string) => {
+        if (browserName === 'firefox') {
+            o.once('dialog', (d) => d.accept(text));
+            await o.getByTestId('tool-gear').click();
+            return;
+        }
+        await body.evaluate((el, t) => {
+            const data = new DataTransfer();
+            data.setData('text/plain', t);
+            el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+        }, text);
+    };
     await paste(url(`/g/${one}`));
     await expect(o.getByTestId('editor-gear-card')).toHaveCount(1);
     await expect(o.getByTestId('editor-gear-item')).toContainText(`Shelter One ${tag}`);
