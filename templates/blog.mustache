@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html class="lp" lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>{{pageTitle}} — Waymark Gear</title>
+        <meta name="description" content="{{metaDescription}}">
+        <link rel="canonical" href="{{deployUrl}}{{canonicalPath}}">
+        {{#prevPath}}<link rel="prev" href="{{deployUrl}}{{prevPath}}">{{/prevPath}}
+        {{#nextPath}}<link rel="next" href="{{deployUrl}}{{nextPath}}">{{/nextPath}}
+        <link rel="alternate" type="application/rss+xml" title="Waymark Gear blog" href="{{deployUrl}}/blog/rss.xml">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Waymark Gear">
+        <meta property="og:title" content="{{pageTitle}}">
+        <meta property="og:description" content="{{metaDescription}}">
+        <meta property="og:url" content="{{deployUrl}}{{canonicalPath}}">
+        {{#ogImage}}<meta property="og:image" content="{{ogImage}}">
+        <meta name="twitter:card" content="summary_large_image">{{/ogImage}}
+        <script type="application/ld+json" nonce="{{{cspNonce}}}">{{{structuredData}}}</script>
+        {{{styles}}}
+        <link rel="icon" href="/favicon.png" />
+        <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <script nonce="{{{cspNonce}}}">
+            (function () {
+                try {
+                    var t = localStorage.getItem('lpTheme');
+                    if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+                } catch (e) { /* storage blocked; the media query decides */ }
+            }());
+        </script>
+    </head>
+    <body class="wgProfilePage wgBlogPage">
+        {{> siteHeader}}
+
+        <main id="wgMain" tabindex="-1" class="wgPage wgBlog">
+            <header class="wgBlogHead">
+                <p class="wgTrailKicker">{{kicker}}</p>
+                <h1 class="wgBlogTitle" data-testid="blog-heading">{{heading}}</h1>
+                {{#lede}}<p class="wgBlogLede">{{lede}}</p>{{/lede}}
+                {{#tags.length}}
+                <nav class="wgBlogTags" aria-label="{{tagsLabel}}" data-scroll-row data-testid="blog-tags">
+                    <a href="/blog" class="wgBlogTagChip" {{^tagSlug}}aria-current="page"{{/tagSlug}}>{{allLabel}}</a>
+                    {{#tags}}<a href="/blog/tag/{{slug}}" class="wgBlogTagChip" {{#on}}aria-current="page"{{/on}}>{{tag}}</a>{{/tags}}
+                </nav>
+                {{/tags.length}}
+            </header>
+
+            {{#featured}}
+            <article class="wgBlogFeatured" data-testid="blog-featured">
+                <a class="wgBlogFeaturedMedia" href="/blog/{{slug}}" tabindex="-1" aria-hidden="true">
+                    {{#image}}<img src="{{image}}" alt="" width="800" height="600" fetchpriority="high">{{/image}}
+                    {{^image}}<span class="wgBlogNoImage"></span>{{/image}}
+                    {{#tag}}<span class="wgBlogMediaTag">#{{tag}}</span>{{/tag}}
+                </a>
+                <div class="wgBlogFeaturedBody">
+                    <h2 class="wgBlogFeaturedTitle"><a href="/blog/{{slug}}">{{title}}</a></h2>
+                    {{#excerpt}}<p class="wgBlogFeaturedExcerpt">{{excerpt}}</p>{{/excerpt}}
+                    <div class="wgBlogByline">
+                        {{#author}}
+                        {{#avatar}}<img class="wgBlogAvatar" src="{{avatar}}" alt="" width="48" height="48" loading="lazy">{{/avatar}}
+                        {{^avatar}}<span class="wgBlogAvatar wgBlogAvatarInitial" aria-hidden="true">{{initial}}</span>{{/avatar}}
+                        {{/author}}
+                        <span class="wgBlogBylineText">
+                            {{#author}}<span class="wgBlogBylineName">{{byLabel}}</span>{{/author}}
+                            <span class="wgBlogBylineMeta"><time datetime="{{dateIso}}">{{dateText}}</time> · {{minutesText}}</span>
+                        </span>
+                        <span class="wgBlogActions">
+                            <button type="button" class="wgBlogShare" data-blog-share="{{deployUrl}}/blog/{{slug}}" data-share-title="{{title}}" aria-label="{{shareLabel}}">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l6 6-6 6" /><path d="M21 11h-8a8 8 0 0 0-8 8v1" /></svg>
+                            </button>
+                            <a class="wgBlogRead" href="/blog/{{slug}}" aria-label="{{readLabel}}: {{title}}">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></svg>
+                            </a>
+                        </span>
+                    </div>
+                </div>
+            </article>
+            {{/featured}}
+
+            {{#posts.length}}
+            <ul class="wgBlogGrid" data-testid="blog-grid">
+                {{#posts}}
+                <li>
+                    <article class="wgBlogCard" data-testid="blog-card">
+                        <a class="wgBlogCardMedia" href="/blog/{{slug}}" tabindex="-1" aria-hidden="true">
+                            {{#image}}<img src="{{image}}" alt="" width="800" height="500" loading="lazy" decoding="async">{{/image}}
+                            {{^image}}<span class="wgBlogNoImage"></span>{{/image}}
+                        </a>
+                        <div class="wgBlogCardBody">
+                            <p class="wgBlogCardMeta">
+                                {{#tag}}<a class="wgBlogTag wgBlogTone{{tagTone}}" href="/blog/tag/{{tagSlug}}">{{tag}}</a>{{/tag}}
+                                <span>{{publishedText}}</span>
+                            </p>
+                            <h2 class="wgBlogCardTitle"><a href="/blog/{{slug}}">{{title}}</a></h2>
+                            {{#excerpt}}<p class="wgBlogCardExcerpt">{{excerpt}}</p>{{/excerpt}}
+                            <a class="wgBlogCardRead" href="/blog/{{slug}}" aria-label="{{readLabel}}: {{title}}">{{readLabel}}</a>
+                        </div>
+                    </article>
+                </li>
+                {{/posts}}
+            </ul>
+            {{/posts.length}}
+
+            {{#empty}}
+            <p class="wgBlogEmpty" data-testid="blog-empty">{{empty}}</p>
+            {{/empty}}
+
+            {{#pager}}
+            <nav class="wgBlogPager" aria-label="{{pagesLabel}}">
+                {{#prevPath}}<a class="wgBtn wgBtnGhost" href="{{prevPath}}" rel="prev">← {{newerLabel}}</a>{{/prevPath}}
+                <span class="wgMuted">{{pageText}}</span>
+                {{#nextPath}}<a class="wgBtn wgBtnGhost" href="{{nextPath}}" rel="next">{{olderLabel}} →</a>{{/nextPath}}
+            </nav>
+            {{/pager}}
+        </main>
+        {{{scripts}}}
+        {{> siteFooter}}
+    </body>
+</html>

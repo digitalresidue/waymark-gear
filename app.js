@@ -21,7 +21,7 @@ import team from './server/team.js';
 import { languageMiddleware, languageRouter } from './server/i18n.js';
 import headTags, { injectHeadTags, loadHeadTags } from './server/head-tags.js';
 import { scheduleImageCleanup } from './server/image-gc.js';
-import { scheduleSitemap } from './server/sitemap.js';
+import { scheduleSitemap, buildSitemap } from './server/sitemap.js';
 import { schedulePackUpdatePrune } from './server/activity.js';
 import { scheduleCommunityWeights } from './server/community-weights.js';
 import { backfillBoardChecks } from './server/kits.js';
@@ -29,6 +29,7 @@ import { loadLibrary } from './server/library-store.js';
 import googleAuth from './server/google.js';
 import views, { hasBuiltAssets } from './server/views.js';
 import { authRateLimit, cspNonce, securityHeaders } from './server/security.js';
+import blogRouter, { onPublicChange as onBlogChange } from './server/blog.js';
 
 // Backstop: a rejected promise that escapes a handler (e.g. a transient DB
 // error on a detached async call) would otherwise terminate the process on
@@ -156,6 +157,7 @@ app.use('/', signupOffer);
 app.use('/', uploadLimits);
 app.use('/', affiliate);
 app.use('/', brands);
+app.use('/', blogRouter);
 app.use('/', team);
 app.use('/', languageRouter);
 app.use('/', headTags);
@@ -203,6 +205,17 @@ backfillBoardChecks(loadLibrary, logger)
 
 // Once a day (and just after start): rebuild sitemap.xml.
 scheduleSitemap(knex, logger);
+
+// A blog post published, unpublished or renamed: rebuild the sitemap soon
+// (several changes in a row, once).
+let blogSitemapTimer = null;
+onBlogChange(() => {
+    clearTimeout(blogSitemapTimer);
+    blogSitemapTimer = setTimeout(() => {
+        buildSitemap(knex).catch((err) => logger.error({ message: 'sitemap rebuild after a blog change failed', err }));
+    }, 5000);
+    blogSitemapTimer.unref?.();
+});
 
 // Once a day (and just after start): catalog gear's community weights.
 scheduleCommunityWeights(logger);

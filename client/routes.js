@@ -12,6 +12,7 @@ import home from './views/home.vue';
 import explore from './views/explore.vue';
 import ownerCatalog from './views/owner-catalog.vue';
 import ownerKits from './views/owner-kits.vue';
+import ownerBlog from './views/owner-blog.vue';
 import signin from './views/signin.vue';
 import register from './views/register.vue';
 import forgotPassword from './views/forgot-password.vue';
@@ -45,6 +46,9 @@ export default [
     { path: '/kits', component: explore },
     { path: '/owner/catalog', component: ownerCatalog },
     { path: '/owner/kits', component: ownerKits },
+    { path: '/owner/blog', component: ownerBlog },
+    // The editor (and Tiptap) loads only when someone writes.
+    { path: '/owner/blog/:id', component: () => import('./views/owner-blog-edit.vue') },
     { path: '/signin', component: signin },
     { path: '/signin/reset-password', component: signin },
     { path: '/signin/forgot-username', component: signin },

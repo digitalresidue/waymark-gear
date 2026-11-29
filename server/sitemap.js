@@ -10,6 +10,7 @@
 //   /sitemaps/lists-N.xml  published lists (/r/:id)
 //   /sitemaps/people-N.xml public profiles (/@name)
 //   /sitemaps/trips-N.xml  public trip journals (/t/:id)
+//   /sitemaps/blog-N.xml   public blog posts (/blog/:slug), and their tags
 //
 // A sitemap file may hold at most 50,000 links, so each kind is split into
 // numbered files of up to 40,000, read from the database a page at a time and
@@ -26,6 +27,7 @@ import path from 'node:path';
 import config from 'config';
 
 import { exploreIndex } from '../client/utils/explore.js';
+import { tagSlug } from './blog.js';
 
 // 40,000 links a file (the limit is 50,000); a setting so tests can check the split.
 const perFile = () => Number(setting('perFile', 40000)) || 40000;
@@ -38,7 +40,7 @@ const setting = (key, fallback) => (config.has(`sitemap.${key}`) ? config.get(`s
 export const sitemapDir = () => setting('dir', path.join(os.tmpdir(), `waymark-sitemaps-${config.get('port')}`));
 
 // Pages that are always there.
-export const FIXED_PAGES = ['/', '/welcome', '/explore', '/kits', '/trails/all', '/brands', '/reviews', '/leaderboard', '/supporter', '/supporters', '/developers', '/privacy', '/terms', '/accessibility'];
+export const FIXED_PAGES = ['/', '/welcome', '/explore', '/kits', '/trails/all', '/brands', '/reviews', '/leaderboard', '/blog', '/supporter', '/supporters', '/developers', '/privacy', '/terms', '/accessibility'];
 
 const xmlEscape = (v) => String(v).replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 const urlTag = (loc, lastmod) => `<url><loc>${xmlEscape(loc)}</loc>${lastmod ? `<lastmod>${new Date(lastmod).toISOString()}</lastmod>` : ''}</url>\n`;
@@ -108,8 +110,13 @@ export async function buildSitemap(knex, { log = () => {} } = {}) {
         const categoryRows = await knex('catalog_items').where({ status: 'published' }).whereNot({ category: '' })
             .groupBy('category').select('category as name').count({ count: '*' }).catch(() => []);
         const sections = exploreIndex(categoryRows.map((r) => ({ name: r.name, count: Number(r.count) }))).filter((x) => x.count > 0);
+        // Blog topics: each tag on a public post.
+        const blogTags = await knex('blog_posts').where('status', 'published').where('published_at', '<=', knex.fn.now())
+            .distinct(knex.raw('unnest(tags) as tag')).catch(() => []);
+        const tagPages = [...new Set(blogTags.map((r) => tagSlug(r.tag)).filter(Boolean))].sort();
         const pages = [
             ...FIXED_PAGES.map((p) => urlTag(`${base}${p}`)),
+            ...tagPages.map((slug) => urlTag(`${base}/blog/tag/${slug}`)),
             ...trails.map((t) => urlTag(`${base}/trails/${t.slug}`, t.updated_at)),
             ...sections.map((x) => urlTag(`${base}/explore/${x.slug}`)),
         ];
@@ -142,6 +149,11 @@ export async function buildSitemap(knex, { log = () => {} } = {}) {
                 .orderBy('trips.id').limit(n).select('trips.id', 'trips.updated_at', 'trips.id as cursor').then(tally)
                 .catch(() => []),
             (r) => ({ loc: `${base}/t/${r.id}`, lastmod: r.updated_at })],
+            ['blog', (after, n) => knex('blog_posts').where('status', 'published').where('published_at', '<=', knex.fn.now())
+                .modify((q) => { if (after) q.where('slug', '>', after); })
+                .orderBy('slug').limit(n).select('slug', 'updated_at', 'slug as cursor').then(tally)
+                .catch(() => []),
+            (r) => ({ loc: `${base}/blog/${r.slug}`, lastmod: r.updated_at })],
         ];
         for (const [kind, fetchBatch, toUrl] of sources) {
             files.push(...await writeKind(fresh, kind, fetchBatch, toUrl));
@@ -199,7 +211,7 @@ export function scheduleSitemap(knex, logger) {
 
 /** The file to serve for /sitemap.xml or /sitemaps/<name>, or null. */
 export function sitemapFile(name) {
-    if (!/^(sitemap|pages|(gear|lists|people|trips)-\d+)\.xml$/.test(name)) return null;
+    if (!/^(sitemap|pages|(gear|lists|people|trips|blog)-\d+)\.xml$/.test(name)) return null;
     const file = path.join(sitemapDir(), name);
     return fs.existsSync(file) ? file : null;
 }

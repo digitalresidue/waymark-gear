@@ -1,0 +1,903 @@
+@import "../globals";
+
+// The blog (templates/blog.mustache, templates/blog-post.mustache).
+// Cards: one wide featured card (picture left, words right), then a grid.
+// Colours come from the theme's tokens, so dark mode follows.
+
+.wgBlog {
+    padding-bottom: 64px;
+    padding-top: 28px;
+}
+
+.wgBlogHead {
+    margin: 0 0 26px;
+}
+
+.wgBlogTitle {
+    font-family: $font-display;
+    font-size: clamp(32px, 5vw, 46px);
+    font-stretch: 112%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    margin: 4px 0 10px;
+}
+
+.wgBlogLede {
+    color: var(--lp-text-secondary);
+    font-size: 18px;
+    margin: 0 0 18px;
+    max-width: 60ch;
+}
+
+.wgBlogTags {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+}
+
+.wgBlogTagChip {
+    border: 1px solid var(--lp-border-strong);
+    border-radius: 999px;
+    color: var(--lp-text);
+    flex: none;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 14px;
+    text-decoration: none;
+
+    &:hover {
+        border-color: var(--lp-accent-green-deep);
+    }
+
+    &[aria-current] {
+        background: var(--lp-primary);
+        border-color: var(--lp-primary);
+        color: var(--lp-primary-ink);
+    }
+}
+
+// ---- the featured card --------------------------------------------------------
+
+.wgBlogFeatured {
+    background: var(--lp-surface);
+    border-radius: 28px;
+    box-shadow: var(--lp-lift-shadow);
+    display: grid;
+    gap: 8px 36px;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    margin: 0 0 40px;
+    padding: 18px;
+}
+
+.wgBlogFeaturedMedia {
+    aspect-ratio: 5 / 4;
+    background: var(--lp-surface-invert);
+    border-radius: 22px;
+    box-shadow: 0 8px 24px rgba(20, 33, 27, 0.18);
+    display: block;
+    overflow: hidden;
+    position: relative;
+
+    img {
+        display: block;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+        width: 100%;
+    }
+
+    &:hover img {
+        transform: scale(1.03);
+    }
+}
+
+// "#tag" over the picture, as on a trail sign.
+.wgBlogMediaTag {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    inset: 0 0 auto;
+    padding: 22px 26px 40px;
+    position: absolute;
+}
+
+.wgBlogNoImage {
+    background:
+        radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--lp-accent-green) 55%, transparent), transparent 60%),
+        linear-gradient(135deg, var(--lp-accent-green-deep), var(--lp-surface-invert));
+    display: block;
+    height: 100%;
+    width: 100%;
+}
+
+.wgBlogFeaturedBody {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 18px 18px 14px 0;
+}
+
+.wgBlogFeaturedTitle {
+    font-family: $font-display;
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    margin: 0 0 18px;
+
+    a {
+        color: var(--lp-text);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--lp-accent-green-deep);
+        }
+    }
+}
+
+.wgBlogFeaturedExcerpt {
+    color: var(--lp-text-secondary);
+    font-size: 18px;
+    line-height: 1.6;
+    margin: 0 0 30px;
+}
+
+.wgBlogByline {
+    align-items: center;
+    display: flex;
+    gap: 16px;
+}
+
+.wgBlogFeaturedBody .wgBlogByline {
+    margin-top: 8px;
+}
+
+.wgBlogAvatar {
+    border-radius: 50%;
+    flex: none;
+    height: 52px;
+    object-fit: cover;
+    width: 52px;
+}
+
+.wgBlogAvatarInitial {
+    align-items: center;
+    background: var(--lp-active-bg);
+    color: var(--lp-accent-green-deep);
+    display: inline-flex;
+    font-family: $font-display;
+    font-size: 22px;
+    font-weight: 700;
+    justify-content: center;
+}
+
+.wgBlogBylineText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.wgBlogBylineName {
+    font-weight: 650;
+
+    a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.wgBlogBylineMeta {
+    color: var(--lp-text-secondary);
+    font-size: 15px;
+}
+
+.wgBlogActions {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.wgBlogShare,
+.wgBlogRead {
+    align-items: center;
+    border-radius: 50%;
+    cursor: pointer;
+    display: inline-flex;
+    height: 52px;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.15s ease;
+    width: 52px;
+
+    &:hover {
+        transform: translateY(-2px);
+    }
+
+    &:focus-visible {
+        box-shadow: var(--lp-focus-ring);
+        outline: none;
+    }
+}
+
+.wgBlogShare {
+    background: var(--lp-accent);
+    border: 0;
+    color: #fff;
+
+    // "Link copied", for a moment.
+    &[data-copied]::after {
+        background: var(--lp-surface-invert);
+        border-radius: 6px;
+        color: var(--lp-text-invert);
+        content: attr(data-copied);
+        font-size: 13px;
+        padding: 4px 8px;
+        position: absolute;
+        top: calc(100% + 6px);
+        white-space: nowrap;
+    }
+}
+
+.wgBlogRead {
+    border: 1.5px solid var(--lp-text);
+    color: var(--lp-text);
+}
+
+// ---- the grid -------------------------------------------------------------------
+
+.wgBlogGrid {
+    display: grid;
+    gap: 28px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.wgBlogCard {
+    background: var(--lp-surface);
+    border-radius: 22px;
+    box-shadow: 0 1px 2px rgba(20, 33, 27, 0.06), 0 6px 20px rgba(20, 33, 27, 0.08);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 16px;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+        box-shadow: var(--lp-lift-shadow);
+        transform: translateY(-2px);
+    }
+}
+
+.wgBlogCardMedia {
+    aspect-ratio: 16 / 10;
+    background: var(--lp-surface-invert);
+    border-radius: 16px;
+    display: block;
+    overflow: hidden;
+
+    img {
+        display: block;
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+    }
+}
+
+.wgBlogCardBody {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 18px 4px 4px;
+}
+
+.wgBlogCardMeta {
+    align-items: flex-start;
+    color: var(--lp-text);
+    display: flex;
+    flex-direction: column;
+    font-size: 15px;
+    font-weight: 500;
+    gap: 8px;
+    margin: 0 0 14px;
+}
+
+.wgBlogTag {
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 3px 10px;
+    text-decoration: none;
+}
+
+// Five soft colours; a tag always gets the same one (server/blog.js toneOf).
+.wgBlogTone0 {
+    background: color-mix(in srgb, var(--lp-accent-green) 18%, transparent);
+    color: var(--lp-accent-green-deep);
+}
+
+.wgBlogTone1 {
+    background: color-mix(in srgb, var(--lp-accent) 16%, transparent);
+    color: var(--lp-accent);
+}
+
+.wgBlogTone2 {
+    background: color-mix(in srgb, var(--lp-link-blue) 16%, transparent);
+    color: var(--lp-link-blue);
+}
+
+.wgBlogTone3 {
+    background: color-mix(in srgb, var(--lp-warning-text) 16%, transparent);
+    color: var(--lp-warning-text);
+}
+
+.wgBlogTone4 {
+    background: var(--lp-surface-sunken);
+    color: var(--lp-text);
+}
+
+.wgBlogCardTitle {
+    font-family: $font-display;
+    font-size: 23px;
+    font-weight: 650;
+    line-height: 1.25;
+    margin: 0 0 12px;
+
+    a {
+        color: var(--lp-text);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--lp-accent-green-deep);
+        }
+    }
+}
+
+.wgBlogCardExcerpt {
+    -webkit-box-orient: vertical;
+    color: var(--lp-text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    line-height: 1.55;
+    margin: 0 0 22px;
+    overflow: hidden;
+}
+
+.wgBlogCardRead {
+    color: var(--lp-link-blue);
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: auto;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+        color: var(--lp-accent);
+    }
+}
+
+.wgBlogEmpty {
+    background: var(--lp-surface);
+    border: 1px dashed var(--lp-border-strong);
+    border-radius: 18px;
+    color: var(--lp-text-secondary);
+    padding: 40px;
+    text-align: center;
+}
+
+.wgBlogPager {
+    align-items: center;
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 40px;
+}
+
+// ---- a post ---------------------------------------------------------------------
+
+.wgPost {
+    margin: 0 auto;
+    max-width: 1120px;
+    padding: 28px 20px 72px;
+}
+
+.wgPostPreview {
+    background: var(--lp-warning-bg);
+    border: 1px solid var(--lp-warning-border);
+    border-radius: 10px;
+    color: var(--lp-warning-text);
+    font-weight: 600;
+    margin: 0 auto 20px;
+    max-width: 720px;
+    padding: 10px 14px;
+}
+
+.wgPostHead,
+.wgPostBody,
+.wgPostFoot {
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 720px;
+}
+
+.wgPostCrumbs {
+    color: var(--lp-text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 14px;
+
+    a {
+        color: var(--lp-accent-green-deep);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.wgPostTitle {
+    font-family: $font-display;
+    font-size: clamp(32px, 5vw, 50px);
+    font-stretch: 108%;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+    margin: 0 0 16px;
+}
+
+.wgPostDek {
+    color: var(--lp-text-secondary);
+    font-size: 21px;
+    line-height: 1.5;
+    margin: 0 0 26px;
+}
+
+.wgPostHead .wgBlogByline {
+    border-bottom: 1px solid var(--lp-border);
+    border-top: 1px solid var(--lp-border);
+    margin-bottom: 32px;
+    padding: 16px 0;
+}
+
+.wgPostHero {
+    margin: 0 auto 40px;
+    max-width: 1080px;
+
+    img {
+        aspect-ratio: 16 / 9;
+        border-radius: 24px;
+        display: block;
+        height: auto;
+        object-fit: cover;
+        width: 100%;
+    }
+}
+
+// The words: easy reading first.
+.wgPostBody {
+    font-size: 19px;
+    line-height: 1.72;
+
+    > * + * {
+        margin-top: 1.2em;
+    }
+
+    p,
+    ul,
+    ol,
+    blockquote,
+    pre,
+    figure {
+        margin-bottom: 0;
+    }
+
+    h2,
+    h3,
+    h4 {
+        font-family: $font-display;
+        letter-spacing: -0.01em;
+        line-height: 1.25;
+        margin-bottom: 0;
+        scroll-margin-top: 90px;
+    }
+
+    h2 {
+        font-size: 30px;
+        margin-top: 1.8em;
+    }
+
+    h3 {
+        font-size: 24px;
+        margin-top: 1.6em;
+    }
+
+    h4 {
+        font-size: 20px;
+        margin-top: 1.4em;
+    }
+
+    a {
+        color: var(--lp-link-blue);
+        text-decoration: underline;
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 3px;
+
+        &:hover {
+            color: var(--lp-accent);
+        }
+    }
+
+    ul,
+    ol {
+        padding-left: 1.3em;
+    }
+
+    li + li {
+        margin-top: 0.4em;
+    }
+
+    li > p {
+        margin: 0;
+    }
+
+    blockquote {
+        border-left: 4px solid var(--lp-accent);
+        color: var(--lp-text);
+        font-size: 21px;
+        font-style: italic;
+        margin-left: 0;
+        margin-right: 0;
+        padding: 2px 0 2px 22px;
+
+        p {
+            margin: 0;
+        }
+    }
+
+    code {
+        background: var(--lp-surface-sunken);
+        border-radius: 5px;
+        font-size: 0.88em;
+        padding: 2px 6px;
+    }
+
+    pre {
+        background: var(--lp-surface-invert);
+        border-radius: 14px;
+        color: var(--lp-text-invert);
+        font-size: 15px;
+        overflow-x: auto;
+        padding: 18px 20px;
+
+        code {
+            background: none;
+            padding: 0;
+        }
+    }
+
+    hr {
+        border: 0;
+        margin: 2.4em auto;
+        text-align: center;
+
+        &::before {
+            color: var(--lp-text-secondary);
+            content: "· · ·";
+            font-size: 24px;
+            letter-spacing: 0.5em;
+        }
+    }
+
+    figcaption {
+        color: var(--lp-text-secondary);
+        font-size: 15px;
+        margin-top: 10px;
+        text-align: center;
+    }
+}
+
+.wgPostImage img {
+    border-radius: 16px;
+    display: block;
+    height: auto;
+    width: 100%;
+}
+
+.wgPostVideoFrame {
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 16px;
+    overflow: hidden;
+
+    iframe {
+        border: 0;
+        height: 100%;
+        width: 100%;
+    }
+}
+
+// ---- gear cards in a post (server/blog.js gearCardHtml) --------------------------
+
+.wgPostGear,
+.wgPostCompare {
+    background: var(--lp-surface);
+    border: 1px solid var(--lp-border);
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(20, 33, 27, 0.05), 0 8px 24px rgba(20, 33, 27, 0.07);
+    font-size: 16px;
+    line-height: 1.45;
+    margin-left: -12px;
+    margin-right: -12px;
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+}
+
+.wgPostGearLink {
+    align-items: center;
+    display: grid;
+    gap: 18px;
+    grid-template-columns: 132px minmax(0, 1fr) auto;
+    padding: 16px;
+
+    &:hover .wgPostGearCta {
+        background: var(--lp-primary);
+        color: var(--lp-primary-ink);
+    }
+}
+
+.wgPostGearPhoto {
+    aspect-ratio: 1;
+    background: #fff;
+    border: 1px solid var(--lp-border);
+    border-radius: 14px;
+    display: block;
+    object-fit: contain;
+    width: 100%;
+}
+
+.wgPostGearNoPhoto {
+    font-size: 40px;
+}
+
+.wgPostGearBody {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.wgPostGearBrand {
+    color: var(--lp-text-secondary);
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.wgPostGearName {
+    font-family: $font-display;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.wgPostGearStats {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 4px;
+
+    b {
+        font-size: 18px;
+    }
+}
+
+.wgPostGearWeighed {
+    background: color-mix(in srgb, var(--lp-accent-green) 16%, transparent);
+    border-radius: 999px;
+    color: var(--lp-accent-green-deep);
+    font-size: 12px;
+    font-weight: 650;
+    padding: 2px 8px;
+}
+
+.wgPostGearSpecs {
+    color: var(--lp-text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 14px;
+    gap: 2px 14px;
+    margin-top: 4px;
+
+    i {
+        font-style: normal;
+        font-weight: 600;
+    }
+}
+
+.wgPostGearCta {
+    border: 1.5px solid var(--lp-primary);
+    border-radius: 999px;
+    color: var(--lp-primary);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 8px 14px;
+    transition: background 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+
+.wgPostCompareGrid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+    padding: 16px;
+}
+
+.wgPostCompareItem {
+    border: 1px solid var(--lp-border);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+        border-color: var(--lp-accent-green-deep);
+    }
+
+    .wgPostGearName {
+        font-size: 17px;
+    }
+
+    b {
+        font-size: 17px;
+        margin-top: 4px;
+    }
+
+    .wgPostGearWeighed {
+        align-self: flex-start;
+        margin-top: 4px;
+    }
+}
+
+.wgPostComparePhoto {
+    aspect-ratio: 4 / 3;
+    background: #fff;
+    border-radius: 10px;
+    display: block;
+    margin-bottom: 8px;
+    object-fit: contain;
+    width: 100%;
+}
+
+// No photo: a tinted tile with the initial (after the photo boxes, so it wins).
+.wgPostGearPhoto.wgPostGearNoPhoto,
+.wgPostComparePhoto.wgPostGearNoPhoto {
+    align-items: center;
+    background: var(--lp-active-bg);
+    color: var(--lp-accent-green-deep);
+    display: flex;
+    font-family: $font-display;
+    font-weight: 700;
+    justify-content: center;
+}
+
+.wgPostComparePhoto.wgPostGearNoPhoto {
+    font-size: 34px;
+}
+
+.wgPostLightest {
+    color: var(--lp-accent-green-deep);
+}
+
+.wgPostLightestTag {
+    background: var(--lp-active-bg);
+    border-radius: 999px;
+    font-family: $font-body;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    text-transform: uppercase;
+}
+
+.wgPostComparePrice {
+    color: var(--lp-text-secondary);
+    font-size: 14px;
+}
+
+.wgPostCompareCta {
+    border-top: 1px solid var(--lp-border);
+    color: var(--lp-primary) !important;
+    display: block;
+    font-weight: 700;
+    padding: 12px 16px;
+    text-align: center;
+
+    &:hover {
+        background: var(--lp-hover-bg);
+    }
+}
+
+.wgPostFoot {
+    border-top: 1px solid var(--lp-border);
+    margin-top: 44px;
+    padding-top: 20px;
+}
+
+.wgPostTags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+}
+
+.wgPostMore {
+    border-top: 1px solid var(--lp-border);
+    margin-top: 56px;
+    padding-top: 36px;
+}
+
+.wgPostMoreH {
+    font-family: $font-display;
+    font-size: 28px;
+    margin: 0 0 22px;
+}
+
+// ---- phones ---------------------------------------------------------------------
+
+@media (max-width: 820px) {
+    .wgBlogFeatured {
+        grid-template-columns: 1fr;
+        padding: 12px;
+    }
+
+    .wgBlogFeaturedBody {
+        padding: 12px 6px 6px;
+    }
+
+    .wgBlogFeaturedExcerpt {
+        font-size: 17px;
+        margin-bottom: 20px;
+    }
+
+    .wgPostGearLink {
+        grid-template-columns: 88px minmax(0, 1fr);
+    }
+
+    .wgPostGearCta {
+        grid-column: 1 / -1;
+        text-align: center;
+    }
+
+    .wgPostCompareGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wgPostGear,
+    .wgPostCompare {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .wgPostBody {
+        font-size: 18px;
+    }
+}

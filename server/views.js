@@ -44,6 +44,8 @@ import { ratingFor } from './ratings.js';
 import { RATING_WORDS } from '../client/utils/ratings.js';
 import { renderPage } from './site-chrome.js';
 import { localizeHtml, currentT, currentUnits } from './i18n.js';
+import * as blog from './blog.js';
+import { isAdmin } from './auth.js';
 import { landingData, wantsApp, LANDING_CLASSES, LANDING_FAQ } from './landing.js';
 import { googleEnabled } from './google.js';
 import { isSupporter, supportersWall, givesBack, perks } from './billing.js';
@@ -77,6 +79,8 @@ const vueRoutes = [ /* TODO - get this from same data source as Vue */
     { path: '/kits' },
     { path: '/owner/catalog' },
     { path: '/owner/kits' },
+    { path: '/owner/blog' },
+    { path: '/owner/blog/:id' },
     { path: '/register' },
     { path: '/start' },
     { path: '/forgot-password' },
@@ -545,6 +549,8 @@ const compareTemplate = fs.readFileSync(path.join(import.meta.dirname, '../templ
 const trailsTemplate = fs.readFileSync(path.join(import.meta.dirname, '../templates/trails.mustache'), 'utf8');
 const exploreGearTemplate = fs.readFileSync(path.join(import.meta.dirname, '../templates/explore-gear.mustache'), 'utf8');
 const brandsTemplate = fs.readFileSync(path.join(import.meta.dirname, '../templates/brands.mustache'), 'utf8');
+const blogTemplate = fs.readFileSync(path.join(import.meta.dirname, '../templates/blog.mustache'), 'utf8');
+const blogPostTemplate = fs.readFileSync(path.join(import.meta.dirname, '../templates/blog-post.mustache'), 'utf8');
 const VISIBILITY_LABELS = { followers: 'Followers only', private: 'Only you' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -1718,5 +1724,247 @@ function renderUnitSelect(unit, unitSelectTemplate, weight) {
 }
 
 init();
+
+// ---- the blog (server/blog.js) --------------------------------------------------
+
+// "November 29, 2026", in the reader's language.
+const longDate = (d) => {
+    try {
+        return new Intl.DateTimeFormat(currentT().locale || 'en', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(d));
+    } catch {
+        return new Date(d).toDateString();
+    }
+};
+
+// A post's card, with its words for this reader.
+function blogCard(row) {
+    const t = currentT();
+    const c = blog.cardOf(row);
+    return {
+        ...c,
+        dateIso: c.date ? new Date(c.date).toISOString() : '',
+        dateText: c.date ? longDate(c.date) : '',
+        publishedText: c.date ? t('blog.published', { date: longDate(c.date) }, `Published ${longDate(c.date)}`) : '',
+        minutesText: t('blog.minutes', { count: c.minutes }, `${c.minutes} min read`),
+        readLabel: t('blog.read', {}, 'Read now'),
+        author: c.author ? { ...c.author, byLabel: t('blog.by', { name: c.author.name }, `By ${c.author.name}`) } : null,
+    };
+}
+
+const absolute = (p) => (p && p.startsWith('/') ? `${config.get('deployUrl').replace(/\/$/, '')}${p}` : p);
+
+async function renderBlogIndex(req, res, { tag = '' } = {}) {
+    const t = currentT();
+    const page = Math.max(1, Math.min(500, parseInt(req.query.page, 10) || 1));
+    // Page 1: the newest is the featured card, then a grid. Later pages: grids.
+    const first = page === 1;
+    const offset = first ? 0 : 1 + (page - 1) * blog.PAGE_SIZE;
+    const { posts, total } = await blog.listPublic({ tag, perPage: first ? blog.PAGE_SIZE + 1 : blog.PAGE_SIZE, offset });
+    const pages = Math.max(1, Math.ceil(Math.max(0, total - 1) / blog.PAGE_SIZE));
+    if (page > pages && total) return res.redirect(302, tag ? `/blog/tag/${tag}` : '/blog');
+    const cards = posts.map(blogCard);
+    const tags = await blog.publicTags();
+    const tagName = tag ? (tags.find((x) => x.slug === tag) || {}).tag : '';
+    if (tag && !tagName) return res.status(404).send('No posts with that tag. See /blog.');
+    const base = tag ? `/blog/tag/${tag}` : '/blog';
+    const at = (n) => (n === 1 ? base : `${base}?page=${n}`);
+    const deployUrl = config.get('deployUrl');
+    const featured = first && cards.length ? cards[0] : null;
+    const grid = first ? cards.slice(1) : cards;
+    const pageTitle = tag ? t('blog.tagHeading', { tag: tagName }, `Posts about ${tagName}`) : t('blog.title', {}, 'Blog: backpacking gear, trips and how-tos');
+    const metaDescription = tag ? t('blog.tagMeta', { tag: tagName }, `Waymark Gear posts about ${tagName}: gear, trips and how-tos.`) : t('blog.metaDescription', {}, 'Backpacking gear reviews and comparisons, trip reports and ultralight how-tos from Waymark Gear.');
+    const model = {
+        ...shareHead(),
+        cspNonce: NONCE_PLACEHOLDER,
+        path: base,
+        canonicalPath: at(page),
+        pageTitle: page > 1 ? `${pageTitle} (${t('blog.page', { page, pages }, `page ${page}`)})` : pageTitle,
+        metaDescription,
+        ogImage: featured && featured.image ? absolute(featured.image) : '',
+        kicker: t('nav.blog', {}, 'Blog'),
+        heading: tag ? tagName : t('blog.heading', {}, 'From the trail'),
+        lede: tag ? '' : t('blog.lede', {}, 'Gear deep dives, side-by-side comparisons, trip reports and how-tos.'),
+        tags: tags.slice(0, 20).map((x) => ({ ...x, on: x.slug === tag })),
+        tagSlug: tag,
+        tagsLabel: t('blog.tags', {}, 'Topics'),
+        allLabel: t('blog.all', {}, 'All'),
+        shareLabel: t('blog.share', {}, 'Share this post'),
+        readLabel: t('blog.read', {}, 'Read now'),
+        featured: featured ? { ...featured, byLabel: featured.author ? featured.author.byLabel : '' } : null,
+        posts: grid,
+        empty: cards.length ? '' : t(tag ? 'blog.emptyTag' : 'blog.empty', {}, 'No posts yet. Check back soon.'),
+        pager: pages > 1 ? true : null,
+        prevPath: page > 1 ? at(page - 1) : '',
+        nextPath: page < pages ? at(page + 1) : '',
+        pageText: t('blog.page', { page, pages }, `Page ${page} of ${pages}`),
+        pagesLabel: t('blog.pages', {}, 'Pages'),
+        newerLabel: t('blog.newer', {}, 'Newer'),
+        olderLabel: t('blog.older', {}, 'Older'),
+        structuredData: jsonLd([
+            {
+                '@context': 'https://schema.org',
+                '@type': 'Blog',
+                name: tag ? `Waymark Gear: ${tagName}` : 'Waymark Gear blog',
+                url: `${deployUrl}${base}`,
+                description: metaDescription,
+                blogPost: cards.map((c) => ({ '@type': 'BlogPosting', headline: c.title, url: `${deployUrl}/blog/${c.slug}`, datePublished: c.dateIso, ...(c.image ? { image: absolute(c.image) } : {}) })),
+            },
+            {
+                '@context': 'https://schema.org',
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Waymark Gear', item: `${deployUrl}/` },
+                    { '@type': 'ListItem', position: 2, name: 'Blog', item: `${deployUrl}/blog` },
+                    ...(tag ? [{ '@type': 'ListItem', position: 3, name: tagName, item: `${deployUrl}${base}` }] : []),
+                ],
+            },
+        ]),
+    };
+    sendFresh(res, renderPage(blogTemplate, model, {}, '/blog'));
+}
+
+router.get('/blog', async (req, res) => {
+    try {
+        await renderBlogIndex(req, res);
+    } catch (err) {
+        logWithRequest(req, { message: 'error rendering blog', err });
+        res.status(500).send('An error occurred.');
+    }
+});
+
+router.get('/blog/tag/:tag', async (req, res) => {
+    try {
+        const tag = blog.tagSlug(req.params.tag);
+        if (!tag) return res.redirect(302, '/blog');
+        if (tag !== req.params.tag) return res.redirect(301, `/blog/tag/${tag}`);
+        await renderBlogIndex(req, res, { tag });
+    } catch (err) {
+        logWithRequest(req, { message: 'error rendering blog tag', err });
+        res.status(500).send('An error occurred.');
+    }
+});
+
+// The newest 30 posts, for feed readers.
+router.get('/blog/rss.xml', async (req, res) => {
+    try {
+        const deployUrl = config.get('deployUrl');
+        const { posts } = await blog.listPublic({ perPage: 30 });
+        const x = (v) => String(v ?? '').replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+        const items = [];
+        for (const p of posts) {
+            const html = await blog.postHtml(p.content, { system: 'imperial' });
+            const img = p.feature_image ? `<p><img src="${absolute(p.feature_image)}" alt="${x(p.feature_alt)}"></p>` : '';
+            items.push(`<item><title>${x(p.title)}</title><link>${x(`${deployUrl}/blog/${p.slug}`)}</link><guid isPermaLink="false">${x(p.id)}</guid><pubDate>${new Date(p.published_at).toUTCString()}</pubDate>${(p.tags || []).map((tg) => `<category>${x(tg)}</category>`).join('')}<description>${x(blog.excerptOf(p))}</description><content:encoded><![CDATA[${(img + html.replace(/(src|href)="\//g, `$1="${deployUrl}/`)).replace(/]]>/g, ']]&gt;')}]]></content:encoded></item>`);
+        }
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel><title>Waymark Gear blog</title><link>${x(`${deployUrl}/blog`)}</link><atom:link href="${x(`${deployUrl}/blog/rss.xml`)}" rel="self" type="application/rss+xml"/><description>Backpacking gear, trips and how-tos from Waymark Gear.</description><language>en</language>${posts[0] ? `<lastBuildDate>${new Date(posts[0].published_at).toUTCString()}</lastBuildDate>` : ''}
+${items.join('\n')}
+</channel></rss>`;
+        res.set('Cache-Control', 'public, max-age=600');
+        res.type('application/rss+xml').send(xml);
+    } catch (err) {
+        logWithRequest(req, { message: 'error rendering blog feed', err });
+        res.status(500).send('An error occurred.');
+    }
+});
+
+async function renderBlogPost(req, res, row, { preview = false } = {}) {
+    const t = currentT();
+    const deployUrl = config.get('deployUrl');
+    const card = blogCard(row);
+    const html = await blog.postHtml(row.content, { system: currentUnits(), t });
+    const image = row.feature_image || '';
+    const seoTitle = row.seo_title || row.title || 'Untitled';
+    const metaDescription = row.seo_description || blog.excerptOf(row);
+    const tags = (row.tags || []).map((tag) => ({ tag, slug: blog.tagSlug(tag), tone: blog.toneOf(tag) }));
+    const published = row.published_at || row.updated_at;
+    const more = preview ? [] : (await blog.morePosts(row)).map(blogCard);
+    const model = {
+        ...shareHead(),
+        cspNonce: NONCE_PLACEHOLDER,
+        path: `/blog/${row.slug}`,
+        seoTitle,
+        metaDescription,
+        noindex: preview,
+        previewNote: preview ? t('blog.preview', {}, 'Preview: only the site team can see this until the post is published.') : '',
+        ogImage: image ? absolute(image) : '',
+        crumbsLabel: t('blog.crumbs', {}, 'Breadcrumb'),
+        blogLabel: t('nav.blog', {}, 'Blog'),
+        shareLabel: t('blog.share', {}, 'Share this post'),
+        moreLabel: t('blog.more', {}, 'More from the blog'),
+        readLabel: t('blog.read', {}, 'Read now'),
+        post: {
+            slug: row.slug,
+            title: row.title || 'Untitled',
+            excerpt: row.excerpt,
+            image,
+            imageMedium: image ? image.replace(/\.webp$/, '_m.webp') : '',
+            imageAlt: row.feature_alt || '',
+            html,
+            tags,
+            firstTag: tags[0] || null,
+            author: card.author,
+            dateIso: new Date(published).toISOString(),
+            updatedIso: new Date(row.updated_at).toISOString(),
+            dateText: longDate(published),
+            minutesText: card.minutesText,
+        },
+        more,
+        structuredData: jsonLd([
+            {
+                '@context': 'https://schema.org',
+                '@type': 'BlogPosting',
+                headline: (row.title || '').slice(0, 110),
+                description: metaDescription,
+                ...(image ? { image: [absolute(image)] } : {}),
+                datePublished: new Date(published).toISOString(),
+                dateModified: new Date(row.updated_at).toISOString(),
+                mainEntityOfPage: { '@type': 'WebPage', '@id': `${deployUrl}/blog/${row.slug}` },
+                ...(card.author ? { author: { '@type': 'Person', name: card.author.name, ...(card.author.url ? { url: `${deployUrl}${card.author.url}` } : {}) } } : {}),
+                publisher: { '@type': 'Organization', name: 'Waymark Gear', logo: { '@type': 'ImageObject', url: `${deployUrl}/images/icon-512.png` } },
+                ...(tags.length ? { keywords: tags.map((x) => x.tag).join(', ') } : {}),
+                wordCount: blog.wordCount(row.content),
+            },
+            {
+                '@context': 'https://schema.org',
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Waymark Gear', item: `${deployUrl}/` },
+                    { '@type': 'ListItem', position: 2, name: 'Blog', item: `${deployUrl}/blog` },
+                    { '@type': 'ListItem', position: 3, name: row.title || 'Untitled', item: `${deployUrl}/blog/${row.slug}` },
+                ],
+            },
+        ]),
+    };
+    sendFresh(res, renderPage(blogPostTemplate, model, {}, '/blog'));
+}
+
+// The owner's preview of any post, published or not. Never indexed.
+router.get('/blog/preview/:id', async (req, res) => {
+    try {
+        const viewer = await optionalUser(req);
+        if (!viewer || !isAdmin(viewer.username)) return res.redirect(302, '/blog');
+        if (!isUuid(req.params.id)) return res.status(404).send('No such post.');
+        const row = await blog.findForPreview(req.params.id);
+        if (!row) return res.status(404).send('No such post.');
+        await renderBlogPost(req, res, row, { preview: true });
+    } catch (err) {
+        logWithRequest(req, { message: 'error rendering blog preview', err });
+        res.status(500).send('An error occurred.');
+    }
+});
+
+router.get('/blog/:slug', async (req, res) => {
+    try {
+        const found = await blog.findPublic(String(req.params.slug).toLowerCase());
+        if (!found) return res.status(404).send('No such post. See /blog.');
+        if (found.redirect) return res.redirect(301, `/blog/${found.redirect}`);
+        await renderBlogPost(req, res, found.post);
+    } catch (err) {
+        logWithRequest(req, { message: 'error rendering blog post', err });
+        res.status(500).send('An error occurred.');
+    }
+});
 
 export default router;

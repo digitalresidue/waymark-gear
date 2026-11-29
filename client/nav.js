@@ -26,6 +26,7 @@ export const MENU = [
             { id: 'popular', label: 'Popular gear', href: '/welcome#common', note: 'What most kits carry', show: 'guest' },
         ],
     },
+    { id: 'blog', label: 'Blog', href: '/blog' },
     { id: 'trips', label: 'Trips', href: '/trips', show: 'signedIn' },
     // The timeline of hikers you follow: the owner only while it's tried
     // out, then every member (server/activity.js).
@@ -36,6 +37,7 @@ export const MENU = [
         show: 'staff',
         items: [
             { id: 'owner-catalog', label: 'Gear catalog', href: '/owner/catalog', show: 'admin' },
+            { id: 'owner-blog', label: 'Blog posts', href: '/owner/blog', show: 'admin' },
             { id: 'owner-kits', label: 'Featured kits', href: '/owner/kits', show: 'admin' },
             { id: 'owner-trails', label: 'Trails', href: '/owner/trails', show: 'admin' },
             { id: 'owner-brands', label: 'Brands', href: '/owner/brands', show: 'admin' },

@@ -357,6 +357,15 @@ all. Supporters have their own three settings (`SUPPORTER_UPLOAD_MAX_FILE_MB`,
 as everyone's for now: raise them to make more room a Supporter perk. A photo
 nothing uses any more is cleared out within a day, which frees its room.
 
+## The blog
+
+The owner and admins write posts at **Site → Blog posts** (`/owner/blog`); everyone reads them at `/blog`.
+
+- **Writing.** Headings, lists, quotes, links, pictures (uploaded here, kept at up to 1600px with an 800px copy for cards and phones) and YouTube videos (played from youtube-nocookie.com). Paste a link to gear (`/g/…`) or a comparison (`/compare?ids=…`) on its own line and it becomes a **gear card**, filled in from the catalog each time the post is shown: today's weight (members' own once ten agree), price and photo.
+- **Publishing.** Drafts autosave. Publish now, or set a later date to schedule. Until a post is first published its address follows its title; renaming a published post keeps the old address as a redirect. Preview any post at `/blog/preview/<id>` (the team only, never indexed).
+- **Safety.** Posts are stored as the editor's structured document, not HTML. The server keeps only what the blog allows (links must be http(s), mailto or a path on this site; pictures must be our own uploads) and escapes every bit of text when it builds the page (`server/blog-content.js`).
+- **Search engines.** Each post has a canonical link, Open Graph and Twitter cards (from the featured image), `BlogPosting` and breadcrumb structured data, and its own search title and meta description. Posts and topics go into the sitemap (rebuilt a few seconds after a post is published), and `/blog/rss.xml` is the feed.
+
 ## Gear specs
 
 Catalog gear of these types can carry specs: a pack's volume and frame, a
