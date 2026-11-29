@@ -61,7 +61,8 @@ describe('reading values', () => {
         assert.deepEqual(readSpec('r_value', '4.5'), { value: 4.5 });
         assert.deepEqual(readSpec('vestibules', '2'), { value: 2 });
         assert.ok(readSpec('vestibules', '1.5').error);
-        assert.ok(readSpec('fill_power', '700').error);
+        assert.ok(readSpec('fill_power', '725').error);
+        for (const fp of ['500', '600', '700', '700 FP', '700 fill']) assert.deepEqual(readSpec('fill_power', fp), { value: parseInt(fp, 10) }, fp);
         assert.ok(readSpec('pitch', 'floaty').error);
     });
 
