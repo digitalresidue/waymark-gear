@@ -152,6 +152,17 @@ async function storeImage(srcPath, buf, width, userId) {
     return { imageUrl: `${urlPath}/${id}.webp` };
 }
 
+// Blog pictures (server/blog.js): the site's own, up to 1600px wide for the
+// post, and an 800px copy (_m) for cards and phones.
+const BLOG_MEDIUM_WIDTH = 800;
+async function storeBlogImage(srcPath, buf, width) {
+    const { urlPath, dir } = userImageLocation('site-content');
+    const id = await storeImageFiles(srcPath, buf, width, dir);
+    const medium = path.join(dir, `${id}_m.webp`);
+    if (!fs.existsSync(medium)) await convert(srcPath, medium, width, BLOG_MEDIUM_WIDTH);
+    return { imageUrl: `${urlPath}/${id}.webp` };
+}
+
 // Profile pictures and banners: cropped to shape (centered) and sized for a
 // 2x screen. Avatars show at up to 256px; banners at up to 1500px wide.
 const PROFILE_SHAPES = {
@@ -279,5 +290,5 @@ function thumbnailUrl(imageUrl) {
 }
 
 export {
-    sniffImage, storeImage, storeImageFiles, storeProfileImage, storeGearPhoto, adoptImage, thumbnailUrl, deleteUserImages, userImageLocation,
+    sniffImage, storeImage, storeImageFiles, storeProfileImage, storeGearPhoto, storeBlogImage, adoptImage, thumbnailUrl, deleteUserImages, userImageLocation,
 };

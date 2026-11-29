@@ -25,7 +25,7 @@ import config from 'config';
 
 const IMAGES_DIR = path.join(import.meta.dirname, '..', 'public', 'userimages');
 const LOCK_ID = 7713420601; // any fixed number; names this job's advisory lock
-const FILE = /^([0-9a-f]{16})(?:_(?:t|avatar|banner|photo|avatar_t|photo_t))?\.(?:webp|png)$/;
+const FILE = /^([0-9a-f]{16})(?:_(?:t|m|avatar|banner|photo|avatar_t|photo_t))?\.(?:webp|png)$/;
 const TMP = /\.tmp-/;
 const DAY_MS = 24 * 60 * 60 * 1000;
 

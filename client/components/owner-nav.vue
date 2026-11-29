@@ -10,6 +10,9 @@
                     <router-link to="/owner/kits" :class="{ wgActive: active === 'kits' }">
                         Featured kits
                     </router-link>
+                    <router-link to="/owner/blog" :class="{ wgActive: active === 'blog' }" data-testid="owner-nav-blog">
+                        Blog
+                    </router-link>
                     <router-link to="/owner/trails" :class="{ wgActive: active === 'trails' }" data-testid="owner-nav-trails">
                         Trails
                     </router-link>
