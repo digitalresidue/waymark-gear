@@ -413,7 +413,7 @@ sheet without spec columns leaves specs as they are.
 | `temp_comfort` | Comfort rating | `20F` or `-7C` (bare number: °F) |
 | `temp_limit` | Limit rating | `20F` or `-7C` (bare number: °F) |
 | `insulation` | Insulation | Down / Synthetic / Fleece |
-| `fill_power` | Fill power | 450 fill / 550 fill / 650 fill / 750 fill / 800 fill / 850 fill / 900 fill / 950 fill / 1000 fill |
+| `fill_power` | Fill power | 450 fill / 500 fill / 550 fill / 600 fill / 650 fill / 700 fill / 750 fill / 800 fill / 850 fill / 900 fill / 950 fill / 1000 fill (only when insulation is Down) |
 | `rds` | RDS certified | Yes / No / Unknown |
 | `footbox` | Footbox | Sewn / Zippered / Drawcord |
 | `draft_collar` | Draft collar | yes / no |
@@ -440,7 +440,7 @@ sheet without spec columns leaves specs as they are.
 | `temp_comfort` | Comfort rating | `20F` or `-7C` (bare number: °F) |
 | `temp_limit` | Limit rating | `20F` or `-7C` (bare number: °F) |
 | `insulation` | Insulation | Down / Synthetic / Fleece |
-| `fill_power` | Fill power | 450 fill / 550 fill / 650 fill / 750 fill / 800 fill / 850 fill / 900 fill / 950 fill / 1000 fill |
+| `fill_power` | Fill power | 450 fill / 500 fill / 550 fill / 600 fill / 650 fill / 700 fill / 750 fill / 800 fill / 850 fill / 900 fill / 950 fill / 1000 fill (only when insulation is Down) |
 | `rds` | RDS certified | Yes / No / Unknown |
 | `gender` | Fit for | Men's / Women's / Unisex |
 | `bag_length` | Length | Short / Regular / Long / Extra long |
@@ -460,7 +460,7 @@ sheet without spec columns leaves specs as they are.
 | Column | Field | Value |
 |---|---|---|
 | `insulation` | Insulation | Down / Synthetic / Fleece |
-| `fill_power` | Fill power | 450 fill / 550 fill / 650 fill / 750 fill / 800 fill / 850 fill / 900 fill / 950 fill / 1000 fill |
+| `fill_power` | Fill power | 450 fill / 500 fill / 550 fill / 600 fill / 650 fill / 700 fill / 750 fill / 800 fill / 850 fill / 900 fill / 950 fill / 1000 fill (only when insulation is Down) |
 | `fill_weight` | Fill weight | `14 oz` or `397 g` (bare number: oz) |
 | `gender` | Fit for | Men's / Women's / Unisex |
 | `size` | Size | XXS / XS / S / M / L / XL / XXL / 3XL / One size |

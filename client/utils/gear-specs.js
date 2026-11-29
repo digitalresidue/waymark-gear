@@ -89,7 +89,8 @@ const yesNo = { kind: 'yesno' };
 const num = (min, max, extra = {}) => ({ kind: 'number', min, max, ...extra });
 const IP_RATINGS = ['IPX4', 'IPX5', 'IPX6', 'IPX7', 'IPX8', 'IP54', 'IP65', 'IP66', 'IP67', 'IP68'];
 const choice = (options) => ({ kind: 'choice', options });
-const FILL_POWERS = [450, 550, 650, 750, 800, 850, 900, 950, 1000];
+// Every 50 from 450 to 1000: what down is sold as (700 fill, 800 fill...).
+const FILL_POWERS = [450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000];
 const LETTER_SIZES = [['xxs', 'XXS'], ['xs', 'XS'], ['s', 'S'], ['m', 'M'], ['l', 'L'], ['xl', 'XL'], ['xxl', 'XXL'], ['3xl', '3XL'], ['one_size', 'One size']];
 const SIZE_ALIASES = {
     small: 's', sm: 's', medium: 'm', med: 'm', md: 'm', large: 'l', lg: 'l',
