@@ -45,41 +45,33 @@
                         </div>
                     </div>
                 </section>
-                <section class="wgCard wgDevCard">
+                <section class="wgCard wgBlogPosts">
                     <p v-if="loaded && !posts.length" class="wgMuted" data-testid="blog-none">
                         No posts yet. Start one with “New post”.
                     </p>
-                    <div v-else class="wgOwnerTableWrap">
-                        <table class="wgDevTable" data-testid="blog-table">
-                            <thead>
-                                <tr><th>Post</th><th>State</th><th>Date</th><th>Tags</th><th>Words</th><th><span class="wgVisuallyHidden">Actions</span></th></tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="p in posts" :key="p.id" data-testid="blog-row">
-                                    <td>
-                                        <router-link :to="`/owner/blog/${p.id}`" class="wgBlogRowTitle">
-                                            {{ p.title || 'Untitled' }}
-                                        </router-link>
-                                        <span class="wgMuted wgBlogRowSlug">/blog/{{ p.slug }}</span>
-                                    </td>
-                                    <td><span class="wgBlogState" :class="`wgBlogState-${p.state}`" data-testid="blog-state">{{ stateLabel(p.state) }}</span></td>
-                                    <td class="wgMuted">
-                                        {{ dateOf(p) }}
-                                    </td>
-                                    <td class="wgMuted">
-                                        {{ (p.tags || []).join(', ') }}
-                                    </td>
-                                    <td class="wgMono">
-                                        {{ p.words }}
-                                    </td>
-                                    <td class="wgBlogRowActions">
-                                        <a v-if="p.state === 'published'" :href="`/blog/${p.slug}`" target="_blank" rel="noopener">View</a>
-                                        <a v-else :href="`/blog/preview/${p.id}`" target="_blank" rel="noopener">Preview</a>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <ul v-else class="wgBlogRows" data-testid="blog-table">
+                        <li v-for="p in posts" :key="p.id" class="wgBlogRow" data-testid="blog-row">
+                            <div class="wgBlogRowMain">
+                                <router-link :to="`/owner/blog/${p.id}`" class="wgBlogRowTitle">
+                                    {{ p.title || 'Untitled' }}
+                                </router-link>
+                                <span class="wgBlogRowSlug">/blog/{{ p.slug }}</span>
+                            </div>
+                            <div class="wgBlogRowMeta">
+                                <span class="wgBlogState" :class="`wgBlogState-${p.state}`" data-testid="blog-state">{{ stateLabel(p.state) }}</span>
+                                <span class="wgBlogRowDate">{{ dateOf(p) }}</span>
+                                <span class="wgBlogRowWords">{{ n(p.words) }} {{ p.words === 1 ? 'word' : 'words' }}</span>
+                                <span v-if="(p.tags || []).length" class="wgBlogRowTags">{{ p.tags.join(', ') }}</span>
+                            </div>
+                            <div class="wgBlogRowActions">
+                                <router-link :to="`/owner/blog/${p.id}`" class="wgBtn wgBtnGhost wgBtnSmall">
+                                    Edit
+                                </router-link>
+                                <a v-if="p.state === 'published'" :href="`/blog/${p.slug}`" target="_blank" rel="noopener" class="wgBtn wgBtnGhost wgBtnSmall">View</a>
+                                <a v-else :href="`/blog/preview/${p.id}`" target="_blank" rel="noopener" class="wgBtn wgBtnGhost wgBtnSmall">Preview</a>
+                            </div>
+                        </li>
+                    </ul>
                 </section>
             </main>
         </template>
@@ -147,21 +139,137 @@ export default {
 </script>
 
 <style lang="scss">
+@import "../css/globals";
+
 .wgOwnerBlog {
     max-width: 1100px;
 
-    .wgBlogRowTitle {
-        font-weight: 650;
+    .wgSectionHead {
+        align-items: flex-start;
+        display: flex;
+        gap: 20px;
+        justify-content: space-between;
     }
 
-    .wgBlogRowSlug {
-        display: block;
-        font-size: 13px;
+    .wgLede {
+        max-width: 60ch;
+    }
+}
+
+// One row a post: what it is on the left, where it stands in the middle,
+// what to do on the right. Stacks on a phone.
+.wgBlogPosts {
+    padding: 6px 0;
+}
+
+// Rows share the list's columns (subgrid), so states and dates line up.
+.wgBlogRows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.wgBlogRow {
+    align-items: center;
+    border-bottom: 1px solid var(--lp-border);
+    display: grid;
+    gap: 8px 24px;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    padding: 16px 22px;
+
+    &:last-child {
+        border-bottom: 0;
     }
 
-    .wgBlogRowActions {
-        white-space: nowrap;
+    &:hover {
+        background: var(--lp-hover-bg);
     }
+}
+
+.wgBlogRowMain {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.wgBlogRowTitle {
+    color: var(--lp-text);
+    font-family: $font-display;
+    font-size: 18px;
+    font-weight: 650;
+    line-height: 1.3;
+    text-decoration: none;
+
+    &:hover {
+        color: var(--lp-accent-green-deep);
+        text-decoration: underline;
+    }
+}
+
+.wgBlogRowSlug {
+    color: var(--lp-text-secondary);
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wgBlogRowMeta {
+    align-items: center;
+    color: var(--lp-text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 14px;
+    gap: 6px 14px;
+    justify-content: flex-start;
+}
+
+// Fixed widths keep state, date and words in columns down the list.
+.wgBlogRowMeta .wgBlogState {
+    min-width: 92px;
+    text-align: center;
+}
+
+.wgBlogRowDate {
+    min-width: 96px;
+}
+
+.wgBlogRowWords {
+    min-width: 76px;
+}
+
+.wgBlogRowTags {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wgBlogRowWords {
+    font-family: $font-mono;
+    font-size: 13px;
+}
+
+.wgBlogRowActions {
+    display: flex;
+    gap: 8px;
+}
+
+@media (max-width: 760px) {
+    .wgOwnerBlog .wgSectionHead {
+        flex-direction: column;
+    }
+
+    .wgBlogRows,
+    .wgBlogRow {
+        grid-template-columns: 1fr;
+        padding: 14px 16px;
+    }
+
 }
 
 .wgBlogChecks {
