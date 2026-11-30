@@ -45,3 +45,23 @@ export function gearLink(raw, siteHosts = []) {
     return null;
 }
 
+
+/**
+ * A live list from an Explore link on this site: /explore/<section>?<filters>.
+ * { href } (a path, normalised) or null. The filters are whatever Explore
+ * takes; the server reads them the same way Explore does.
+ */
+export function exploreLink(raw, siteHosts = []) {
+    let u;
+    try {
+        u = new URL(String(raw || '').trim(), 'https://local.invalid');
+    } catch {
+        return null;
+    }
+    const local = u.hostname === 'local.invalid' || siteHosts.includes(u.hostname.replace(/^www\./, ''));
+    const m = u.pathname.match(/^\/explore\/([a-z0-9-]{1,80})\/?$/);
+    if (!local || !m) return null;
+    const query = u.searchParams.toString();
+    if (query.length > 1000) return null;
+    return { href: `/explore/${m[1]}${query ? `?${query}` : ''}` };
+}

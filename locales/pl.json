@@ -367,5 +367,20 @@
   "blog.seeGear": "Zobacz sprzęt",
   "blog.compareAll": "Porównaj obok siebie",
   "blog.lightest": "najlżejszy",
-  "blog.preview": "Podgląd: do publikacji widzi go tylko zespół serwisu."
+  "blog.preview": "Podgląd: do publikacji widzi go tylko zespół serwisu.",
+  "blog.liveList": "Na żywo z katalogu",
+  "blog.listCount": "{shown} z {total} pasujących",
+  "blog.seeAll": {
+    "one": "Zobacz wszystkie {count} z tymi filtrami",
+    "few": "Zobacz wszystkie {count} z tymi filtrami",
+    "many": "Zobacz wszystkie {count} z tymi filtrami",
+    "other": "Zobacz wszystkie {count} z tymi filtrami"
+  },
+  "blog.colGear": "Sprzęt",
+  "blog.colWeight": "Waga",
+  "blog.colPrice": "Cena",
+  "blog.updated": "Zaktualizowano {date}",
+  "blog.disclosure": "Linki do sprzętu w tym wpisie mogą przynieść Waymark Gear prowizję, która utrzymuje serwis. Nigdy nie zmienia to wyboru ani kolejności.",
+  "blog.featuredIn": "Wspomniany w",
+  "blog.fromBlog": "Z bloga"
 }

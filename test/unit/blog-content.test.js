@@ -154,3 +154,48 @@ describe('Blog posts: what the editor sends', () => {
         assert.equal(gearCardHtml([]), '');
     });
 });
+
+describe('Blog content: live lists from an Explore link', () => {
+    test('an Explore link on this site, filters and all; nothing else', async () => {
+        const { exploreLink } = await import('../../client/utils/blog-links.js');
+        assert.deepEqual(exploreLink('/explore/shelter?pitch=freestanding&sort=weight'), { href: '/explore/shelter?pitch=freestanding&sort=weight' });
+        assert.deepEqual(exploreLink('https://waymarkgear.com/explore/pad?r_value_min=4', ['waymarkgear.com']), { href: '/explore/pad?r_value_min=4' });
+        assert.deepEqual(exploreLink('/explore/water/'), { href: '/explore/water' });
+        assert.equal(exploreLink('https://evil.example/explore/pad', ['waymarkgear.com']), null);
+        assert.equal(exploreLink('/explore'), null);
+        assert.equal(exploreLink('/explore/../admin'), null);
+        assert.equal(exploreLink(`/explore/pad?x=${'a'.repeat(1200)}`), null);
+    });
+
+    test('kept with a 3–25 limit; shown by the server; counted as live data', async () => {
+        const { gearLists, exploreSlugs, hasLiveData } = await import('../../server/blog-content.js');
+        const clean = cleanContent(doc(
+            { type: 'gearList', attrs: { href: '/explore/shelter?sort=weight', limit: 100 } },
+            { type: 'gearList', attrs: { href: 'javascript:alert(1)' } },
+            { type: 'gearList', attrs: { href: '/explore/pad', limit: 1 } },
+        ));
+        assert.deepEqual(gearLists(clean), [{ href: '/explore/shelter?sort=weight', limit: 25 }, { href: '/explore/pad', limit: 3 }]);
+        assert.deepEqual(exploreSlugs(clean), ['shelter', 'pad']);
+        assert.equal(hasLiveData(clean), true);
+        assert.equal(hasLiveData(doc(p(txt('words')))), false);
+        assert.equal(renderContent(clean, { gearList: (a) => `<list ${a.href}>` }), '<list /explore/shelter?sort=weight><list /explore/pad>');
+    });
+
+    test('the list table: rank, gear, weight, price, the specs filtered on; names escaped', async () => {
+        const { gearListHtml } = await import('../../server/blog.js');
+        const list = {
+            title: 'Pads', href: '/explore/pad?sort=weight', sort: 'weight', filtered: ['r_value'], total: 14,
+            items: [
+                { id: G1, name: 'Pad <A>', brand: 'Acme', category: 'Sleeping Pad', weightMg: 340000, price: 199, specs: { r_value: 4.5 }, community: { weightMg: 340000, count: 11 } },
+                { id: G2, name: 'Pad B', brand: 'Zed', category: 'Sleeping Pad', weightMg: 410000, price: null, specs: {} },
+            ],
+        };
+        const html = gearListHtml(list, { system: 'metric' });
+        assert.match(html, /2 of 14 matching · Lightest first/);
+        assert.match(html, /Pad &lt;A&gt;/);
+        assert.match(html, /<th scope="col">R-value<\/th>/);
+        assert.match(html, /340 g/);
+        assert.match(html, /href="\/explore\/pad\?sort=weight"[^>]*>See all 14 with these filters/);
+        assert.equal(gearListHtml({ ...list, items: [] }), '');
+    });
+});

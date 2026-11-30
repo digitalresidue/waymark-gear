@@ -20,6 +20,31 @@
                 <p v-if="error" class="wgCard wgOwnerNotice" role="alert">
                     {{ error }}
                 </p>
+                <!-- Before promising a data post: is there enough data? -->
+                <section v-if="checks" class="wgCard wgDevCard wgBlogChecks" data-testid="blog-data-checks">
+                    <h2 class="wgH3">
+                        Data for posts
+                    </h2>
+                    <div class="wgBlogCheckGrid">
+                        <div>
+                            <h3>Claimed vs actual</h3>
+                            <p><b class="wgMono">{{ n(checks.weights.weighIns) }}</b> weigh-ins (members' own weights) across <b class="wgMono">{{ n(checks.weights.items) }}</b> catalog items.</p>
+                            <p><b class="wgMono" data-testid="check-items3">{{ n(checks.weights.items3) }}</b> items have 3+ people weighing them; <b class="wgMono">{{ n(checks.weights.differ3) }}</b> of those differ from the listed weight by 5% or more (<b class="wgMono">{{ n(checks.weights.heavier3) }}</b> heavier).</p>
+                            <p><b class="wgMono">{{ n(checks.weights.community) }}</b> have a community weight (10+ agreeing).</p>
+                            <p class="wgBlogCheckVerdict" :class="checks.weights.items3 >= 20 ? 'wgOk' : 'wgWait'">
+                                {{ checks.weights.items3 >= 20 ? 'Enough for a claimed-vs-actual post.' : 'Not yet: aim for 20+ items with 3+ weigh-ins.' }}
+                            </p>
+                        </div>
+                        <div>
+                            <h3>Price watch</h3>
+                            <p><b class="wgMono">{{ n(checks.prices.priced) }}</b> catalog items have a price; <b class="wgMono" data-testid="check-tracked">{{ n(checks.prices.tracked) }}</b> have a price history (2+ prices).</p>
+                            <p><b class="wgMono">{{ n(checks.prices.dropped) }}</b> are 5% or more under their 90-day high.</p>
+                            <p class="wgBlogCheckVerdict" :class="checks.prices.dropped >= 10 ? 'wgOk' : 'wgWait'">
+                                {{ checks.prices.dropped >= 10 ? 'Enough for a price-watch post.' : 'Not yet: aim for 10+ drops. Update catalog prices first.' }}
+                            </p>
+                        </div>
+                    </div>
+                </section>
                 <section class="wgCard wgDevCard">
                     <p v-if="loaded && !posts.length" class="wgMuted" data-testid="blog-none">
                         No posts yet. Start one with “New post”.
@@ -75,7 +100,7 @@ export default {
     name: 'OwnerBlog',
     components: { siteHeader, siteFooter, ownerNav },
     data() {
-        return { posts: [], loaded: false, creating: false, error: '' };
+        return { posts: [], loaded: false, creating: false, error: '', checks: null };
     },
     computed: {
         isAdmin() {
@@ -94,6 +119,7 @@ export default {
                 this.error = err.message;
             }
             this.loaded = true;
+            api('/api/admin/blog/data-checks').then((c) => { this.checks = c; }).catch(() => {});
         },
         async create() {
             this.creating = true;
@@ -105,6 +131,9 @@ export default {
             } finally {
                 this.creating = false;
             }
+        },
+        n(v) {
+            return Number(v || 0).toLocaleString();
         },
         stateLabel(s) {
             return { draft: 'Draft', scheduled: 'Scheduled', published: 'Published' }[s] || s;
@@ -132,6 +161,38 @@ export default {
 
     .wgBlogRowActions {
         white-space: nowrap;
+    }
+}
+
+.wgBlogChecks {
+    margin-bottom: 18px;
+
+    h3 {
+        font-size: 15px;
+        margin: 0 0 6px;
+    }
+
+    p {
+        font-size: 14px;
+        margin: 0 0 6px;
+    }
+}
+
+.wgBlogCheckGrid {
+    display: grid;
+    gap: 22px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.wgBlogCheckVerdict {
+    font-weight: 650;
+
+    &.wgOk {
+        color: var(--lp-accent-green-deep);
+    }
+
+    &.wgWait {
+        color: var(--lp-warning-text);
     }
 }
 

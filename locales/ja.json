@@ -349,5 +349,17 @@
   "blog.seeGear": "装備を見る",
   "blog.compareAll": "並べて比較する",
   "blog.lightest": "最軽量",
-  "blog.preview": "プレビュー：記事が公開されるまで、サイトのチームだけが見られます。"
+  "blog.preview": "プレビュー：記事が公開されるまで、サイトのチームだけが見られます。",
+  "blog.liveList": "カタログからライブ表示",
+  "blog.listCount": "{total}件中{shown}件",
+  "blog.seeAll": {
+    "other": "この条件の{count}件をすべて見る"
+  },
+  "blog.colGear": "装備",
+  "blog.colWeight": "重量",
+  "blog.colPrice": "価格",
+  "blog.updated": "{date} 更新",
+  "blog.disclosure": "この記事の装備へのリンクから Waymark Gear が手数料を得ることがあり、サイトの運営費になります。選定や並び順が変わることはありません。",
+  "blog.featuredIn": "掲載記事",
+  "blog.fromBlog": "ブログから"
 }

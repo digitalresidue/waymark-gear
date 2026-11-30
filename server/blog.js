@@ -19,10 +19,12 @@ import { authenticateAdmin } from './auth.js';
 import { logWithRequest } from './log.js';
 import { sniffImage, storeBlogImage, thumbnailUrl } from './images.js';
 import { search as catalogSearch } from './catalog.js';
-import { cleanContent, renderContent, gearIds, plainText, readingMinutes, firstImage, ourImage } from './blog-content.js';
+import { cleanContent, renderContent, gearIds, gearLists, exploreSlugs, plainText, readingMinutes, firstImage, ourImage } from './blog-content.js';
+import { exploreList } from './explore-data.js';
+import { exploreLink as exploreLinkOf } from '../client/utils/blog-links.js';
 import { escapeHtml as e } from '../client/utils/i18n.js';
 import { formatWeightG } from '../client/utils/explore.js';
-import { specRows } from '../client/utils/gear-specs.js';
+import { specRows, specTypeFor, formatSpec, SPEC_FIELDS } from '../client/utils/gear-specs.js';
 
 const router = express.Router();
 
@@ -63,7 +65,12 @@ export function cleanPost(input = {}) {
     const out = {};
     if ('title' in input) out.title = text(input.title, LIMITS.title);
     if ('excerpt' in input) out.excerpt = text(input.excerpt, LIMITS.excerpt);
-    if ('content' in input) out.content = cleanContent(input.content);
+    if ('content' in input) {
+        out.content = cleanContent(input.content);
+        // What it shows from the catalog: for "Featured in" and Explore's "From the blog".
+        out.gear_ids = gearIds(out.content);
+        out.explore_slugs = exploreSlugs(out.content);
+    }
     if ('featureImage' in input) {
         const img = ourImage(input.featureImage);
         if (input.featureImage && !img) return { error: 'Upload the featured image here.' };
@@ -226,20 +233,141 @@ export async function morePosts(post, n = 3) {
     return rows;
 }
 
+// ---- posts and the gear they show ----------------------------------------------
+
+// What a post's gear lists show right now, and when that gear last changed,
+// kept a few minutes: gear pages ask on every view.
+const LIST_TTL_MS = 10 * 60 * 1000;
+const listCache = new Map();
+async function listedNow(post) {
+    const key = `${post.id}|${new Date(post.updated_at).getTime()}`;
+    const hit = listCache.get(key);
+    if (hit && Date.now() - hit.at < LIST_TTL_MS) return hit;
+    const ids = new Set();
+    let changed = 0;
+    for (const l of gearLists(post.content)) {
+        const list = await exploreList(l.href, { limit: l.limit });
+        for (const i of (list && list.items) || []) {
+            ids.add(i.id);
+            changed = Math.max(changed, new Date(i.updatedAt).getTime() || 0);
+        }
+    }
+    const out = { at: Date.now(), ids, changed };
+    for (const k of listCache.keys()) if (k.startsWith(`${post.id}|`)) listCache.delete(k);
+    listCache.set(key, out);
+    return out;
+}
+
+/**
+ * Public posts that show this catalog item, newest first: in a gear card,
+ * or in a gear list it's on today. For the gear page's "Featured in".
+ */
+export async function featuredIn(catalogId, n = 4) {
+    const carded = await knex('blog_posts').modify(isPublic).modify(withAuthor)
+        .whereRaw('blog_posts.gear_ids @> ARRAY[?]::uuid[]', [catalogId]).orderBy('blog_posts.published_at', 'desc').limit(n);
+    const listing = await knex('blog_posts').modify(isPublic).modify(withAuthor)
+        .whereRaw("blog_posts.explore_slugs <> '{}'").whereNotIn('blog_posts.id', carded.map((p) => p.id))
+        .orderBy('blog_posts.published_at', 'desc').limit(50);
+    const listed = [];
+    for (const p of listing) if ((await listedNow(p)).ids.has(catalogId)) listed.push(p);
+    return [...carded, ...listed].sort((a, b) => new Date(b.published_at) - new Date(a.published_at)).slice(0, n);
+}
+
+/** Public posts built on an Explore section's lists ('shelter', 'tent'...). */
+export async function postsForSections(slugs, n = 3) {
+    const list = [...new Set(slugs.filter(Boolean))];
+    if (!list.length) return [];
+    return knex('blog_posts').modify(isPublic).modify(withAuthor)
+        .whereRaw('blog_posts.explore_slugs && ?::text[]', [list]).orderBy('blog_posts.published_at', 'desc').limit(n);
+}
+
+/**
+ * When the post last changed, counting the catalog gear it shows: the later
+ * of its own edit and its gear's. For the sitemap's lastmod.
+ */
+export async function lastChanged(post) {
+    let t = new Date(post.updated_at).getTime();
+    if ((post.gear_ids || []).length) {
+        const [{ max }] = await knex('catalog_items').whereIn('id', post.gear_ids).max({ max: 'updated_at' });
+        if (max) t = Math.max(t, new Date(max).getTime());
+    }
+    if ((post.explore_slugs || []).length) t = Math.max(t, (await listedNow(post)).changed);
+    return new Date(t);
+}
+
 // ---- gear cards ------------------------------------------------------------------
 
 /**
  * The post's HTML, with each gear card filled in from the catalog. Gear no
  * longer in the catalog drops out of its card (a card with none goes).
  */
-export async function postHtml(doc, { system = null, t = (k, v, fallback) => fallback } = {}) {
+export async function postHtml(doc, opts = {}) {
+    return (await renderPost(doc, opts)).html;
+}
+
+/**
+ * The post, shown: { html, lists, dataUpdatedAt, disclose }.
+ *   lists: each gear list's title, link and items (for ItemList data).
+ *   dataUpdatedAt: when the catalog gear it shows last changed (null when
+ *     it shows none): the post's "Updated" date follows its data.
+ *   disclose: it shows catalog gear (whose pages have Buy links) or links
+ *     to a shop through /go/, so it says that links may earn a commission.
+ */
+export async function renderPost(doc, { system = null, t = (k, v, fallback) => fallback } = {}) {
     const ids = gearIds(doc);
     const gear = new Map();
     if (ids.length) {
         const { items } = await catalogSearch({ ids, status: 'published', limit: 100 });
         for (const i of items) gear.set(i.id, i);
     }
-    return renderContent(doc, { gearCard: (attrs) => gearCardHtml(attrs.ids.map((id) => gear.get(id)).filter(Boolean), { system, t }) });
+    const lists = new Map();
+    for (const l of gearLists(doc)) {
+        const key = `${l.href}|${l.limit}`;
+        if (!lists.has(key)) lists.set(key, await exploreList(l.href, { limit: l.limit }));
+    }
+    const shown = [...gear.values(), ...[...lists.values()].filter(Boolean).flatMap((l) => l.items)];
+    const changed = shown.map((i) => new Date(i.updatedAt).getTime()).filter(Number.isFinite);
+    const html = renderContent(doc, {
+        gearCard: (attrs) => gearCardHtml(attrs.ids.map((id) => gear.get(id)).filter(Boolean), { system, t }),
+        gearList: (attrs) => gearListHtml(lists.get(`${attrs.href}|${attrs.limit}`), { system, t }),
+    });
+    return {
+        html,
+        lists: [...lists.values()].filter((l) => l && l.items.length),
+        dataUpdatedAt: changed.length ? new Date(Math.max(...changed)) : null,
+        disclose: shown.length > 0 || /href="\/go\//.test(html),
+    };
+}
+
+/**
+ * A live list (an Explore filter, server/explore-data.js) as a table: the
+ * gear, its weight (members' own once they agree) and price, and the specs
+ * the list filters on. '' when nothing matches today.
+ */
+export function gearListHtml(list, { system = null, t = (k, v, fallback) => fallback } = {}) {
+    if (!list || !list.items.length) return '';
+    // The specs the list is about: what it filters on, else the type's first two.
+    const type = specTypeFor(list.items[0].category);
+    const cols = (list.filtered.length ? list.filtered : ((type && type.fields) || []))
+        .filter((k) => list.items.some((i) => i.specs && i.specs[k] !== undefined && i.specs[k] !== null)).slice(0, 2);
+    const sortText = t(`explore.sort.${list.sort}`, {}, { weight: 'Lightest first', price: 'Price, low to high', rating: 'Top rated', name: 'Name' }[list.sort]);
+    const weighed = (i) => (i.community && i.community.weightMg ? `<span class="wgPostListWeighed" title="${e(t('gear.weighedBy', { count: i.community.count }, `Weighed by ${i.community.count} hikers`))}">✓</span>` : '');
+    const rows = list.items.map((i, n) => `<tr>
+<td class="wgPostListRank">${n + 1}</td>
+<td><a class="wgPostListGear" href="/g/${e(i.id)}">${i.imageUrl ? `<img src="${e(i.imageUrl)}" alt="" loading="lazy" decoding="async">` : `<span class="wgPostListNoPhoto" aria-hidden="true">${e((i.name || '?').trim().charAt(0).toUpperCase())}</span>`}<span><span class="wgPostGearBrand">${e(i.brand || '')}</span><span class="wgPostListName">${e(i.name)}</span></span></a></td>
+<td class="wgMono wgPostListNum">${e(weightOf(i, system))}${weighed(i)}</td>
+<td class="wgPostListNum">${e(priceOf(i) || '—')}</td>
+${cols.map((k) => `<td>${e(i.specs && i.specs[k] !== undefined && i.specs[k] !== null ? formatSpec(k, i.specs[k], system) : '—')}</td>`).join('')}
+</tr>`).join('\n');
+    return `<section class="wgPostList" data-testid="post-gear-list">
+<header class="wgPostListHead"><span class="wgPostListLive">${e(t('blog.liveList', {}, 'Live from the catalog'))}</span><span class="wgMuted">${e(t('blog.listCount', { shown: list.items.length, total: list.total }, `${list.items.length} of ${list.total} matching`))} · ${e(sortText)}</span></header>
+<div class="wgPostListScroll"><table class="wgPostListTable">
+<thead><tr><th scope="col"><span class="wgVisuallyHidden">#</span></th><th scope="col">${e(t('blog.colGear', {}, 'Gear'))}</th><th scope="col">${e(t('blog.colWeight', {}, 'Weight'))}</th><th scope="col">${e(t('blog.colPrice', {}, 'Price'))}</th>${cols.map((k) => `<th scope="col">${e(t(`spec.${k}`, {}, SPEC_FIELDS[k].label))}</th>`).join('')}</tr></thead>
+<tbody>
+${rows}
+</tbody></table></div>
+<a class="wgPostCompareCta" href="${e(list.href)}" data-testid="post-gear-list-all">${e(t('blog.seeAll', { count: list.total }, `See all ${list.total} with these filters`))} →</a>
+</section>`;
 }
 
 const weightOf = (i, system) => formatWeightG(i.weightMg / 1000, system);
@@ -343,6 +471,60 @@ router.get('/api/admin/blog/gear', admin(async (req, res) => {
         items: ids.map((id) => byId.get(id)).filter(Boolean).map((i) => ({
             id: i.id, name: i.name, brand: i.brand, category: i.category, weightMg: i.weightMg, imageUrl: thumbnailUrl(i.imageUrl || ''), community: i.community && i.community.weightMg ? i.community : null, price: i.price,
         })),
+    });
+}));
+
+// Before promising a data post: is there enough data? Weigh-ins (members'
+// own weights for catalog gear, server/community-weights.js) for "claimed
+// vs actual", and price history for "price watch".
+router.get('/api/admin/blog/data-checks', admin(async (req, res) => {
+    const { rows: [w] } = await knex.raw(`
+        with per_item as (
+            select g.catalog_id, count(distinct g.user_id)::int as people,
+                   percentile_cont(0.5) within group (order by g.weight_mg) as median_mg
+            from gear_items g
+            where g.weight_own and not g.wishlist and g.catalog_id is not null and g.weight_mg > 0
+            group by g.catalog_id
+        )
+        select count(*)::int as items,
+               coalesce(sum(p.people), 0)::int as weigh_ins,
+               count(*) filter (where p.people >= 3)::int as items3,
+               count(*) filter (where p.people >= 10)::int as items10,
+               count(*) filter (where p.people >= 3 and c.weight_mg > 0 and abs(p.median_mg - c.weight_mg) / c.weight_mg >= 0.05)::int as differ3,
+               count(*) filter (where p.people >= 3 and c.weight_mg > 0 and p.median_mg > c.weight_mg * 1.05)::int as heavier3
+        from per_item p join catalog_items c on c.id = p.catalog_id and c.status = 'published'
+    `);
+    const [{ ready }] = await knex('catalog_items').where({ status: 'published' }).whereNotNull('community_weight_mg').count({ ready: '*' });
+    const { rows: [p] } = await knex.raw(`
+        with h as (
+            select catalog_id, count(*) as points,
+                   (array_agg(price order by recorded_at desc))[1] as latest,
+                   max(price) filter (where recorded_at > now() - interval '90 days') as high90
+            from catalog_price_history group by catalog_id
+        )
+        select count(*) filter (where points >= 2)::int as tracked,
+               count(*) filter (where points >= 2 and latest < high90 * 0.95)::int as dropped
+        from h join catalog_items c on c.id = h.catalog_id and c.status = 'published'
+    `);
+    const [{ priced }] = await knex('catalog_items').where({ status: 'published' }).where('price', '>', 0).count({ priced: '*' });
+    res.json({
+        weights: { items: w.items, weighIns: w.weigh_ins, items3: w.items3, items10: w.items10, differ3: w.differ3, heavier3: w.heavier3, community: Number(ready) },
+        prices: { priced: Number(priced), tracked: p.tracked, dropped: p.dropped },
+    });
+}));
+
+// A gear list in the editor: what the Explore link shows today.
+router.get('/api/admin/blog/list', admin(async (req, res) => {
+    const link = exploreLinkOf(req.query.href);
+    if (!link) return res.status(400).json({ message: 'That isn\'t a link to Explore on Waymark Gear.' });
+    const list = await exploreList(link.href, { limit: Math.max(3, Math.min(25, Number(req.query.limit) || 10)) });
+    if (!list) return res.status(404).json({ message: 'That Explore section doesn\'t exist.' });
+    res.json({
+        title: list.title,
+        href: list.href,
+        sort: list.sort,
+        total: list.total,
+        items: list.items.map((i) => ({ id: i.id, name: i.name, brand: i.brand, weightMg: i.weightMg, price: i.price, imageUrl: thumbnailUrl(i.imageUrl || '') })),
     });
 }));
 

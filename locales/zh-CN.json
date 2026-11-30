@@ -349,5 +349,17 @@
   "blog.seeGear": "查看装备",
   "blog.compareAll": "并排比较",
   "blog.lightest": "最轻",
-  "blog.preview": "预览：文章发布前只有网站团队能看到。"
+  "blog.preview": "预览：文章发布前只有网站团队能看到。",
+  "blog.liveList": "来自目录的实时数据",
+  "blog.listCount": "{total} 个中的 {shown} 个",
+  "blog.seeAll": {
+    "other": "查看符合条件的全部 {count} 个"
+  },
+  "blog.colGear": "装备",
+  "blog.colWeight": "重量",
+  "blog.colPrice": "价格",
+  "blog.updated": "更新于 {date}",
+  "blog.disclosure": "本文中的装备链接可能为 Waymark Gear 带来佣金，用于维持网站运营。这绝不会改变我们的选择或排序。",
+  "blog.featuredIn": "出现在",
+  "blog.fromBlog": "来自博客"
 }

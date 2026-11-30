@@ -27,7 +27,7 @@ import { viewTrip, tripsOnProfile } from './trips.js';
 import { reviewsFor, latestReviews } from './reviews.js';
 import { getById as catalogItem, isUuid, search as catalogSearch, categories as catalogCategories, subtypes as catalogSubtypes, toApi as catalogToApi } from './catalog.js';
 import {
-    exploreIndex, resolveSection, filterItem, facetsFor, readFilters, matchesFilters, sortItems, rangeLabel, formatWeightG, activeFilterCount, PARENTS, specAppliesLabel,
+    exploreIndex, resolveSection, parentOf, filterItem, facetsFor, readFilters, matchesFilters, sortItems, rangeLabel, formatWeightG, activeFilterCount, PARENTS, specAppliesLabel,
     chosenTypes, specShown, specTypes, withoutHiddenSpecs, brandCounts, brandKey, subtypesOf,
 } from '../client/utils/explore.js';
 const PARENT_SLUGS = new Set(PARENTS.map((p) => p.slug));
@@ -715,6 +715,10 @@ router.get('/g/:id', async (req, res) => {
                 // "Trail weight: 26 oz (737.1 g)"... (client/utils/gear-specs.js)
                 specs: specRows(item.category, item.specs, currentUnits()).map((r) => ({ ...r, label: currentT()(`spec.${r.key}`, {}, r.label) })),
             },
+            // Blog posts that show it (a gear card, or a list it's on today).
+            featuredIn: (await blog.featuredIn(id)).map(blogCard),
+            featuredInLabel: currentT()('blog.featuredIn', {}, 'Featured in'),
+            structuredData: jsonLd(gearStructuredData(item, fullName)),
         };
         sendFresh(res, renderPage(gearTemplate, model, { reviewCard: templates.t_reviewCard || '', buy: templates.t_buy || '' }, req.path));
     } catch (err) {
@@ -722,6 +726,42 @@ router.get('/g/:id', async (req, res) => {
         res.status(500).send('An error occurred.');
     }
 });
+
+/**
+ * A gear page's structured data: the Product (its weight and specs; an
+ * offer only when it has a price, a rating only when members have rated
+ * it) and the breadcrumb Explore → section → it.
+ */
+function gearStructuredData(item, fullName) {
+    const deployUrl = config.get('deployUrl');
+    const parent = parentOf(item.category);
+    const parentInfo = parent ? PARENTS.find((p) => p.slug === parent) : null;
+    const specs = specRows(item.category, item.specs, 'metric');
+    const product = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: fullName,
+        url: `${deployUrl}/g/${item.id}`,
+        ...(item.brand ? { brand: { '@type': 'Brand', name: item.brand } } : {}),
+        ...(item.category ? { category: item.category } : {}),
+        ...(item.sku ? { sku: item.sku } : {}),
+        ...(item.imageUrl ? { image: absolute(item.imageUrl) } : {}),
+        description: item.description || `${fullName}: ${Math.round(item.weightMg / 100) / 10} g.`,
+        weight: { '@type': 'QuantitativeValue', value: Math.round(item.weightMg / 100) / 10, unitCode: 'GRM' },
+        ...(specs.length ? { additionalProperty: specs.slice(0, 12).map((s) => ({ '@type': 'PropertyValue', name: s.label, value: s.text })) } : {}),
+        ...(Number(item.price) > 0 ? { offers: { '@type': 'Offer', price: Number(item.price).toFixed(2), priceCurrency: item.currency || 'USD', url: `${deployUrl}/g/${item.id}` } } : {}),
+        ...(item.rating && item.rating.count > 0 && item.rating.average
+            ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: item.rating.average, ratingCount: item.rating.count, bestRating: 5, worstRating: 1 } }
+            : {}),
+    };
+    const crumbs = [
+        { name: 'Waymark Gear', item: `${deployUrl}/` },
+        { name: 'Explore', item: `${deployUrl}/explore` },
+        ...(parentInfo ? [{ name: parentInfo.name, item: `${deployUrl}/explore/${parentInfo.slug}` }] : []),
+        { name: fullName, item: `${deployUrl}/g/${item.id}` },
+    ];
+    return [product, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, n) => ({ '@type': 'ListItem', position: n + 1, ...c })) }];
+}
 
 const moneyLabel = (n, currency) => `${!currency || currency === 'USD' ? '$' : `${currency} `}${Number(n).toFixed(2).replace(/\.00$/, '')}`;
 
@@ -936,6 +976,33 @@ router.get('/explore', async (req, res) => {
     }
 });
 
+/**
+ * An Explore section's structured data: the gear it shows first, as an
+ * ItemList (in the page's order, up to 20), and the breadcrumb
+ * Explore → parent → section.
+ */
+function exploreStructuredData(section, entries, req) {
+    const deployUrl = config.get('deployUrl');
+    const crumbs = [
+        { name: 'Waymark Gear', item: `${deployUrl}/` },
+        { name: 'Explore', item: `${deployUrl}/explore` },
+        ...(section.parent ? [{ name: section.parent.name, item: `${deployUrl}/explore/${section.parent.slug}` }] : []),
+        { name: section.title, item: `${deployUrl}/explore/${section.slug}` },
+    ];
+    const out = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, n) => ({ '@type': 'ListItem', position: n + 1, ...c })) }];
+    if (entries.length) {
+        out.push({
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: section.title,
+            url: `${deployUrl}${req.originalUrl}`,
+            numberOfItems: entries.length,
+            itemListElement: entries.map((e, n) => ({ '@type': 'ListItem', position: n + 1, url: `${deployUrl}/g/${e.id}`, name: `${e.brand ? `${e.brand} ` : ''}${e.name}` })),
+        });
+    }
+    return out;
+}
+
 const SORTS = [['rating', 'Top rated'], ['weight', 'Lightest first'], ['price', 'Price, low to high'], ['name', 'Name']];
 // Enough for any one category; filtering happens on the page.
 const MAX_SECTION_ITEMS = 3000;
@@ -1088,6 +1155,10 @@ router.get('/explore/:slug', async (req, res) => {
                     };
                 }),
             },
+            // Posts built on this section's lists (or its parent's).
+            fromBlog: (await blog.postsForSections([section.slug, section.parent && section.parent.slug, parentOf((section.categories || [])[0])])).map(blogCard),
+            fromBlogLabel: t('blog.fromBlog', {}, 'From the blog'),
+            structuredData: jsonLd(exploreStructuredData(section, sortItems(shown, filters.sort).slice(0, 20).map((i) => byId.get(i.id)), req)),
         };
         sendFresh(res, renderPage(exploreGearTemplate, model, {}, req.path));
     } catch (err) {
@@ -1873,12 +1944,17 @@ async function renderBlogPost(req, res, row, { preview = false } = {}) {
     const t = currentT();
     const deployUrl = config.get('deployUrl');
     const card = blogCard(row);
-    const html = await blog.postHtml(row.content, { system: currentUnits(), t });
+    const shown = await blog.renderPost(row.content, { system: currentUnits(), t });
+    const { html } = shown;
     const image = row.feature_image || '';
     const seoTitle = row.seo_title || row.title || 'Untitled';
     const metaDescription = row.seo_description || blog.excerptOf(row);
     const tags = (row.tags || []).map((tag) => ({ tag, slug: blog.tagSlug(tag), tone: blog.toneOf(tag) }));
     const published = row.published_at || row.updated_at;
+    // A post showing live catalog data is as fresh as that data: its
+    // "Updated" date is the later of its own edit and its gear's.
+    const modified = new Date(Math.max(new Date(row.updated_at).getTime(), shown.dataUpdatedAt ? shown.dataUpdatedAt.getTime() : 0));
+    const showUpdated = Boolean(shown.dataUpdatedAt) && modified.getTime() - new Date(published).getTime() > 24 * 60 * 60 * 1000;
     const more = preview ? [] : (await blog.morePosts(row)).map(blogCard);
     const model = {
         ...shareHead(),
@@ -1893,6 +1969,9 @@ async function renderBlogPost(req, res, row, { preview = false } = {}) {
         blogLabel: t('nav.blog', {}, 'Blog'),
         shareLabel: t('blog.share', {}, 'Share this post'),
         moreLabel: t('blog.more', {}, 'More from the blog'),
+        // Links to gear can earn a commission: said at the top, every time.
+        disclosure: shown.disclose ? t('blog.disclosure', {}, 'Links to gear in this post may earn Waymark Gear a commission, which pays for the site. It never changes what we pick or how gear is ranked.') : '',
+        supportersPlain: t('gear.supportersPlain', {}, 'Supporters get plain links.'),
         readLabel: t('blog.read', {}, 'Read now'),
         post: {
             slug: row.slug,
@@ -1906,9 +1985,10 @@ async function renderBlogPost(req, res, row, { preview = false } = {}) {
             firstTag: tags[0] || null,
             author: card.author,
             dateIso: new Date(published).toISOString(),
-            updatedIso: new Date(row.updated_at).toISOString(),
             dateText: longDate(published),
             minutesText: card.minutesText,
+            updatedIso: modified.toISOString(),
+            updatedText: showUpdated ? t('blog.updated', { date: longDate(modified) }, `Updated ${longDate(modified)}`) : '',
         },
         more,
         structuredData: jsonLd([
@@ -1919,7 +1999,7 @@ async function renderBlogPost(req, res, row, { preview = false } = {}) {
                 description: metaDescription,
                 ...(image ? { image: [absolute(image)] } : {}),
                 datePublished: new Date(published).toISOString(),
-                dateModified: new Date(row.updated_at).toISOString(),
+                dateModified: modified.toISOString(),
                 mainEntityOfPage: { '@type': 'WebPage', '@id': `${deployUrl}/blog/${row.slug}` },
                 ...(card.author ? { author: { '@type': 'Person', name: card.author.name, ...(card.author.url ? { url: `${deployUrl}${card.author.url}` } : {}) } } : {}),
                 publisher: { '@type': 'Organization', name: 'Waymark Gear', logo: { '@type': 'ImageObject', url: `${deployUrl}/images/icon-512.png` } },
@@ -1935,6 +2015,15 @@ async function renderBlogPost(req, res, row, { preview = false } = {}) {
                     { '@type': 'ListItem', position: 3, name: row.title || 'Untitled', item: `${deployUrl}/blog/${row.slug}` },
                 ],
             },
+            // Each gear list: the gear in it, in order.
+            ...shown.lists.map((l) => ({
+                '@context': 'https://schema.org',
+                '@type': 'ItemList',
+                name: `${l.title} (${t(`explore.sort.${l.sort}`, {}, l.sort)})`,
+                url: `${deployUrl}${l.href}`,
+                numberOfItems: l.items.length,
+                itemListElement: l.items.map((i, n) => ({ '@type': 'ListItem', position: n + 1, url: `${deployUrl}/g/${i.id}`, name: `${i.brand ? `${i.brand} ` : ''}${i.name}` })),
+            })),
         ]),
     };
     sendFresh(res, renderPage(blogPostTemplate, model, {}, '/blog'));
