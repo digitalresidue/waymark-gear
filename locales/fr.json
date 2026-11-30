@@ -355,5 +355,18 @@
   "blog.seeGear": "Voir le matériel",
   "blog.compareAll": "Les comparer côte à côte",
   "blog.lightest": "le plus léger",
-  "blog.preview": "Aperçu : seule l’équipe du site voit cette page tant que l’article n’est pas publié."
+  "blog.preview": "Aperçu : seule l’équipe du site voit cette page tant que l’article n’est pas publié.",
+  "blog.liveList": "En direct du catalogue",
+  "blog.listCount": "{shown} sur {total} correspondants",
+  "blog.seeAll": {
+    "one": "Voir les {count} avec ces filtres",
+    "other": "Voir les {count} avec ces filtres"
+  },
+  "blog.colGear": "Matériel",
+  "blog.colWeight": "Poids",
+  "blog.colPrice": "Prix",
+  "blog.updated": "Mis à jour le {date}",
+  "blog.disclosure": "Les liens vers du matériel dans cet article peuvent rapporter une commission à Waymark Gear, qui finance le site. Cela ne change jamais nos choix ni le classement.",
+  "blog.featuredIn": "Cité dans",
+  "blog.fromBlog": "Sur le blog"
 }

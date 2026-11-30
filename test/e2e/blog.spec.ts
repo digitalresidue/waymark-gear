@@ -180,6 +180,12 @@ test('the editor: write, paste a gear link for a live card, add a picture, publi
     await expect(o.getByTestId('editor-gear-card')).toHaveCount(2);
     await expect(o.getByTestId('editor-gear-card').nth(1).getByTestId('editor-gear-item')).toHaveCount(2);
 
+    // A live list from an Explore link, from the toolbar.
+    o.once('dialog', (d) => d.accept(url(`/explore/tent?brand=${tag}&sort=weight`)));
+    await o.getByTestId('tool-list').click();
+    await expect(o.getByTestId('editor-gear-list').getByTestId('editor-list-item')).toHaveCount(2);
+    await expect(o.getByTestId('editor-gear-list').getByTestId('editor-list-item').first()).toContainText(`Shelter Two ${tag}`);
+
     // A picture, with alt text.
     await o.getByTestId('tool-image').setInputFiles({ name: 'camp.png', mimeType: 'image/png', buffer: png });
     await expect(o.getByTestId('editor-image')).toHaveCount(1);
@@ -201,6 +207,7 @@ test('the editor: write, paste a gear link for a live card, add a picture, publi
     await expect(reader.getByTestId('post-body')).toContainText('We carried both on the same trip.');
     await expect(reader.getByTestId('post-gear-card')).toContainText(`Shelter One ${tag}`);
     await expect(reader.getByTestId('post-compare-card')).toContainText(`Shelter Two ${tag}`);
+    await expect(reader.getByTestId('post-gear-list').locator('tbody tr')).toHaveCount(2);
     await expect(reader.locator('figure.wgPostImage img')).toHaveAttribute('alt', 'Camp at dusk');
     await expect(reader.locator('meta[name="description"]')).toHaveAttribute('content', 'Which light shelter to carry.');
     await reader.context().close();
@@ -208,5 +215,85 @@ test('the editor: write, paste a gear link for a live card, add a picture, publi
     // It's on the list, published.
     await o.goto(url('/owner/blog'));
     await expect(o.getByTestId('blog-row').filter({ hasText: `Light shelters ${tag}` }).getByTestId('blog-state')).toHaveText('Published');
+    await o.context().close();
+});
+
+test('a live list from an Explore link; Featured in, From the blog, Updated, the disclosure and structured data', async ({ browser, page }, testInfo) => {
+    test.setTimeout(90000);
+    const o = await owner(browser, testInfo.workerIndex);
+    const tag = `ll${Date.now().toString(36)}${testInfo.workerIndex}`;
+    const csv = ['sku,name,brand,category,weight,unit,price,status',
+        `${tag}-1,Heavy pad ${tag},${tag},Sleeping Pad,20,oz,150,published`,
+        `${tag}-2,Light pad ${tag},${tag},Sleeping Pad,12,oz,0,published`,
+        `${tag}-3,Middle pad ${tag},${tag},Sleeping Pad,16,oz,180,published`].join('\n');
+    expect((await o.request.post(url('/api/admin/catalog/import/apply'), { data: { csv } })).ok()).toBe(true);
+    const items = (await (await o.request.get(url(`/api/admin/catalog?q=${encodeURIComponent(tag)}`))).json()).items;
+    const idOf = (n: string) => items.find((i: any) => i.name.startsWith(n)).id;
+    const href = `/explore/sleeping-pad?brand=${tag}&sort=weight`;
+
+    // The editor's preview of the list.
+    const preview = await (await o.request.get(url(`/api/admin/blog/list?href=${encodeURIComponent(href)}&limit=10`))).json();
+    expect(preview.items.map((i: any) => i.name)).toEqual([`Light pad ${tag}`, `Middle pad ${tag}`, `Heavy pad ${tag}`]);
+
+    const { post } = await (await o.request.post(url('/api/admin/blog'), { data: { title: `Lightest pads ${tag}` } })).json();
+    const content = doc(p('By listed weight:'), { type: 'gearList', attrs: { href, limit: 10 } });
+    // Published three days ago, so a later catalog change shows as "Updated".
+    expect((await o.request.put(url(`/api/admin/blog/${post.id}`), {
+        data: { content, status: 'published', publishedAt: new Date(Date.now() - 3 * 86400000).toISOString() },
+    })).status()).toBe(200);
+
+    await page.goto(url(`/blog/lightest-pads-${tag}`));
+    const list = page.getByTestId('post-gear-list');
+    await expect(list.locator('tbody tr')).toHaveCount(3);
+    await expect(list.locator('tbody tr').first()).toContainText(`Light pad ${tag}`);
+    await expect(list.locator('tbody tr').last()).toContainText(`Heavy pad ${tag}`);
+    await expect(list).toContainText('3 of 3 matching');
+    await expect(page.getByTestId('post-gear-list-all')).toHaveAttribute('href', href);
+    // It shows catalog gear, so the disclosure is at the top.
+    await expect(page.getByTestId('post-disclosure')).toContainText('may earn Waymark Gear a commission');
+    const ld = JSON.parse(await page.locator('head script[type="application/ld+json"]').textContent() || '[]');
+    const itemList = ld.find((x: any) => x['@type'] === 'ItemList');
+    expect(itemList.itemListElement.map((x: any) => x.name)).toEqual([`${tag} Light pad ${tag}`, `${tag} Middle pad ${tag}`, `${tag} Heavy pad ${tag}`]);
+
+    // Its gear changed after it was published (it was all added since): "Updated".
+    await expect(page.getByTestId('post-updated')).toContainText('Updated');
+    // And a later catalog edit still reads through.
+    const edit = await o.request.put(url(`/api/admin/catalog/${idOf('Middle pad')}`), { data: { name: `Middle pad ${tag}`, brand: tag, category: 'Sleeping Pad', weight: '15', unit: 'oz', price: '170', status: 'published' } });
+    expect(edit.ok()).toBe(true);
+    await page.goto(url(`/blog/lightest-pads-${tag}`));
+    await expect(page.getByTestId('post-updated')).toContainText('Updated');
+
+    // The gear page: Featured in, and Product data (an offer only with a price, no rating without ratings).
+    await page.goto(url(`/g/${idOf('Light pad')}`));
+    await expect(page.getByTestId('gear-featured-in')).toContainText(`Lightest pads ${tag}`);
+    const gearLd = JSON.parse(await page.locator('head script[type="application/ld+json"]').textContent() || '[]');
+    const product = gearLd.find((x: any) => x['@type'] === 'Product');
+    expect(product).toMatchObject({ name: `${tag} Light pad ${tag}`, brand: { name: tag }, weight: { unitCode: 'GRM' } });
+    expect(product.offers).toBeUndefined();
+    expect(product.aggregateRating).toBeUndefined();
+    expect(gearLd.find((x: any) => x['@type'] === 'BreadcrumbList').itemListElement.length).toBeGreaterThanOrEqual(3);
+    await page.goto(url(`/g/${idOf('Heavy pad')}`));
+    const heavy = JSON.parse(await page.locator('head script[type="application/ld+json"]').textContent() || '[]').find((x: any) => x['@type'] === 'Product');
+    expect(heavy.offers).toMatchObject({ price: '150.00', priceCurrency: 'USD' });
+
+    // Explore: the section links the post, and lists its gear as an ItemList.
+    await page.goto(url(`/explore/sleeping-pad?brand=${tag}`));
+    await expect(page.getByTestId('explore-from-blog')).toContainText(`Lightest pads ${tag}`);
+    const exLd = JSON.parse(await page.locator('head script[type="application/ld+json"]').textContent() || '[]');
+    expect(exLd.find((x: any) => x['@type'] === 'BreadcrumbList')).toBeTruthy();
+
+    // The data checks answer.
+    const checks = await (await o.request.get(url('/api/admin/blog/data-checks'))).json();
+    expect(checks.weights).toEqual(expect.objectContaining({ items3: expect.any(Number), community: expect.any(Number) }));
+    expect(checks.prices).toEqual(expect.objectContaining({ priced: expect.any(Number), tracked: expect.any(Number), dropped: expect.any(Number) }));
+    await o.goto(url('/owner/blog'));
+    await expect(o.getByTestId('blog-data-checks')).toContainText('Claimed vs actual');
+
+    // A post with only words: no disclosure.
+    const plain = (await (await o.request.post(url('/api/admin/blog'), { data: { title: `Just words ${tag}` } })).json()).post;
+    await o.request.put(url(`/api/admin/blog/${plain.id}`), { data: { content: doc(p('Only words here.')), status: 'published' } });
+    await page.goto(url(`/blog/just-words-${tag}`));
+    await expect(page.getByTestId('post-title')).toBeVisible();
+    await expect(page.getByTestId('post-disclosure')).toHaveCount(0);
     await o.context().close();
 });

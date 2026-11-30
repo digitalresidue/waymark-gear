@@ -5,18 +5,21 @@
 //   image     one of our uploads, with alt text and a caption
 //   youtube   a video, by id
 //   gearCard  one catalog item, or 2–4 compared
+//   gearList  what an Explore filter shows today, as a table
 //
 // Pasting a link on its own line makes the block it stands for: a YouTube
-// link a video, a gear page or a comparison a gear card.
+// link a video, a gear page or a comparison a gear card, an Explore link
+// (filters and sort and all) a live list.
 
 import { Node, mergeAttributes, Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { VueNodeViewRenderer } from '@tiptap/vue-3';
 
-import { youTubeVideoId, gearLink } from './blog-links.js';
+import { youTubeVideoId, gearLink, exploreLink } from './blog-links.js';
 import imageView from '../components/blog-image-node.vue';
 import youtubeView from '../components/blog-youtube-node.vue';
 import gearView from '../components/blog-gear-node.vue';
+import listView from '../components/blog-list-node.vue';
 
 // Our own site's names, for links to gear here.
 export const siteHosts = () => [...new Set(['waymarkgear.com', typeof location !== 'undefined' ? location.hostname.replace(/^www\./, '') : ''].filter(Boolean))];
@@ -82,6 +85,26 @@ export const GearCard = Node.create({
     },
 });
 
+// A live list: what an Explore link shows today (server/explore-data.js).
+export const GearList = Node.create({
+    name: 'gearList',
+    group: 'block',
+    atom: true,
+    draggable: true,
+    addAttributes() {
+        return { href: { default: '' }, limit: { default: 10 } };
+    },
+    parseHTML() {
+        return [{ tag: 'div[data-gear-list]', getAttrs: (el) => ({ href: el.getAttribute('data-gear-list') }) }];
+    },
+    renderHTML({ HTMLAttributes }) {
+        return ['div', { 'data-gear-list': HTMLAttributes.href }];
+    },
+    addNodeView() {
+        return VueNodeViewRenderer(listView);
+    },
+});
+
 /**
  * Put a block in: after a selected card or picture (never over it), else
  * where the cursor is.
@@ -98,6 +121,8 @@ export function blockForLink(text) {
     if (!s || /\s/.test(s)) return null;
     const gear = gearLink(s, siteHosts());
     if (gear) return { type: 'gearCard', attrs: gear };
+    const list = exploreLink(s, siteHosts());
+    if (list) return { type: 'gearList', attrs: { href: list.href, limit: 10 } };
     const video = youTubeVideoId(s);
     if (video && /^https?:\/\//.test(s)) return { type: 'youtube', attrs: { videoId: video, caption: '' } };
     return null;

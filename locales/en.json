@@ -355,5 +355,18 @@
   "blog.seeGear": "See the gear",
   "blog.compareAll": "Compare them side by side",
   "blog.lightest": "lightest",
-  "blog.preview": "Preview: only the site team can see this until the post is published."
+  "blog.preview": "Preview: only the site team can see this until the post is published.",
+  "blog.liveList": "Live from the catalog",
+  "blog.listCount": "{shown} of {total} matching",
+  "blog.seeAll": {
+    "one": "See all {count} with these filters",
+    "other": "See all {count} with these filters"
+  },
+  "blog.colGear": "Gear",
+  "blog.colWeight": "Weight",
+  "blog.colPrice": "Price",
+  "blog.updated": "Updated {date}",
+  "blog.disclosure": "Links to gear in this post may earn Waymark Gear a commission, which pays for the site. It never changes what we pick or how gear is ranked.",
+  "blog.featuredIn": "Featured in",
+  "blog.fromBlog": "From the blog"
 }

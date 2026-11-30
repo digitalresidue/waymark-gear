@@ -355,5 +355,18 @@
   "blog.seeGear": "Ver el equipo",
   "blog.compareAll": "Compararlos lado a lado",
   "blog.lightest": "más ligero",
-  "blog.preview": "Vista previa: solo el equipo del sitio puede verla hasta que se publique."
+  "blog.preview": "Vista previa: solo el equipo del sitio puede verla hasta que se publique.",
+  "blog.liveList": "En directo del catálogo",
+  "blog.listCount": "{shown} de {total} coincidencias",
+  "blog.seeAll": {
+    "one": "Ver los {count} con estos filtros",
+    "other": "Ver los {count} con estos filtros"
+  },
+  "blog.colGear": "Equipo",
+  "blog.colWeight": "Peso",
+  "blog.colPrice": "Precio",
+  "blog.updated": "Actualizado el {date}",
+  "blog.disclosure": "Los enlaces a equipo de esta publicación pueden generar una comisión para Waymark Gear, que financia el sitio. Nunca cambia lo que elegimos ni cómo se ordena.",
+  "blog.featuredIn": "Aparece en",
+  "blog.fromBlog": "Del blog"
 }

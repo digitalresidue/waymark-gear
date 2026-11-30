@@ -27,7 +27,7 @@ import path from 'node:path';
 import config from 'config';
 
 import { exploreIndex } from '../client/utils/explore.js';
-import { tagSlug } from './blog.js';
+import { tagSlug, lastChanged } from './blog.js';
 
 // 40,000 links a file (the limit is 50,000); a setting so tests can check the split.
 const perFile = () => Number(setting('perFile', 40000)) || 40000;
@@ -151,7 +151,12 @@ export async function buildSitemap(knex, { log = () => {} } = {}) {
             (r) => ({ loc: `${base}/t/${r.id}`, lastmod: r.updated_at })],
             ['blog', (after, n) => knex('blog_posts').where('status', 'published').where('published_at', '<=', knex.fn.now())
                 .modify((q) => { if (after) q.where('slug', '>', after); })
-                .orderBy('slug').limit(n).select('slug', 'updated_at', 'slug as cursor').then(tally)
+                .orderBy('slug').limit(n).select('id', 'slug', 'updated_at', 'content', 'gear_ids', 'explore_slugs', 'slug as cursor')
+                // Its lastmod: the later of its own edit and its gear's.
+                .then(async (rows) => {
+                    for (const r of rows) r.updated_at = await lastChanged(r);
+                    return tally(rows);
+                })
                 .catch(() => []),
             (r) => ({ loc: `${base}/blog/${r.slug}`, lastmod: r.updated_at })],
         ];

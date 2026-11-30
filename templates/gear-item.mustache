@@ -11,6 +11,7 @@
         <meta property="og:description" content="{{metaDescription}}">
         <meta property="og:url" content="{{deployUrl}}{{path}}">
         {{#item.imageUrl}}<meta property="og:image" content="{{item.imageUrl}}">{{/item.imageUrl}}
+        <script type="application/ld+json" nonce="{{{cspNonce}}}">{{{structuredData}}}</script>
         {{{styles}}}
         <link rel="icon" href="/favicon.png" />
         <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
@@ -88,6 +89,22 @@
                 </dl>
             </section>
             {{/specs.length}}
+
+            {{#featuredIn.length}}
+            <section class="wgGearFeatured" aria-labelledby="wgGearFeaturedH" data-testid="gear-featured-in">
+                <h2 id="wgGearFeaturedH" class="wgProfileSection">{{featuredInLabel}}</h2>
+                <ul class="wgGearFeaturedList">
+                    {{#featuredIn}}
+                    <li>
+                        <a href="/blog/{{slug}}" class="wgGearFeaturedPost">
+                            {{#image}}<img src="{{image}}" alt="" width="160" height="100" loading="lazy">{{/image}}
+                            <span><span class="wgGearFeaturedTitle">{{title}}</span><span class="wgMuted">{{dateText}}</span></span>
+                        </a>
+                    </li>
+                    {{/featuredIn}}
+                </ul>
+            </section>
+            {{/featuredIn.length}}
 
             <section class="wgReviews">
                 <h2 class="wgProfileSection">{{#t}}gear.reviews{{/t}}</h2>

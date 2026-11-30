@@ -53,7 +53,7 @@
                         {{/post.author}}
                         <span class="wgBlogBylineText">
                             {{#post.author}}<span class="wgBlogBylineName">{{#url}}<a href="{{url}}" rel="author">{{byLabel}}</a>{{/url}}{{^url}}{{byLabel}}{{/url}}</span>{{/post.author}}
-                            <span class="wgBlogBylineMeta"><time datetime="{{post.dateIso}}">{{post.dateText}}</time> · {{post.minutesText}}</span>
+                            <span class="wgBlogBylineMeta"><time datetime="{{post.dateIso}}">{{post.dateText}}</time> · {{post.minutesText}}{{#post.updatedText}} · <time class="wgPostUpdated" datetime="{{post.updatedIso}}" data-testid="post-updated">{{post.updatedText}}</time>{{/post.updatedText}}</span>
                         </span>
                         <span class="wgBlogActions">
                             <button type="button" class="wgBlogShare" data-blog-share="{{deployUrl}}/blog/{{post.slug}}" data-share-title="{{post.title}}" aria-label="{{shareLabel}}" data-testid="post-share">
@@ -61,6 +61,7 @@
                             </button>
                         </span>
                     </div>
+                    {{#disclosure}}<p class="wgDisclosure wgPostDisclosure" data-testid="post-disclosure">{{disclosure}} <a href="/supporter">{{supportersPlain}}</a></p>{{/disclosure}}
                 </header>
 
                 {{#post.image}}

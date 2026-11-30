@@ -355,5 +355,18 @@
   "blog.seeGear": "Bekijk de uitrusting",
   "blog.compareAll": "Vergelijk ze naast elkaar",
   "blog.lightest": "lichtste",
-  "blog.preview": "Voorbeeld: alleen het team ziet dit tot het bericht is gepubliceerd."
+  "blog.preview": "Voorbeeld: alleen het team ziet dit tot het bericht is gepubliceerd.",
+  "blog.liveList": "Live uit de catalogus",
+  "blog.listCount": "{shown} van {total} passend",
+  "blog.seeAll": {
+    "one": "Alle {count} met deze filters",
+    "other": "Alle {count} met deze filters"
+  },
+  "blog.colGear": "Uitrusting",
+  "blog.colWeight": "Gewicht",
+  "blog.colPrice": "Prijs",
+  "blog.updated": "Bijgewerkt op {date}",
+  "blog.disclosure": "Links naar uitrusting in dit bericht kunnen Waymark Gear een commissie opleveren, die de site betaalt. Het verandert nooit wat we kiezen of hoe gerangschikt wordt.",
+  "blog.featuredIn": "Genoemd in",
+  "blog.fromBlog": "Van de blog"
 }

@@ -13,12 +13,14 @@
 //   images (our own uploads only), with alt text and a caption;
 //   YouTube videos (by video id, played from youtube-nocookie.com);
 //   gear cards: one catalog item (a /g/ link) or a comparison of 2–4
-//   (a /compare link), filled in with live catalog data when shown.
+//   (a /compare link), filled in with live catalog data when shown;
+//   gear lists: an Explore link (/explore/tent?pitch=freestanding&sort=weight),
+//   shown as a table of what matches today, up to 25.
 
 import { escapeHtml } from '../client/utils/i18n.js';
-import { youTubeVideoId, gearLink, UUID_RE } from '../client/utils/blog-links.js';
+import { youTubeVideoId, gearLink, exploreLink, UUID_RE } from '../client/utils/blog-links.js';
 
-export { youTubeVideoId, gearLink };
+export { youTubeVideoId, gearLink, exploreLink };
 
 const OUR_IMAGE = /^\/userimages\/[0-9a-f]{2}\/[0-9a-f]{16}\/[0-9a-f]{16}(?:_m)?\.webp$/;
 const MAX_NODES = 5000;
@@ -98,6 +100,13 @@ const NODES = {
             return id ? { videoId: id, caption: str(a.caption, 300) } : null;
         },
     },
+    gearList: {
+        attrs: (a) => {
+            const link = exploreLink(a && a.href);
+            if (!link) return null;
+            return { href: link.href, limit: Math.max(3, Math.min(25, Math.round(Number(a.limit) || 10))) };
+        },
+    },
     gearCard: {
         attrs: (a) => {
             const ids = [...new Set((Array.isArray(a && a.ids) ? a.ids : []).map(String).filter((id) => UUID_RE.test(id)))].slice(0, 4);
@@ -106,7 +115,7 @@ const NODES = {
         },
     },
 };
-const BLOCK = new Set(['paragraph', 'heading', 'blockquote', 'bulletList', 'orderedList', 'codeBlock', 'horizontalRule', 'image', 'youtube', 'gearCard']);
+const BLOCK = new Set(['paragraph', 'heading', 'blockquote', 'bulletList', 'orderedList', 'codeBlock', 'horizontalRule', 'image', 'youtube', 'gearCard', 'gearList']);
 
 /**
  * The editor's document with only what the blog allows: unknown nodes,
@@ -182,6 +191,23 @@ export function gearIds(doc) {
     return [...ids];
 }
 
+/** The post's gear lists: [{ href, limit }]. */
+export function gearLists(doc) {
+    const out = [];
+    walk(doc && doc.content, (n) => {
+        if (n.type === 'gearList') out.push(n.attrs);
+    });
+    return out;
+}
+
+/** The Explore sections the post's gear lists come from ('shelter'...). */
+export function exploreSlugs(doc) {
+    return [...new Set(gearLists(doc).map((l) => l.href.match(/^\/explore\/([a-z0-9-]+)/)[1]))];
+}
+
+/** Whether the post shows live catalog data (cards or lists). */
+export const hasLiveData = (doc) => gearIds(doc).length > 0 || gearLists(doc).length > 0;
+
 /** The post as plain text: for the excerpt when there isn't one, and reading time. */
 export function plainText(doc) {
     const parts = [];
@@ -201,7 +227,7 @@ export function plainText(doc) {
 export function readingMinutes(doc) {
     const words = plainText(doc).split(/\s+/).filter(Boolean).length;
     let pictures = 0;
-    walk(doc && doc.content, (n) => { if (n.type === 'image' || n.type === 'gearCard') pictures++; });
+    walk(doc && doc.content, (n) => { if (n.type === 'image' || n.type === 'gearCard' || n.type === 'gearList') pictures++; });
     return Math.max(1, Math.round(words / 230 + pictures * 0.1));
 }
 
@@ -237,7 +263,7 @@ function renderMarks(text, marks) {
  * it with catalog data; '' leaves it out). Headings get ids, for links to a
  * section.
  */
-export function renderContent(doc, { gearCard = () => '' } = {}) {
+export function renderContent(doc, { gearCard = () => '', gearList = () => '' } = {}) {
     const usedIds = new Set();
     const anchor = (text) => {
         const base = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'section';
@@ -272,6 +298,7 @@ export function renderContent(doc, { gearCard = () => '' } = {}) {
             return `<figure class="wgPostVideo"><div class="wgPostVideoFrame"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${title}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>${n.attrs.caption ? `<figcaption>${e(n.attrs.caption)}</figcaption>` : ''}</figure>`;
         }
         case 'gearCard': return gearCard(n.attrs) || '';
+        case 'gearList': return gearList(n.attrs) || '';
         default: return '';
         }
     };

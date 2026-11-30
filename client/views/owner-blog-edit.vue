@@ -55,7 +55,7 @@
                     </div>
                     <editor-content :editor="editor" class="wgEdBody" data-testid="editor-body" />
                     <p class="wgEdHint wgMuted">
-                        Tip: paste a gear link (<code>/g/…</code>) or a comparison (<code>/compare?ids=…</code>) on its own line for a live gear card, or a YouTube link for a video. Drop pictures anywhere.
+                        Tip: paste a gear link (<code>/g/…</code>) or a comparison (<code>/compare?ids=…</code>) on its own line for a live gear card, an Explore link with filters (<code>/explore/…?…</code>) for a live list, or a YouTube link for a video. Drop pictures anywhere.
                     </p>
                 </main>
 
@@ -114,7 +114,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { Placeholder } from '@tiptap/extensions';
 
 import { api } from '../utils/format.js';
-import { BlogImage, BlogYouTube, GearCard, BlogPaste, blockForLink, insertBlock } from '../utils/blog-editor.js';
+import { BlogImage, BlogYouTube, GearCard, GearList, BlogPaste, blockForLink, insertBlock } from '../utils/blog-editor.js';
 
 const SAVE_DELAY = 1200;
 
@@ -131,6 +131,7 @@ const icons = {
     divider: svg('<path d="M4 12h16"/><circle cx="8" cy="7" r=".6"/><circle cx="12" cy="7" r=".6"/><circle cx="16" cy="7" r=".6"/>'),
     video: svg('<rect x="3" y="6" width="18" height="12" rx="3"/><path d="m10 9.5 4.5 2.5-4.5 2.5z"/>'),
     gear: svg('<path d="M7 7h10l1.5 13h-13z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>'),
+    list: svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 9v11"/>'),
     image: svg('<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>'),
     undo: svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
     redo: svg('<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'),
@@ -191,6 +192,7 @@ export default {
                 { id: 'divider', label: 'Divider', icon: icons.divider, run: () => chain().setHorizontalRule().run() },
                 { id: 'video', label: 'YouTube video', icon: icons.video, run: () => this.insertFromLink('Paste a YouTube link', 'youtube') },
                 { id: 'gear', label: 'Gear card', icon: icons.gear, run: () => this.insertFromLink('Paste a link to gear (/g/…) or a comparison (/compare?ids=…)', 'gearCard') },
+                { id: 'list', label: 'Live list from Explore', icon: icons.list, run: () => this.insertFromLink('Paste an Explore link with its filters and sort (e.g. /explore/shelter?…&sort=weight)', 'gearList') },
                 { id: 'undo', label: 'Undo', icon: icons.undo, run: () => chain().undo().run() },
                 { id: 'redo', label: 'Redo', icon: icons.redo, run: () => chain().redo().run() },
             ];
@@ -217,6 +219,7 @@ export default {
                 BlogImage,
                 BlogYouTube,
                 GearCard,
+                GearList,
                 BlogPaste.configure({ onFiles: (files) => this.uploadFiles(files) }),
             ],
             onUpdate: () => this.touch('content'),
@@ -314,7 +317,7 @@ export default {
             if (!link) return;
             const block = blockForLink(link);
             if (!block || block.type !== want) {
-                this.error = want === 'youtube' ? 'That isn\'t a YouTube link.' : 'That isn\'t a link to gear or a comparison on Waymark Gear.';
+                this.error = { youtube: 'That isn\'t a YouTube link.', gearList: 'That isn\'t a link to Explore on Waymark Gear.' }[want] || 'That isn\'t a link to gear or a comparison on Waymark Gear.';
                 return;
             }
             this.error = '';
@@ -724,6 +727,38 @@ export default {
         display: inline-flex;
         font-weight: 700;
         justify-content: center;
+    }
+}
+
+.wgEdListBar {
+    align-items: center;
+    display: flex;
+    font-size: 13px;
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.wgEdListHref {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wgEdListLimit {
+    flex: none;
+}
+
+.wgEdListItems {
+    font-size: 14px;
+    margin: 0;
+    padding-left: 22px;
+
+    li {
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        padding: 3px 0;
     }
 }
 

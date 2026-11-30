@@ -10,6 +10,7 @@
         <meta property="og:title" content="{{pageTitle}}">
         <meta property="og:description" content="{{metaDescription}}">
         <meta property="og:url" content="{{deployUrl}}{{canonicalPath}}">
+        {{#structuredData}}<script type="application/ld+json" nonce="{{{cspNonce}}}">{{{structuredData}}}</script>{{/structuredData}}
         {{{styles}}}
         <link rel="icon" href="/favicon.png" />
         <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
@@ -65,6 +66,12 @@
             </nav>
             <h1 class="wgH2" data-testid="explore-title">{{title}}</h1>
             {{#note}}<p class="wgLede">{{note}}</p>{{/note}}
+            {{#fromBlog.length}}
+            <nav class="wgExploreFromBlog" aria-label="{{fromBlogLabel}}" data-testid="explore-from-blog">
+                <span class="wgExploreFromBlogH">{{fromBlogLabel}}</span>
+                {{#fromBlog}}<a href="/blog/{{slug}}">{{title}}</a>{{/fromBlog}}
+            </nav>
+            {{/fromBlog.length}}
             {{#subtypes}}
             <nav class="wgExploreSubtypes" aria-label="{{label}}" data-subtypes="{{key}}" data-testid="explore-subtypes">
                 <a href="{{all.href}}" class="wgSubtype" data-subtype="" {{#all.on}}aria-current="true"{{/all.on}} data-testid="subtype-all">{{all.name}} <span class="wgMuted">{{all.count}}</span></a>

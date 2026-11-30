@@ -901,3 +901,242 @@
         font-size: 18px;
     }
 }
+
+// ---- a live list in a post (server/blog.js gearListHtml) -------------------------
+
+.wgPostList {
+    background: var(--lp-surface);
+    border: 1px solid var(--lp-border);
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(20, 33, 27, 0.05), 0 8px 24px rgba(20, 33, 27, 0.07);
+    font-size: 16px;
+    line-height: 1.4;
+    margin-left: -12px;
+    margin-right: -12px;
+    overflow: hidden;
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+}
+
+.wgPostListHead {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 14px;
+    gap: 4px 12px;
+    padding: 14px 18px 6px;
+}
+
+.wgPostListLive {
+    color: var(--lp-accent-green-deep);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+
+    &::before {
+        animation: wgLivePulse 2s ease-in-out infinite;
+        background: var(--lp-accent-green);
+        border-radius: 50%;
+        content: "";
+        display: inline-block;
+        height: 7px;
+        margin-right: 6px;
+        vertical-align: 1px;
+        width: 7px;
+    }
+}
+
+@keyframes wgLivePulse {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wgPostListLive::before {
+        animation: none;
+    }
+}
+
+.wgPostListScroll {
+    overflow-x: auto;
+}
+
+.wgPostListTable {
+    border-collapse: collapse;
+    width: 100%;
+
+    th {
+        border-bottom: 1px solid var(--lp-border);
+        color: var(--lp-text-secondary);
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: 0.04em;
+        padding: 8px 10px;
+        text-align: left;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    td {
+        border-bottom: 1px solid var(--lp-border);
+        font-size: 15px;
+        padding: 8px 10px;
+        vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    tbody tr:hover {
+        background: var(--lp-hover-bg);
+    }
+}
+
+.wgPostListRank {
+    color: var(--lp-text-secondary);
+    font-family: $font-mono;
+    font-size: 13px !important;
+    padding-left: 18px !important;
+    width: 1%;
+}
+
+.wgPostListGear {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    min-width: 200px;
+
+    img,
+    .wgPostListNoPhoto {
+        background: #fff;
+        border: 1px solid var(--lp-border);
+        border-radius: 8px;
+        flex: none;
+        height: 44px;
+        object-fit: contain;
+        width: 44px;
+    }
+
+    .wgPostListNoPhoto {
+        align-items: center;
+        background: var(--lp-active-bg);
+        color: var(--lp-accent-green-deep);
+        display: inline-flex;
+        font-weight: 700;
+        justify-content: center;
+    }
+
+    > span:last-child {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &:hover .wgPostListName {
+        text-decoration: underline;
+    }
+}
+
+.wgPostListName {
+    font-weight: 650;
+}
+
+.wgPostListNum {
+    white-space: nowrap;
+}
+
+.wgPostListWeighed {
+    color: var(--lp-accent-green-deep);
+    font-family: $font-body;
+    font-weight: 700;
+    margin-left: 4px;
+}
+
+// The disclosure under a post's byline.
+.wgPostDisclosure {
+    font-size: 14px;
+    margin: -16px 0 28px;
+}
+
+.wgPostUpdated {
+    color: var(--lp-accent-green-deep);
+    font-weight: 600;
+}
+
+// ---- the catalog, linking back --------------------------------------------------
+
+// Gear pages: the posts that show this gear.
+.wgGearFeaturedList {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    list-style: none;
+    margin: 0 0 28px;
+    padding: 0;
+}
+
+.wgGearFeaturedPost {
+    align-items: center;
+    background: var(--lp-surface);
+    border: 1px solid var(--lp-border);
+    border-radius: 14px;
+    color: var(--lp-text);
+    display: flex;
+    gap: 12px;
+    padding: 8px;
+    text-decoration: none;
+
+    &:hover {
+        border-color: var(--lp-accent-green-deep);
+    }
+
+    img {
+        border-radius: 10px;
+        flex: none;
+        height: 56px;
+        object-fit: cover;
+        width: 88px;
+    }
+
+    > span {
+        display: flex;
+        flex-direction: column;
+        font-size: 13px;
+        gap: 2px;
+        min-width: 0;
+    }
+}
+
+.wgGearFeaturedTitle {
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.3;
+}
+
+// Explore sections: the posts built on them.
+.wgExploreFromBlog {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 14px;
+    gap: 6px 14px;
+    margin: -4px 0 16px;
+
+    a {
+        color: var(--lp-link-blue);
+        font-weight: 600;
+    }
+}
+
+.wgExploreFromBlogH {
+    color: var(--lp-text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
