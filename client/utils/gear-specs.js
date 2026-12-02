@@ -89,6 +89,37 @@ const yesNo = { kind: 'yesno' };
 const num = (min, max, extra = {}) => ({ kind: 'number', min, max, ...extra });
 const IP_RATINGS = ['IPX4', 'IPX5', 'IPX6', 'IPX7', 'IPX8', 'IP54', 'IP65', 'IP66', 'IP67', 'IP68'];
 const choice = (options) => ({ kind: 'choice', options });
+// Several of a list at once (a power bank's charging profiles).
+const multi = (options) => ({ kind: 'multi', options });
+
+// USB charging profiles, volts and amps: "9V 2A (18W)". Fixed USB-C PD and
+// USB-A levels, then PPS ranges and Quick Charge. Inputs offer the fixed
+// ones a power bank is charged at; outputs the whole list.
+// Watts to the half, as boxes say them: 9V 1.67A is 15W, 5V 2.1A 10.5W.
+const trimNum = (n) => String(Math.round(n * 2) / 2);
+const profile = (v, a) => [`${v}v${a}a`, `${v}V ${a}A (${trimNum(v * a)}W)`];
+const FIXED_PROFILES = [
+    [5, 1], [5, 1.5], [5, 2], [5, 2.1], [5, 2.4], [5, 3],
+    [9, 1.67], [9, 2], [9, 2.22], [9, 3],
+    [12, 1.5], [12, 2], [12, 2.5], [12, 3],
+    [15, 2], [15, 3],
+    [20, 1.5], [20, 2.25], [20, 3], [20, 3.25], [20, 5],
+    [28, 5],
+];
+const INPUT_PROFILES = FIXED_PROFILES.filter(([v, a]) => v <= 20 && !(v === 5 && [1.5, 2.1].includes(a)) && a !== 1.67 && a !== 2.22 && a !== 3.25).map(([v, a]) => profile(v, a));
+const OUTPUT_PROFILES = [
+    ...FIXED_PROFILES.map(([v, a]) => profile(v, a)),
+    ['pps_5.9v3a', 'PPS 3.3–5.9V 3A (18W)'],
+    ['pps_11v3a', 'PPS 3.3–11V 3A (33W)'],
+    ['pps_11v5a', 'PPS 3.3–11V 5A (55W)'],
+    ['pps_16v3a', 'PPS 3.3–16V 3A (48W)'],
+    ['pps_21v3a', 'PPS 3.3–21V 3A (63W)'],
+    ['pps_21v5a', 'PPS 3.3–21V 5A (105W)'],
+    ['qc3', 'Quick Charge 3.0 (3.6–12V 18W)'],
+    ['qc2', 'Quick Charge 2.0 (5/9/12V 18W)'],
+];
+const PORT_ALIASES = { usbc: 'usb_c', typec: 'usb_c', c: 'usb_c', usba: 'usb_a', a: 'usb_a', microusb: 'micro_usb', micro: 'micro_usb', qi: 'wireless', magsafe: 'wireless', barrel: 'dc', dcbarrel: 'dc', ac: 'ac', outlet: 'ac' };
+const OUT_PORTS = [['usb_c', 'USB-C'], ['usb_a', 'USB-A'], ['cable_c', 'Built-in USB-C cable'], ['cable_lightning', 'Built-in Lightning cable'], ['cable_micro', 'Built-in Micro-USB cable'], ['wireless', 'Wireless (Qi)'], ['dc', 'DC barrel'], ['ac', 'AC outlet']];
 // Every 50 from 450 to 1000: what down is sold as (700 fill, 800 fill...).
 const FILL_POWERS = [450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 950, 1000];
 const LETTER_SIZES = [['xxs', 'XXS'], ['xs', 'XS'], ['s', 'S'], ['m', 'M'], ['l', 'L'], ['xl', 'XL'], ['xxl', 'XXL'], ['3xl', '3XL'], ['one_size', 'One size']];
@@ -100,7 +131,8 @@ const SIZE_ALIASES = {
 
 /**
  * Every spec field. kind: temp | weight | length | volume | dims | number |
- * choice | yesno | text (free words, up to `max` characters). unit: what a bare number means when typed or imported.
+ * choice | multi (any of the options, kept as a list) | yesno | text (free
+ * words, up to `max` characters). unit: what a bare number means when typed or imported.
  * placeholder: the editor's hint, when the kind's usual one doesn't fit.
  * A number's `suffix` is its unit, shown after it ("400 lm") and accepted
  * when typed ("400 lumens", "10,000 mAh"); `decimals` how many it keeps (1).
@@ -183,9 +215,21 @@ export const SPEC_FIELDS = {
     red_light: { label: 'Red light', ...yesNo },
     ip_rating: { label: 'Water resistance', ...choice(IP_RATINGS.map((r) => [r.toLowerCase(), r])) },
 
-    // Power banks
+    // Power banks. Rated energy is what airlines go by (100 Wh carry-on).
+    // Input is how it's recharged; Out 1 and Out 2 are its two main outputs,
+    // since what a bank delivers depends on the port you plug into.
     capacity_mah: { label: 'Capacity', ...num(0, 60000, { integer: true, suffix: 'mAh', range: [3000, 27000], better: 'high', swap: { atLeast: 0.8 } }) },
-    output_w: { label: 'Max output', ...num(0, 300, { suffix: 'W', units: ['watt', 'watts'], range: [10, 100], better: 'high' }) },
+    energy_wh: { label: 'Rated energy', ...num(0, 1000, { suffix: 'Wh', units: ['watt-hours', 'watt hours', 'watthours'], range: [10, 100], better: 'high' }) },
+    input_ports: { label: 'Input port', ...multi([['usb_c', 'USB-C'], ['micro_usb', 'Micro-USB'], ['lightning', 'Lightning'], ['dc', 'DC barrel'], ['wireless', 'Wireless (Qi)'], ['solar', 'Built-in solar']]), aliases: PORT_ALIASES },
+    input_modes: { label: 'Input profiles', ...multi(INPUT_PROFILES), placeholder: 'e.g. 5V 3A; 9V 2A; 12V 1.5A' },
+    input_w: { label: 'Max input', ...num(0, 300, { suffix: 'W', units: ['watt', 'watts'], range: [10, 100], better: 'high' }) },
+    output_w: { label: 'Max output (all ports)', ...num(0, 300, { suffix: 'W', units: ['watt', 'watts'], range: [10, 100], better: 'high' }) },
+    out1_port: { label: 'Out 1 port', ...choice(OUT_PORTS), aliases: PORT_ALIASES },
+    out1_modes: { label: 'Out 1 profiles', ...multi(OUTPUT_PROFILES), placeholder: 'e.g. 5V 3A; 9V 3A; 20V 3A; PPS 3.3–11V 3A' },
+    out1_w: { label: 'Out 1 max', ...num(0, 300, { suffix: 'W', units: ['watt', 'watts'], range: [10, 100], better: 'high' }) },
+    out2_port: { label: 'Out 2 port', ...choice(OUT_PORTS), aliases: PORT_ALIASES },
+    out2_modes: { label: 'Out 2 profiles', ...multi(OUTPUT_PROFILES), placeholder: 'e.g. 5V 2.4A' },
+    out2_w: { label: 'Out 2 max', ...num(0, 300, { suffix: 'W', units: ['watt', 'watts'], range: [5, 100], better: 'high' }) },
     usb_c_ports: { label: 'USB-C ports', ...num(0, 6, { integer: true, range: [0, 3] }) },
     usb_a_ports: { label: 'USB-A ports', ...num(0, 6, { integer: true, range: [0, 3] }) },
     passthrough: { label: 'Pass-through charging', ...yesNo },
@@ -314,7 +358,12 @@ export const SPEC_TYPES = [
     },
     {
         id: 'power', label: 'Power bank', categories: ['Power Bank', 'Battery Bank', 'Battery Pack', 'Portable Charger'],
-        fields: ['capacity_mah', 'output_w', 'usb_c_ports', 'usb_a_ports', 'passthrough', 'ip_rating', 'gender'],
+        fields: [
+            'capacity_mah', 'energy_wh',
+            'input_ports', 'input_modes', 'input_w',
+            'output_w', 'out1_port', 'out1_modes', 'out1_w', 'out2_port', 'out2_modes', 'out2_w',
+            'usb_c_ports', 'usb_a_ports', 'passthrough', 'ip_rating', 'gender',
+        ],
     },
     {
         id: 'stove', label: 'Stove', categories: ['Stove', 'Cook System', 'Cooking System', 'Stove System', 'Canister Stove', 'Alcohol Stove'],
@@ -362,6 +411,29 @@ export const SPEC_KEYS = Object.keys(SPEC_FIELDS);
 // "2P+" and "2p_plus" are one; "Semi Freestanding" and "semi-freestanding" too.
 const optionKey = (v) => String(v ?? '').toLowerCase().replace(/\+/g, 'plus').replace(/[^a-z0-9]+/g, '');
 
+// One option of a multi field from its value, its label ("9V 2A (18W)"),
+// the label without the watts ("9V 2A"), an alias, or any of those after a
+// port name ("USB-C 9V-2A").
+function multiOption(field, text) {
+    const find = (k) => field.options.find(([value, label]) => optionKey(value) === k || optionKey(label) === k || optionKey(label.replace(/\s*\(.*\)$/, '')) === k)
+        || (field.aliases && field.aliases[k] && field.options.find(([value]) => value === field.aliases[k]));
+    return find(optionKey(text)) || find(optionKey(text.replace(/^(usb[\s-]?[ac]|type[\s-]?c|pd)\b\s*/i, '')));
+}
+
+// A list from an editor (an array) or a sheet cell ("5V 3A; 9V 2A"): kept in
+// the field's own order, without repeats. Empty is no value.
+function readMulti(field, raw) {
+    const parts = (Array.isArray(raw) ? raw : String(raw ?? '').split(/[;,|\n]/)).map((v) => String(v ?? '').trim()).filter(Boolean);
+    if (!parts.length) return { value: undefined };
+    const picked = new Set();
+    for (const part of parts.slice(0, 40)) {
+        const hit = multiOption(field, part);
+        if (!hit) return { error: `${field.label}: "${part.slice(0, 40)}" isn't one of the options (like ${field.options.slice(0, 3).map(([, l]) => l).join(', ')})` };
+        picked.add(hit[0]);
+    }
+    return { value: field.options.map(([v]) => v).filter((v) => picked.has(v)) };
+}
+
 /**
  * One field's value from what someone typed or a sheet cell. Returns
  * { value } (undefined when empty) or { error }.
@@ -369,6 +441,7 @@ const optionKey = (v) => String(v ?? '').toLowerCase().replace(/\+/g, 'plus').re
 export function readSpec(key, raw) {
     const field = SPEC_FIELDS[key];
     if (!field) return { error: `${key} isn't a spec` };
+    if (field.kind === 'multi') return readMulti(field, raw);
     if (raw === undefined || raw === null || String(raw).trim() === '') return { value: undefined };
     const text = String(raw).trim();
     switch (field.kind) {
@@ -516,6 +589,7 @@ export function formatSpec(key, value, system = null) {
     case 'text': return String(value);
     case 'yesno': return value ? 'Yes' : 'No';
     case 'choice': return optionLabel(field, value);
+    case 'multi': return [].concat(value).map((v) => optionLabel(field, v)).join(', ');
     case 'number': return withSuffix(field, value);
     case 'dims': {
         const [a, b] = pick(field.display);
@@ -549,6 +623,7 @@ export function specInput(key, value) {
     case 'text': return String(value);
     case 'yesno': return value ? 'yes' : 'no';
     case 'choice': return optionLabel(field, value);
+    case 'multi': return [].concat(value).map((v) => optionLabel(field, v)).join('; ');
     case 'number': return field.suffix ? `${value} ${field.suffix}` : String(value);
     case 'dims': return `${value.map((n) => trim1(n / KINDS.length.factor[field.unit])).join(' x ')} ${field.unit}`;
     case 'temp': return `${Math.round(inUnit('temp', value, field.unit))}${field.unit}`;
@@ -571,7 +646,7 @@ export function filterKind(key) {
     const field = SPEC_FIELDS[key];
     if (!field) return null;
     if (['temp', 'weight', 'length', 'volume', 'number'].includes(field.kind) || (field.kind === 'choice' && field.numeric)) return 'range';
-    if (field.kind === 'choice' || field.kind === 'yesno' || field.kind === 'text') return 'match';
+    if (['choice', 'multi', 'yesno', 'text'].includes(field.kind)) return 'match';
     return null;
 }
 
@@ -579,6 +654,11 @@ export function filterKind(key) {
 export function matchKey(key, value) {
     const field = SPEC_FIELDS[key];
     return field && field.kind === 'text' ? String(value ?? '').trim().toLowerCase() : String(value);
+}
+
+/** A stored value as the list of keys a filter matches: a multi field's each option, else the one. */
+export function matchKeys(key, value) {
+    return Array.isArray(value) ? value.map((v) => matchKey(key, v)) : [matchKey(key, value)];
 }
 
 // ---- comparing ----------------------------------------------------------------------

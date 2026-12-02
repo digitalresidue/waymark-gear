@@ -112,6 +112,7 @@ describe('filters', () => {
         assert.equal(parentOf('Fastpack'), 'pack');
         assert.equal(parentOf('Hydration Vests'), 'pack');
         assert.equal(parentOf('Fast Pack'), 'pack');
+        for (const c of ['Battery Bank', 'Portable Charger', 'Power Banks', 'Lantern']) assert.equal(parentOf(c), 'lights-electronics', c);
     });
 
     test('a link\'s filters, matched and written back', () => {
@@ -245,5 +246,17 @@ describe('Explore: daypacks are one of Pack\'s sub-items, apart from Packs', () 
 describe('Explore: clothes by any name the clothing specs know sit under Clothing', () => {
     test('puffies, rain pants, sun hoodies and socks', () => {
         for (const c of ['Puffy', 'Down Jacket', 'Rain Pants', 'Wind Shirt', 'Sun Hoody', 'Socks', 'Leggings', 'Beanie']) assert.equal(parentOf(c), 'clothing', c);
+    });
+
+    test('a multi spec (charging profiles): each option counted, any picked matches', () => {
+        const banks = [
+            { id: 'b1', name: 'A', brand: 'X', category: 'Power Bank', weightMg: 200000, price: 1, specs: { input_modes: ['5v3a', '9v2a'] } },
+            { id: 'b2', name: 'B', brand: 'X', category: 'Power Bank', weightMg: 200000, price: 1, specs: { input_modes: ['5v3a', '20v3a'] } },
+            { id: 'b3', name: 'C', brand: 'X', category: 'Power Bank', weightMg: 200000, price: 1, specs: {} },
+        ].map(filterItem);
+        const modes = facetsFor(banks, { categories: ['Power Bank'] }).specs.find((x) => x.key === 'input_modes');
+        assert.deepEqual(modes.options.map((o) => [o.value, o.count]), [['5v3a', 2], ['9v2a', 1], ['20v3a', 1]]);
+        assert.deepEqual(banks.filter((i) => matchesFilters(i, readFilters(new URLSearchParams('input_modes=9v2a')))).map((i) => i.id), ['b1']);
+        assert.deepEqual(banks.filter((i) => matchesFilters(i, readFilters(new URLSearchParams('input_modes=9v2a,20v3a')))).map((i) => i.id), ['b1', 'b2']);
     });
 });
