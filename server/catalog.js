@@ -230,8 +230,10 @@ export function specFilters(query = {}) {
     for (const key of SPEC_KEYS) {
         const kind = filterKind(key);
         if (kind === 'match' && query[`spec_${key}`] !== undefined) {
-            const any = String(query[`spec_${key}`]).split(',').slice(0, 10).map((v) => readSpec(key, v).value).filter((v) => v !== undefined);
-            if (any.length) out.push({ key, any: any.map((v) => matchKey(key, v)), text: SPEC_FIELDS[key].kind === 'text' });
+            // A multi field reads each as a list of one: flattened, any of them.
+            const any = String(query[`spec_${key}`]).split(',').slice(0, 10).map((v) => readSpec(key, v).value).filter((v) => v !== undefined).flat();
+            const multi = SPEC_FIELDS[key].kind === 'multi';
+            if (any.length) out.push({ key, any: any.map((v) => matchKey(key, v)), text: SPEC_FIELDS[key].kind === 'text', multi });
         }
         if (kind === 'range') {
             const min = query[`spec_${key}_min`] !== undefined ? readSpec(key, query[`spec_${key}_min`]).value : undefined;
@@ -257,7 +259,8 @@ export async function search({ q = '', category = '', categories = null, status 
     const query = knex('catalog_items');
     for (const f of specs) {
         if (!SPEC_KEYS.includes(f.key)) continue;
-        if (f.any && f.text) query.whereRaw('lower(specs->>?) = any(?)', [f.key, f.any]);
+        if (f.any && f.multi) query.whereRaw('jsonb_exists_any(specs->?, ?::text[])', [f.key, f.any]);
+        else if (f.any && f.text) query.whereRaw('lower(specs->>?) = any(?)', [f.key, f.any]);
         else if (f.any) query.whereRaw('specs->>? = any(?)', [f.key, f.any]);
         if (f.min !== undefined) query.whereRaw("jsonb_typeof(specs->?) = 'number' and (specs->>?)::numeric >= ?", [f.key, f.key, f.min]);
         if (f.max !== undefined) query.whereRaw("jsonb_typeof(specs->?) = 'number' and (specs->>?)::numeric <= ?", [f.key, f.key, f.max]);

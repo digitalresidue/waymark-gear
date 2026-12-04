@@ -9,7 +9,7 @@
 
 import { ratingScore } from './ratings.js';
 import { categoryKey, defaultGroupFor } from './gear-meta.js';
-import { specTypeFor, SPEC_FIELDS, SPEC_TYPES, filterKind, formatSpec, matchKey } from './gear-specs.js';
+import { specTypeFor, SPEC_FIELDS, SPEC_TYPES, filterKind, formatSpec, matchKey, matchKeys } from './gear-specs.js';
 
 export const PARENTS = [
     // Pack's sub-items are its pack types (a spec), not its categories: most
@@ -40,6 +40,8 @@ export function parentOf(category) {
     if ((type && type.id === 'pack') || k === 'pack') return 'pack';
     // Clothes by any name the clothing specs know ("Puffy", "Rain Pants").
     if (type && CLOTHING_TYPES.has(type.id)) return 'clothing';
+    // Lights and power banks by any name their specs know ("Battery Bank").
+    if (type && (type.id === 'light' || type.id === 'power')) return 'lights-electronics';
     const group = defaultGroupFor(category);
     if (PARENT_BY_GROUP[group]) return PARENT_BY_GROUP[group];
     // A category named like the parent itself ("Shelter", "Sleep").
@@ -245,8 +247,10 @@ export function facetsFor(items, { categories = [] } = {}) {
     const specs = [];
     for (const key of keys) {
         const field = SPEC_FIELDS[key];
-        const values = items.map((i) => i.specs[key]).filter((v) => v !== undefined && v !== null);
-        if (!values.length) continue;
+        const held = items.map((i) => i.specs[key]).filter((v) => v !== undefined && v !== null && !(Array.isArray(v) && !v.length));
+        if (!held.length) continue;
+        // A multi field (charging profiles) counts each option an item has.
+        const values = field.kind === 'multi' ? held.flat() : held;
         const kind = filterKind(key);
         if (kind === 'match' && field.kind === 'text') {
             // Free words (fabric): the ones the catalog has, however they're capitalised.
@@ -262,7 +266,7 @@ export function facetsFor(items, { categories = [] } = {}) {
             const opts = all.filter(([value]) => seen.has(value)).map(([value]) => seen.get(value));
             // Worth a filter when it splits the gear: two options, or one that
             // some gear has and some doesn't say.
-            if (opts.length > 1 || values.length < items.length) {
+            if (opts.length > 1 || held.length < items.length) {
                 specs.push({ key, label: field.label, kind: 'match', options: opts });
             }
         } else if (kind === 'range') {
@@ -423,7 +427,7 @@ export function matchesFilters(item, f) {
     for (const [key, s] of Object.entries(f.specs)) {
         if (!specApplies(item, key)) continue;
         const v = item.specs[key];
-        if (s.any && !s.any.includes(matchKey(key, v))) return false;
+        if (s.any && (v === undefined || v === null || !matchKeys(key, v).some((k) => s.any.includes(k)))) return false;
         if ((s.min !== undefined || s.max !== undefined) && !inRange(typeof v === 'number' ? v : null, s)) return false;
     }
     return true;

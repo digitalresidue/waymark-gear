@@ -232,3 +232,50 @@ test('fit and sizes: every type says who it fits; packs their torso and hip belt
     await expect(page.getByTestId('explore-item').filter({ visible: true })).toHaveText([new RegExp(`Wool sock ${tag}`)]);
     await ownerPage.context().close();
 });
+
+test('power banks: rated energy, input profiles and two outputs, from the sheet and the editor chips, filterable', async ({ browser }, testInfo) => {
+    test.setTimeout(90000);
+    const page = await owner(browser, testInfo.workerIndex);
+    const tag = `pb${Date.now().toString(36)}`;
+    const head = 'sku,name,brand,category,weight,unit,status,capacity_mah,energy_wh,input_ports,input_modes,input_w,out1_port,out1_modes,out1_w,out2_port,out2_modes,out2_w';
+    const csv = [
+        head,
+        `${tag}-1,Fast bank ${tag},Trailco,Battery Bank,7,oz,published,10000,38.5 Wh,USB-C,USB-C 5V-3A; 9V-2A; 12V-1.5A,18 W,USB-C,5V 3A; 9V 3A; 15V 3A; 20V 2.25A; PPS 3.3-11V 3A,45,USB-A,5V 2.4A,12`,
+        `${tag}-2,Slow bank ${tag},Trailco,Power Bank,5,oz,published,5000,18.5 Wh,USB-C;Micro-USB,5V 2A,10 W,USB-A,5V 2.1A,10.5,,,`,
+        `${tag}-x,Bad bank ${tag},Trailco,Power Bank,5,oz,published,,,,7V 2A,,,,,,,`,
+    ].join('\n');
+    const plan = await (await page.request.post(url('/api/admin/catalog/import/preview'), { data: { csv } })).json();
+    expect(plan.summary).toMatchObject({ new: 2, error: 1 });
+    expect((await page.request.post(url('/api/admin/catalog/import/apply'), { data: { csv } })).ok()).toBe(true);
+    const find = async (name: string) => (await (await page.request.get(url(`/api/admin/catalog?q=${encodeURIComponent(name)}`))).json()).items[0];
+    const fast = await find(`Fast bank ${tag}`);
+    expect(fast.specs).toMatchObject({
+        energy_wh: 38.5, input_ports: ['usb_c'], input_modes: ['5v3a', '9v2a', '12v1.5a'], input_w: 18,
+        out1_port: 'usb_c', out1_modes: ['5v3a', '9v3a', '15v3a', '20v2.25a', 'pps_11v3a'], out1_w: 45, out2_port: 'usb_a', out2_modes: ['5v2.4a'],
+    });
+
+    // Filters: any of the profiles picked.
+    const names = async (q: string) => (await (await page.request.get(url(`/api/catalog?q=${tag}&${q}`))).json()).items.map((i: { name: string }) => i.name).sort();
+    expect(await names('spec_input_modes=9V 2A')).toEqual([`Fast bank ${tag}`]);
+    expect(await names('spec_input_modes=9v2a,5v2a')).toEqual([`Fast bank ${tag}`, `Slow bank ${tag}`]);
+    expect(await names('spec_input_ports=micro_usb')).toEqual([`Slow bank ${tag}`]);
+
+    // The gear page.
+    await page.goto(url(`/g/${fast.id}`));
+    const specs = page.getByTestId('gear-specs');
+    await expect(specs.locator('[data-spec="energy_wh"] dd')).toHaveText('38.5 Wh');
+    await expect(specs.locator('[data-spec="input_modes"] dd')).toHaveText('5V 3A (15W), 9V 2A (18W), 12V 1.5A (18W)');
+    await expect(specs.locator('[data-spec="out2_modes"] dd')).toHaveText('5V 2.4A (12W)');
+
+    // The editor: profiles as chips to tick.
+    await page.goto(url('/owner/catalog'));
+    await page.getByPlaceholder('Search name, brand, SKU').fill(`Slow bank ${tag}`);
+    await page.getByRole('button', { name: `Edit Slow bank ${tag}`, exact: true }).click();
+    await expect(page.getByTestId('spec-input_modes-5v2a')).toBeChecked();
+    await page.getByTestId('spec-input_modes').getByText('5V 3A (15W)').click();
+    await page.getByTestId('spec-input_modes').getByText('5V 2A (10W)').click();
+    await page.getByTestId('spec-out1_modes').getByText('5V 2.4A (12W)').click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText(`Saved “Slow bank ${tag}”`)).toBeVisible();
+    expect((await find(`Slow bank ${tag}`)).specs).toMatchObject({ input_modes: ['5v3a'], out1_modes: ['5v2.1a', '5v2.4a'], input_ports: ['usb_c', 'micro_usb'] });
+});

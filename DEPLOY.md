@@ -513,12 +513,22 @@ sheet without spec columns leaves specs as they are.
 | Column | Field | Value |
 |---|---|---|
 | `capacity_mah` | Capacity | whole number in mAh, e.g. `27,000 mAh` |
-| `output_w` | Max output | number in W, e.g. `100 W` |
+| `energy_wh` | Rated energy | number in Wh, e.g. `99.9 Wh` (airlines allow up to 100 Wh in carry-on) |
+| `input_ports` | Input port | any of USB-C / Micro-USB / Lightning / DC barrel / Wireless (Qi) / Built-in solar, separated by `;` |
+| `input_modes` | Input profiles | any of the charging profiles below it's charged at, separated by `;`, e.g. `5V 3A; 9V 2A; 12V 1.5A` |
+| `input_w` | Max input | number in W, e.g. `30 W` |
+| `output_w` | Max output (all ports) | number in W, e.g. `100 W` |
+| `out1_port` | Out 1 port | USB-C / USB-A / Built-in USB-C cable / Built-in Lightning cable / Built-in Micro-USB cable / Wireless (Qi) / DC barrel / AC outlet |
+| `out1_modes` | Out 1 profiles | any of the charging profiles below, separated by `;`, e.g. `5V 3A; 9V 3A; 15V 3A; 20V 3A; PPS 3.3–11V 3A` |
+| `out1_w` | Out 1 max | number in W, e.g. `65 W` |
+| `out2_port`, `out2_modes`, `out2_w` | Out 2 | the same, for the second output (often a USB-A at `5V 2.4A`) |
 | `usb_c_ports` | USB-C ports | whole number |
 | `usb_a_ports` | USB-A ports | whole number |
 | `passthrough` | Pass-through charging | yes / no |
 | `ip_rating` | Water resistance | IPX4 / IPX5 / IPX6 / IPX7 / IPX8 / IP54 / IP65 / IP66 / IP67 / IP68 |
 | `gender` | Fit for | Men's / Women's / Unisex |
+
+Charging profiles are volts and amps, written as on the box: `9V 2A`, `9V-2A`, `USB-C 9V⎓2A` or with the watts, `9V 2A (18W)`. Inputs: 5V 1A, 2A, 2.4A, 3A; 9V 2A, 3A; 12V 1.5A, 2A, 2.5A, 3A; 15V 2A, 3A; 20V 1.5A, 2.25A, 3A, 5A. Outputs add 5V 1.5A and 2.1A, 9V 1.67A and 2.22A, 20V 3.25A, 28V 5A, the PPS ranges (`PPS 3.3–5.9V 3A`, `3.3–11V 3A`, `3.3–11V 5A`, `3.3–16V 3A`, `3.3–21V 3A`, `3.3–21V 5A`) and Quick Charge 2.0 / 3.0. In the catalog editor they're chips to tick; on Explore each is a filter (any of the ones picked).
 
 **Stove** (category "Stove", "Cook System", "Cooking System", "Stove System", "Canister Stove", "Alcohol Stove", any spelling or plural)
 

@@ -298,4 +298,26 @@ describe('Fit and sizes: what tells one size of a product from another', () => {
         for (const c of ['Base Layer', 'Socks', 'Pants', 'Gloves', 'Hat', 'Dress', 'Dresses', 'Skirt', 'Kilt', 'Sun Hoody']) assert.equal((specTypeFor(c) || {}).id, 'clothing', c);
         assert.equal(specTypeFor('Puffy').id, 'outer');
     });
+
+    test('power banks: rated energy, input and two outputs, profiles picked several at once', () => {
+        assert.ok(['energy_wh', 'input_ports', 'input_modes', 'input_w', 'out1_port', 'out1_modes', 'out1_w', 'out2_port', 'out2_modes', 'out2_w'].every((k) => specTypeFor('Battery Bank').fields.includes(k)));
+        // As on the box, with or without the port or the watts; kept in the list's order.
+        assert.deepEqual(readSpec('input_modes', 'USB-C 12V-1.5A; 5V⎓3A, 9V 2A (18W)'), { value: ['5v3a', '9v2a', '12v1.5a'] });
+        assert.deepEqual(readSpec('out1_modes', ['PPS 3.3-11V 3A', '20V 3A', 'qc3', '20V 3A']), { value: ['20v3a', 'pps_11v3a', 'qc3'] });
+        assert.deepEqual(readSpec('input_modes', ''), { value: undefined });
+        assert.deepEqual(readSpec('input_modes', []), { value: undefined });
+        assert.ok(readSpec('input_modes', '5V 3A; 7V 2A').error, 'not a profile');
+        assert.ok(readSpec('input_modes', '28V 5A').error, 'an output only');
+        assert.deepEqual(readSpec('input_ports', 'Type-C, micro'), { value: ['usb_c', 'micro_usb'] });
+        assert.deepEqual(readSpec('out2_port', 'USB-A'), { value: 'usb_a' });
+        assert.deepEqual(readSpec('energy_wh', '99.9 Wh'), { value: 99.9 });
+        assert.equal(formatSpec('out1_modes', ['5v3a', '20v3a']), '5V 3A (15W), 20V 3A (60W)');
+        // What goes in a sheet reads back the same.
+        const text = specInput('out1_modes', ['9v2.22a', 'pps_21v5a', 'qc2']);
+        assert.deepEqual(readSpec('out1_modes', text), { value: ['9v2.22a', 'pps_21v5a', 'qc2'] });
+        assert.equal(filterKind('input_modes'), 'match');
+        const bank = readSpecs('Power Bank', { capacity_mah: '10000', energy_wh: '38.5 Wh', input_modes: '5V 3A; 9V 2A', input_w: '18', out1_port: 'USB-C', out1_modes: ['5v3a', '9v2a'] });
+        assert.deepEqual(bank.errors, []);
+        assert.deepEqual(specRows('Power Bank', bank.specs).map((r) => r.label), ['Capacity', 'Rated energy', 'Input profiles', 'Max input', 'Out 1 port', 'Out 1 profiles']);
+    });
 });

@@ -287,7 +287,15 @@
                         <fieldset v-if="specType" class="wgSpan2 wgSpecs" data-testid="catalog-specs">
                             <legend>{{ specType.label }} specs <span class="wgMuted">(optional; type either unit, like 20F or -7C, 14 oz or 397 g, 72 in or 183 cm)</span></legend>
                             <template v-for="field in specFields" :key="field.key">
-                                <label class="wgField">{{ field.label }}
+                                <!-- Several at once (charging profiles): a row of checkable chips. -->
+                                <fieldset v-if="field.kind === 'multi'" class="wgSpecMulti" :data-testid="`spec-${field.key}`">
+                                    <legend>{{ field.label }} <span class="wgMuted">(pick all that apply)</span></legend>
+                                    <label v-for="[value, label] in field.options" :key="value" class="wgSpecChip" :class="{ wgSpecChipOn: (form.specs[field.key] || []).includes(value) }">
+                                        <input type="checkbox" class="wgVisuallyHidden" :checked="(form.specs[field.key] || []).includes(value)" :data-testid="`spec-${field.key}-${value}`" @change="toggleSpec(field.key, value, $event.target.checked)">
+                                        {{ label }}
+                                    </label>
+                                </fieldset>
+                                <label v-else class="wgField">{{ field.label }}
                                     <select v-if="field.kind === 'choice'" v-model="form.specs[field.key]" class="wgSelect" :data-testid="`spec-${field.key}`">
                                         <option value="">—</option>
                                         <option v-for="[value, label] in field.options" :key="value" :value="label">{{ label }}</option>
@@ -507,9 +515,17 @@ export default {
                 tags: (item.tags || []).join('; '),
                 shops: (item.shops || []).map((x) => ({ name: x.name, url: x.url, affiliateUrl: x.affiliateUrl || '', badge: '', badgeUrl: x.badgeUrl || '' })),
                 // Specs as editable text ("20F", "Freestanding").
-                specs: Object.fromEntries(Object.entries(item.specs || {}).map(([k, v]) => [k, specInput(k, v)])),
+                // Lists (charging profiles) stay lists, for the chips.
+                specs: Object.fromEntries(Object.entries(item.specs || {}).map(([k, v]) => [k, SPEC_FIELDS[k] && SPEC_FIELDS[k].kind === 'multi' ? [].concat(v) : specInput(k, v)])),
             } : emptyForm();
             this.editorOpen = true;
+        },
+        // A chip of a multi spec on or off, kept in the field's own order.
+        toggleSpec(key, value, on) {
+            const picked = new Set(this.form.specs[key] || []);
+            if (on) picked.add(value);
+            else picked.delete(value);
+            this.form.specs[key] = SPEC_FIELDS[key].options.map(([v]) => v).filter((v) => picked.has(v));
         },
         async save() {
             this.saving = true;
@@ -671,6 +687,49 @@ export default {
 }
 
 @import "../css/_globals";
+
+.wgSpecMulti {
+    border: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    grid-column: 1 / -1;
+    margin: 4px 0;
+    padding: 0;
+
+    legend {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        padding: 0;
+    }
+}
+
+.wgSpecChip {
+    background: var(--lp-surface);
+    border: 1px solid var(--lp-border);
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.2;
+    padding: 5px 10px;
+    user-select: none;
+
+    &:hover {
+        border-color: var(--lp-accent-green-deep);
+    }
+
+    &:focus-within {
+        outline: 2px solid var(--lp-accent-green-deep);
+        outline-offset: 1px;
+    }
+}
+
+.wgSpecChipOn {
+    background: var(--lp-accent-green-deep);
+    border-color: var(--lp-accent-green-deep);
+    color: #fff;
+}
 
 .wgSpecs {
     border: 1px solid var(--lp-border);
