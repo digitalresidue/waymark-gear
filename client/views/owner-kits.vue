@@ -10,7 +10,7 @@
                             Featured kits
                         </h1>
                         <p class="wgLede">
-                            Every list its owner published to Explore. Featured kits lead their weight class on the homepage; the rest fill in by most recently updated.
+                            Every list its owner published to Explore. The homepage shows each weight class's featured kits first, then the most viewed of the last 30 days. It picks once a day; featuring or unfeaturing a kit shows at once.
                         </p>
                     </div>
                 </div>
@@ -48,6 +48,9 @@
                                 <th scope="col" class="wgNum">
                                     Items
                                 </th>
+                                <th scope="col" class="wgNum" title="Views of the pack's page in the last 30 days">
+                                    Views (30 days)
+                                </th>
                                 <th scope="col">
                                     Updated
                                 </th>
@@ -73,6 +76,9 @@
                                 <td class="wgNum wgMono">
                                     {{ kit.itemCount }}
                                 </td>
+                                <td class="wgNum wgMono" data-testid="kit-views">
+                                    {{ (kit.views || 0).toLocaleString() }}
+                                </td>
                                 <td class="wgMuted">
                                     {{ new Date(kit.updatedAt).toLocaleDateString() }}
                                 </td>
@@ -84,7 +90,7 @@
                                 </td>
                             </tr>
                             <tr v-if="loaded && !kits.length">
-                                <td colspan="6" class="wgTableEmpty">
+                                <td colspan="7" class="wgTableEmpty">
                                     Nothing published yet. Kits appear here when their owners turn on “Publish to Explore”.
                                 </td>
                             </tr>

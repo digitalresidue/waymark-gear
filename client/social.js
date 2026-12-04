@@ -50,6 +50,25 @@ function initVotes() {
     }).catch(() => {});
 }
 
+// A published pack's page reports that it was viewed, once it's actually
+// shown (a prerendered page waits until it's opened). The homepage's daily
+// picks rank packs by these views (server/kit-views.js).
+function initPackView() {
+    const box = document.getElementById('wgVotes');
+    if (!box) return;
+    const send = () => {
+        const u = `/api/kits/${encodeURIComponent(box.dataset.externalId)}/view`;
+        try {
+            if (navigator.sendBeacon && navigator.sendBeacon(u)) return;
+        } catch {
+            // Fall through to fetch.
+        }
+        fetch(u, { method: 'POST', keepalive: true }).catch(() => {});
+    };
+    if (document.prerendering) document.addEventListener('prerenderingchange', send, { once: true });
+    else send();
+}
+
 function initFollow() {
     document.querySelectorAll('[data-follow-user]').forEach((box) => {
         const user = box.dataset.followUser;
@@ -676,6 +695,7 @@ export function initSocial() {
     initSiteHeader();
     initCompare();
     initVotes();
+    initPackView();
     initFollow();
     initReviews();
     initRating();

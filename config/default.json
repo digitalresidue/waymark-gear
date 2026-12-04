@@ -11,6 +11,7 @@
         "database": ""
     },
     "dbPoolMax": 10,
+    "homeCache": { "seconds": 60, "pickHours": 24 },
     "migrateOnStart": true,
     "sessionDays": 90,
     "jsonBodyLimit": "10mb",

@@ -235,6 +235,26 @@ the previous build's assets for its last minute.
 If you ever run more than one app instance, each keeps its own page cache;
 another instance may show a page up to a minute old.
 
+### The homepage
+
+Everything on the homepage is the same for every visitor, so the server works
+each part out at most once a minute and hands that to everyone in between:
+the trails, Top this month and Lightest, the most common gear, the shakedown
+requests and the spotlight pack. A busy homepage costs one set of database
+queries a minute however many people open it.
+
+The packs shown for each weight class are picked **once a day** (midnight
+UTC): the ones you feature on **Owner → Featured kits** first, in their
+order, then the most viewed of the last 30 days, then the newest. Featuring or
+unfeaturing a pack re-picks straight away; a pack its owner unpublishes drops
+out at once. Views are counted when someone opens a published pack's page,
+once per visitor per pack per day, leaving out bots and link previews (the
+page reports the view, so it counts even when Cloudflare served the page).
+The Featured kits page shows each pack's views for the last 30 days.
+
+Both are settings (`homeCache` in `config/default.json`): `seconds` (60) and
+`pickHours` (24).
+
 ## Live updates
 
 Planning a list together updates everyone's screen live over server-sent

@@ -257,19 +257,41 @@ test.describe('Publishing and copying', () => {
         const kit = found.kits[0];
         expect(kit.username).toBe(username);
 
-        // The owner features it from their screen.
+        // Views of its page (the page reports them): once per visitor a day,
+        // bots left out.
+        const firefox = 'Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0';
+        const safari = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+        const googlebot = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+        for (const userAgent of [firefox, firefox, safari, googlebot]) {
+            const visitor = await page.context().browser()!.newContext({ userAgent });
+            const v = await visitor.newPage();
+            const beacon = v.waitForResponse((r) => r.url().endsWith(`/api/kits/${kit.externalId}/view`));
+            await v.goto(url(`/r/${kit.externalId}`));
+            expect((await beacon).status()).toBe(204);
+            await visitor.close();
+        }
+
+        // The owner sees the views and features it from their screen.
         const owner = await page.context().browser()!.newContext();
         const ownerPage = await owner.newPage();
         await signInOwner(ownerPage, testInfo.workerIndex);
+        await expect.poll(async () => (await (await ownerPage.request.get(url(`/api/admin/kits?q=${encodeURIComponent(listName)}`))).json()).kits[0].views).toBe(2);
         await ownerPage.goto(url('/owner/kits'));
         await ownerPage.getByPlaceholder('Search by name or hiker').fill(listName);
+        await expect(ownerPage.locator('tr').filter({ hasText: listName }).getByTestId('kit-views')).toHaveText('2');
         await ownerPage.getByTestId(`feature-${kit.externalId}`).check();
         await expect.poll(async () => (await (await ownerPage.request.get(url(`/api/explore/kits?q=${encodeURIComponent(listName)}`))).json()).kits[0].featured).toBe(true);
         await owner.close();
 
+        // The homepage's picks for its class change at once when the owner features one.
+        const picked = async () => (await (await page.request.get(url(`/api/explore/featured?class=${kit.weightClass}&limit=24`))).json()).kits.map((k: { externalId: string }) => k.externalId);
+        expect(await picked()).toContain(kit.externalId);
+
         await toggle.uncheck();
         await page.waitForResponse((r) => r.url().includes('saveLibrary') && r.status() === 200);
         expect((await (await page.request.get(url(`/api/explore/kits?q=${encodeURIComponent(listName)}`))).json()).total).toBe(0);
+        // Unpublished: gone from today's picks too.
+        expect(await picked()).not.toContain(kit.externalId);
     });
 
     test('anyone can copy a shared list into their own lists', async ({ page, browser }) => {
