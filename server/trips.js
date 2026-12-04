@@ -7,6 +7,7 @@ import { TERRAINS, parseStretches } from '../client/utils/energy.js';
 import { loadLibrary } from './library-store.js';
 import { Library } from '../client/dataTypes.js';
 import { userImageLocation } from './images.js';
+import { tripDay, dayOneOf, newEntryDate } from '../client/utils/trip-days.js';
 
 export class TripError extends Error {
     constructor(message, status = 400) {
@@ -39,10 +40,9 @@ function tripApi(t, extra = {}) {
     };
 }
 
-function entryApi(e, startDate) {
+function entryApi(e, dayOne) {
     const d = dateOut(e.entry_date);
-    let day = null;
-    if (d && startDate) day = Math.round((Date.parse(d) - Date.parse(startDate)) / 86400000) + 1;
+    const day = tripDay(d, dayOne);
     return {
         id: Number(e.id),
         date: d,
@@ -154,7 +154,9 @@ export async function deleteTrip(user, id) {
 
 async function entriesFor(trip) {
     const rows = await knex('trip_entries').where({ trip_id: trip.id }).orderByRaw('entry_date asc nulls last, id asc');
-    return rows.map((e) => entryApi(e, dateOut(trip.start_date)));
+    // Day 1 is the start date, or the first entry's when there's none.
+    const dayOne = dayOneOf(dateOut(trip.start_date), rows.map((e) => dateOut(e.entry_date)));
+    return rows.map((e) => entryApi(e, dayOne));
 }
 
 export async function getOwnTrip(user, id) {
@@ -168,11 +170,20 @@ export async function addEntry(user, tripId, input) {
     if (Number(count[0].n) >= 400) throw new TripError('That trip has as many entries as it can hold.');
     const row = cleanEntry(input, user.user_id);
     if (!row.entry_date) {
-        // No date given: the day after the last entry, or the trip's start.
+        // No date given: today while the trip is under way, else the day after
+        // the last entry (client/utils/trip-days.js). "Today" is the writer's
+        // own date when the app sends it (evening in America is tomorrow in
+        // UTC), within a day of the server's.
         const last = await knex('trip_entries').where({ trip_id: trip.id }).max({ d: 'entry_date' }).first();
-        const base = last && last.d ? new Date(last.d) : null;
-        if (base) row.entry_date = new Date(base.getTime() + 86400000).toISOString().slice(0, 10);
-        else row.entry_date = dateOut(trip.start_date) || new Date().toISOString().slice(0, 10);
+        const serverToday = new Date().toISOString().slice(0, 10);
+        const theirs = date(input.today);
+        const today = theirs && Math.abs(Date.parse(theirs) - Date.parse(serverToday)) <= 86400000 ? theirs : serverToday;
+        row.entry_date = newEntryDate({
+            today,
+            startDate: dateOut(trip.start_date),
+            endDate: dateOut(trip.end_date),
+            lastDate: last && last.d ? dateOut(last.d) : null,
+        });
     }
     await knex('trip_entries').insert({ ...row, trip_id: trip.id });
     await knex('trips').where({ id: trip.id }).update({ updated_at: knex.fn.now() });
