@@ -130,6 +130,9 @@ export default defineConfig({
         // The daily image clean-up stays off while tests run (the e2e test
         // runs it directly, with its own settings).
         imageCleanup: { enabled: false },
+        // The homepage's cached sections and daily picks would hide what each
+        // test just published; tests see changes at once.
+        homeCache: { seconds: 0, pickHours: 0 },
         stripe: {
           secretKey: 'sk_test_fake',
           webhookSecret: 'whsec_test',

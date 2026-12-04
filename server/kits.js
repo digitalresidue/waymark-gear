@@ -2,7 +2,9 @@
 // homepage. Mirrored into public_kits on every save so public pages never
 // parse anyone's library, and so unpublishing takes effect immediately.
 
+import config from 'config';
 import knex from './db.js';
+import { VIEW_DAYS } from './kit-views.js';
 import { Library } from '../client/dataTypes.js';
 import { isUuid } from './catalog.js';
 import { TRIP_TYPES } from '../client/utils/gear-meta.js';
@@ -217,14 +219,60 @@ export function kitToApi(row) {
     };
 }
 
-// Kits for the homepage: featured ones first, topped up with the most
-// recently updated published kits.
-export async function featuredKits({ weightClass, limit = 6 }) {
+// Kits for the homepage, a weight class at a time: the ones the site owner
+// featured (in their order), then the most viewed of the last 30 days, then
+// the newest. Picked once a day (UTC) and kept, so the homepage shows the
+// same packs all day and the ranking runs once a day, not once a visit.
+// Each request then only reads the picked rows by id, so a pack that's been
+// unpublished since drops out and edits show. Featuring or unfeaturing a pack
+// re-picks at once (setFeatured).
+export const PICKS_MAX = 24;
+let picks = new Map(); // `${class}` → { day, ids: Promise<string[]> }
+
+async function pickKits(weightClass) {
     const rows = await knex('public_kits')
+        .leftJoin(
+            knex('kit_views').whereRaw(`day > current_date - ${VIEW_DAYS}`).groupBy('external_id')
+                .select('external_id').sum({ views: 'views' }).as('kv'),
+            'kv.external_id', 'public_kits.external_id',
+        )
         .where({ weight_class: weightClass })
-        .orderBy([{ column: 'featured', order: 'desc' }, { column: 'featured_rank', order: 'asc' }, { column: 'updated_at', order: 'desc' }])
-        .limit(Math.min(Number(limit) || 6, 24));
-    return rows.map(kitToApi);
+        .orderBy([
+            { column: 'featured', order: 'desc' },
+            { column: 'featured_rank', order: 'asc' },
+        ])
+        .orderByRaw('coalesce(kv.views, 0) desc, public_kits.updated_at desc')
+        .limit(PICKS_MAX)
+        .select('public_kits.external_id');
+    return rows.map((r) => r.external_id);
+}
+
+/** Today's picked ids for a class, worked out on the first ask of the day. */
+export function dailyPicks(weightClass, now = Date.now()) {
+    // config homeCache.pickHours: 24 (a day); 0 picks on every request (tests).
+    const hours = config.has('homeCache.pickHours') ? Number(config.get('homeCache.pickHours')) : 24;
+    if (!(hours > 0)) return pickKits(weightClass);
+    const day = Math.floor(now / (hours * 60 * 60 * 1000));
+    const hit = picks.get(weightClass);
+    if (hit && hit.day === day) return hit.ids;
+    const ids = pickKits(weightClass);
+    picks.set(weightClass, { day, ids });
+    // A failed pick isn't kept for the day: the next request tries again.
+    ids.catch(() => { if (picks.get(weightClass)?.ids === ids) picks.delete(weightClass); });
+    return ids;
+}
+
+/** Pick again on the next request (the owner changed what's featured). */
+export function resetPicks() {
+    picks = new Map();
+}
+
+export async function featuredKits({ weightClass, limit = 6, now = Date.now() }) {
+    const ids = (await dailyPicks(weightClass, now)).slice(0, Math.min(Number(limit) || 6, PICKS_MAX));
+    if (!ids.length) return [];
+    const rows = await knex('public_kits').whereIn('external_id', ids);
+    const byId = new Map(rows.map((r) => [r.external_id, r]));
+    return ids.map((id) => byId.get(id)).filter(Boolean).map(kitToApi);
 }
 
 // The homepage hero's kit: a random published list, the same for everyone
@@ -423,6 +471,7 @@ export async function setFeatured(externalId, { featured, featuredRank }) {
     if (Number.isInteger(featuredRank)) patch.featured_rank = featuredRank;
     if (!Object.keys(patch).length) return null;
     const [row] = await knex('public_kits').where({ external_id: String(externalId) }).update(patch).returning('*');
+    if (row) resetPicks();
     return row ? kitToApi(row) : null;
 }
 

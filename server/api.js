@@ -4,6 +4,8 @@
 //          /api/explore/featured, /api/explore/spotlight, /api/explore/kits, /api/explore/common
 // Owner:   /api/admin/catalog (CRUD, CSV import/export), /api/admin/kits
 
+import { memo, homeTtl } from './memo.js';
+import { recentViews as kitViews, recordView } from './kit-views.js';
 import express from 'express';
 import { needsApproval, requestApproval, registerAction, BIG_IMPORT_ROWS } from './team.js';
 
@@ -658,7 +660,8 @@ router.get('/api/explore/featured', pub(async (req, res) => {
 // The homepage hero's kit, rotating every few hours (kits.spotlightKit).
 // Cached until the pick changes, at most five minutes.
 router.get('/api/explore/spotlight', pub(async (req, res) => {
-    const { kit, endsAt } = await kits.spotlightKit();
+    // The same pick for everyone until it changes: worked out once a minute.
+    const { kit, endsAt } = await memo(`spotlight:${kits.spotlightWindow().index}`, homeTtl(), () => kits.spotlightKit());
     const left = Math.max(0, Math.floor((endsAt.getTime() - Date.now()) / 1000));
     res.set('Cache-Control', `public, max-age=${Math.min(300, left)}`);
     res.json({ kit, until: endsAt.toISOString() });
@@ -677,7 +680,7 @@ router.get('/api/explore/kits', pub(async (req, res) => {
     } else {
         res.set('Cache-Control', 'public, max-age=60');
     }
-    res.json(await kits.listKits({
+    const options = {
         followerId,
         weightClass,
         q: String(req.query.q || '').slice(0, 200),
@@ -686,7 +689,12 @@ router.get('/api/explore/kits', pub(async (req, res) => {
         sort: String(req.query.sort || 'featured'),
         limit: req.query.limit,
         offset: req.query.offset,
-    }));
+    };
+    // Public, unsearched pages (the homepage's shakedown requests, Explore's
+    // first pages) are the same for everyone: once a minute.
+    if (followerId || options.q) return res.json(await kits.listKits(options));
+    const key = `kits:${JSON.stringify({ ...options, followerId: undefined, q: undefined })}`;
+    res.json(await memo(key, homeTtl(), () => kits.listKits(options)));
 }));
 
 // The homepage's discovery sections in one request: busiest trails, the
@@ -696,6 +704,13 @@ router.get('/api/explore/kits', pub(async (req, res) => {
 // Two full rows of the homepage's 7-across brand grid.
 const HOME_BRANDS = 14;
 router.get('/api/home', pub(async (req, res) => {
+    res.set('Cache-Control', 'public, max-age=60');
+    // Worked out once a minute for everyone (server/memo.js): the Top and
+    // Lightest boards rank every published pack, too much for every visit.
+    res.json(await memo('home', homeTtl(), () => homeData(req)));
+}));
+
+async function homeData(req) {
     const safe = (p, fallback) => p.catch((err) => {
         logWithRequest(req, { message: 'home section failed', err });
         return fallback;
@@ -709,8 +724,7 @@ router.get('/api/home', pub(async (req, res) => {
         safe(kits.listKits({ sort: 'top', limit: 3 }), { kits: [] }),
         safe(kits.listKits({ sort: 'light', limit: 12 }), { kits: [] }),
     ]);
-    res.set('Cache-Control', 'public, max-age=60');
-    res.json({
+    return {
         trails: topTrails.map((t) => ({
             slug: t.slug, name: t.name, short: t.short, region: t.region, lengthMi: t.lengthMi, count: t.count,
             classes: (trailStats.get(t.id) || {}).classes || null,
@@ -727,18 +741,31 @@ router.get('/api/home', pub(async (req, res) => {
             // An empty list isn't "lightest".
             light: (light.kits || []).filter((k) => k.baseWeightMg > 0).slice(0, 3),
         },
-    });
-}));
+    };
+}
 
 router.get('/api/explore/common/categories', pub(async (req, res) => {
     res.set('Cache-Control', 'public, max-age=300');
-    res.json({ categories: await kits.commonCategories({ limit: req.query.limit }) });
+    const limit = Math.min(Number(req.query.limit) || 12, 30);
+    res.json({ categories: await memo(`common-cats:${limit}`, homeTtl() * 5, () => kits.commonCategories({ limit })) });
 }));
 
 router.get('/api/explore/common', pub(async (req, res) => {
     res.set('Cache-Control', 'public, max-age=300');
-    res.json(await kits.commonGear({ category: String(req.query.category || '').slice(0, 80), limit: req.query.limit }));
+    // Counts every pack's gear: once every five minutes per category.
+    const category = String(req.query.category || '').slice(0, 80);
+    const limit = Math.min(Number(req.query.limit) || 10, 50);
+    res.json(await memo(`common:${limit}:${category}`, homeTtl() * 5, () => kits.commonGear({ category, limit })));
 }));
+
+// A published pack's page was opened (a beacon from the page, so views count
+// even when the page itself came from Cloudflare's cache). Never waits on the
+// database; nothing to say back.
+router.post('/api/kits/:externalId/view', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    recordView(req, req.params.externalId);
+    res.status(204).end();
+});
 
 // A shared list as data, for "Copy to my lists". Anything with a share link
 // is already viewable by anyone holding it, so this exposes nothing more.
@@ -1016,13 +1043,16 @@ router.post('/api/admin/catalog/remote-images/copy', admin(async (req, res) => {
 
 router.get('/api/admin/kits', admin(async (req, res) => {
     const weightClass = req.query.class && validClass(req.query.class) ? req.query.class : undefined;
-    res.json(await kits.listKits({
+    const result = await kits.listKits({
         weightClass,
         q: String(req.query.q || '').slice(0, 200),
         featuredOnly: req.query.featured === '1',
         limit: req.query.limit || 50,
         offset: req.query.offset,
-    }));
+    });
+    // Views in the last 30 days: what the homepage's daily picks rank by.
+    const views = await kitViews(result.kits.map((k) => k.externalId));
+    res.json({ ...result, kits: result.kits.map((k) => ({ ...k, views: views.get(k.externalId) || 0 })) });
 }));
 
 router.put('/api/admin/kits/:externalId', requireJson, admin(async (req, res, user) => {
