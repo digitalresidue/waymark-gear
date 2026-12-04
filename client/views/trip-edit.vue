@@ -244,7 +244,10 @@ export default {
         async addEntry() {
             this.error = '';
             try {
-                this.load(await api(`/api/trips/${this.trip.id}/entries`, { method: 'POST', body: JSON.stringify({}) }));
+                // Your own date, so an entry written this evening isn't dated tomorrow (UTC).
+                const now = new Date();
+                const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                this.load(await api(`/api/trips/${this.trip.id}/entries`, { method: 'POST', body: JSON.stringify({ today }) }));
             } catch (err) {
                 this.error = err.message;
             }
@@ -254,8 +257,9 @@ export default {
             try {
                 const trip = await api(`/api/trips/${this.trip.id}/entries/${e.id}`, { method: 'PUT', body: this.entryBody(e) });
                 this.trip = trip;
-                const fresh = trip.entries.find((x) => x.id === e.id);
-                if (fresh) e.day = fresh.day;
+                // Every entry's day: moving the first entry moves day one.
+                const days = new Map(trip.entries.map((x) => [x.id, x.day]));
+                for (const d of this.drafts) if (days.has(d.id)) d.day = days.get(d.id);
                 this.drafts.sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || a.id - b.id);
                 this.saved = true;
             } catch (err) {

@@ -94,6 +94,27 @@ test.describe('Phase 6', () => {
         expect(item.lifeYears).toBe(5);
     });
 
+    test('trip journal: day numbers count from day one, so gaps between posts show', async ({ browser }) => {
+        const { page } = await newUser(browser, 'p6days');
+        const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+        const today = iso(Date.now());
+        const ago = (n: number) => iso(Date.parse(`${today}T00:00:00Z`) - n * 86400000);
+
+        // Under way (started 10 days ago): a new entry is today, Day 11, not "the day after the last".
+        const live = await (await page.request.post(url('/api/trips'), { data: { title: 'Thru-hike', startDate: ago(10), visibility: 'public' } })).json();
+        await page.request.post(url(`/api/trips/${live.id}/entries`), { data: { title: 'Trailhead', date: ago(10) } });
+        await page.request.post(url(`/api/trips/${live.id}/entries`), { data: { title: 'First town', date: ago(6) } });
+        const added = await (await page.request.post(url(`/api/trips/${live.id}/entries`), { data: { today } })).json();
+        expect(added.entries.map((e: { date: string, day: number }) => [e.date, e.day])).toEqual([[ago(10), 1], [ago(6), 5], [today, 11]]);
+
+        // No start date: day one is the first entry.
+        const loose = await (await page.request.post(url('/api/trips'), { data: { title: 'Section hike', visibility: 'public' } })).json();
+        await page.request.post(url(`/api/trips/${loose.id}/entries`), { data: { title: 'Out', date: '2026-04-01' } });
+        await page.request.post(url(`/api/trips/${loose.id}/entries`), { data: { title: 'Resupply', date: '2026-04-05' } });
+        await page.goto(url(`/t/${loose.id}`));
+        await expect(page.getByTestId('trip-entry').locator('.wgJournalDay')).toHaveText([/^Day 1 ·/, /^Day 5 ·/]);
+    });
+
     test('trip journal: days with photos, followers-only, then public', async ({ browser }) => {
         const author = await newUser(browser, 'p6trip');
         const fan = await newUser(browser, 'p6fan');

@@ -29,6 +29,7 @@
 //   - A member follows at most MAX_FOLLOWING backpackers (server/follows.js).
 //   - A page is 30 updates (60 at most).
 
+import { tripDay, dayOneOf } from '../client/utils/trip-days.js';
 import knex from './db.js';
 import { canUseStage, isStage, seesEarly } from './early-access.js';
 
@@ -211,7 +212,8 @@ export async function timeline(user, { before, limit = PAGE } = {}) {
             .orderByRaw('coalesce(t.shared_at, t.created_at) desc').limit(n),
         knex('trip_entries as e').join('trips as t', 't.id', 'e.trip_id')
             .whereIn('t.user_id', who).whereIn('t.visibility', ['public', 'followers']).where('e.created_at', '<', until).where('e.created_at', '>', since)
-            .select('e.*', 't.user_id', 't.title as trip_title', 't.start_date', 'e.created_at as at')
+            .select('e.*', 't.user_id', 't.title as trip_title', 't.start_date', 'e.created_at as at',
+                knex.raw('(select min(f.entry_date) from trip_entries f where f.trip_id = t.id) as first_date'))
             .orderBy('e.created_at', 'desc').limit(n),
         knex('gear_reviews as r').join('catalog_items as c', 'c.id', 'r.catalog_id')
             .whereIn('r.author_id', who).whereNull('r.hidden_at').where('r.created_at', '<', until).where('r.created_at', '>', since)
@@ -276,7 +278,7 @@ export async function timeline(user, { before, limit = PAGE } = {}) {
                 id: Number(e.id),
                 title: e.title,
                 date: day(e.entry_date),
-                day: e.entry_date && e.start_date ? Math.round((Date.parse(day(e.entry_date)) - Date.parse(day(e.start_date))) / 86400000) + 1 : null,
+                day: tripDay(day(e.entry_date), dayOneOf(day(e.start_date), [day(e.first_date)])),
                 body: excerpt(e.body, 320),
                 photos: photoList(e.photos).slice(0, 4),
                 distanceKm: e.distance_km === null ? null : Number(e.distance_km),
