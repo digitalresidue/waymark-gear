@@ -366,9 +366,9 @@ export default {
 
 .wgCommentAvatar {
     align-items: center;
-    background: var(--lp-primary);
+    background: var(--lp-state-bg);
     border-radius: 50%;
-    color: var(--lp-primary-ink);
+    color: var(--lp-state-ink);
     display: inline-flex;
     font-size: 12px;
     font-weight: 800;

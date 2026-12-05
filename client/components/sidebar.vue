@@ -479,8 +479,8 @@ $panelWidth: 380px;
 }
 
 .wgRailBtn.wgOn .wgRailCount {
-    background: var(--lp-accent-green-deep);
-    color: var(--lp-primary-ink);
+    background: var(--lp-state-bg);
+    color: var(--lp-state-ink);
 }
 
 .wgRailSep {

@@ -18,7 +18,7 @@ test('a visitor at / gets the server-rendered homepage, keywords in the title an
     // Headings in plain, trail-first words (brand guide: lead with trails, not
     // "gear list"); the keywords stay in the title, the description, the
     // intro paragraphs and the FAQ.
-    expect(html).toContain('See what hikers really carry on the trail.');
+    expect(html).toMatch(/See what hikers (<[^>]+>)?really(<\/span>)? carry on the trail\./);
     expect(html).toContain('Real backpacking gear lists from the PCT');
     const h2s = [...html.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((m) => m[1]);
     for (const words of ['Every pack weight is welcome', 'Backpacking gear checklist', 'What people carry on the PCT, AT and CDT', 'Questions hikers ask']) {
@@ -140,7 +140,7 @@ test('the sitemap lists the homepage', async ({ request }) => {
     expect(bodies.some((b) => /<loc>[^<]+\/<\/loc>/.test(b))).toBe(true);
 });
 
-test('colour test: ?palette=trail switches this browser to cream, forest and pink; ?palette=classic back', async ({ browser }) => {
+test('colour test: ?palette=trail switches this browser to cream (main), forest (secondary) and pink (accent); ?palette=classic back', async ({ browser }) => {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -148,14 +148,20 @@ test('colour test: ?palette=trail switches this browser to cream, forest and pin
     const classic = await bg();
     await page.goto(url('/?palette=trail'));
     await expect(page.locator('html')).toHaveAttribute('data-palette', 'trail');
-    expect(await bg()).toBe('rgb(251, 243, 220)');
+    expect(await bg()).toBe('rgb(236, 230, 204)'); // butter cream, the main colour
     // Remembered on other pages, server pages and the app alike.
     await page.goto(url('/trails'));
     await expect(page.locator('html')).toHaveAttribute('data-palette', 'trail');
     await page.goto(url('/welcome'));
     await expect(page.locator('html')).toHaveAttribute('data-palette', 'trail');
-    const cta = page.locator('.wgBtnPrimary:visible').first();
-    expect(await cta.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(255, 105, 180)');
+    // Hot pink is the accent: the main action. Forest is secondary: the
+    // outlined buttons beside it.
+    const main = page.locator('.wgBtnPrimary:visible').first();
+    expect(await main.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(255, 62, 165)');
+    await page.goto(url('/'));
+    const cta = page.getByTestId('landing-email-submit');
+    expect(await cta.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(255, 62, 165)');
+    expect(await cta.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(20, 33, 27)');
     await page.goto(url('/?palette=classic'));
     await expect(page.locator('html')).not.toHaveAttribute('data-palette', /.+/);
     expect(await bg()).toBe(classic);

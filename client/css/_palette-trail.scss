@@ -1,25 +1,29 @@
 // ============================================================
-// Colour test: "trail" palette. Butter cream for the page and content,
-// forest green for dark bands and selected states, hot pink for buttons,
-// calls to action and focus. Applied when <html> carries
-// data-palette="trail" (server/palette.js sets it from the wg_palette
-// cookie; visit any page with ?palette=trail to try it, ?palette=classic
-// to go back). The classic palette is untouched.
+// Colour test: "trail" palette, in three roles (60 / 30 / 10):
+//   butter cream, main: the page, content and cards;
+//   forest green, secondary: text, dark bands, outlined buttons, selected
+//     states and links;
+//   hot pink, accent: the main call to action, focus, small badges.
+// Applied when <html> carries data-palette="trail" (server/palette.js sets
+// it from the wg_palette cookie; ?palette=trail on any page tries it,
+// ?palette=classic goes back). The classic palette is untouched.
 //
-// Contrast, checked: ink on cream 15:1, secondary text on cream 5.4:1,
-// ink on hot pink 6.3:1 (buttons carry dark text; white on #FF69B4 would
-// be 2.6:1), deep pink text on cream 5.3:1, hot pink on forest 4.6:1.
+// Contrast, checked: ink on cream 13.3:1, forest on cream 9.7:1, secondary
+// text on cream 6.1:1, ink on hot pink 5.1:1 (pink buttons carry dark text:
+// white on #FF3EA5 is 3.2:1, short of 4.5:1 for button-size text), deep pink
+// text on cream 5.4:1, hot pink on forest 3.8:1 (large text only).
 // ============================================================
 
-$cream: #FBF3DC;
-$cream-surface: #FFFCF3;
-$cream-sunken: #F3E9CC;
-$cream-border: #EADFC0;
-$cream-border-strong: #D6C79E;
-$hot-pink: #FF69B4;
-$pink-text: #C2185B;   // pink as text or thin lines on cream
-$pink-tint: #FFE3F0;   // selected chips, active tabs
-$pink-on-dark: #FF8CC6;
+$cream: #ECE6CC;
+$cream-surface: #F4EFDB;   // cards, panels: a step lighter than the page
+$cream-sunken: #E3DCBE;
+$cream-border: #DAD1B0;
+$cream-border-strong: #C7BC93;
+$cream-text-secondary: #4A564F;
+$hot-pink: #FF3EA5;
+$pink-text: #B0145A;       // pink as text or thin lines on cream
+$pink-tint: #FFD6EC;       // text selection, a badge's ground
+$pink-on-dark: #FF7CC2;
 
 @mixin trail-light {
     --lp-bg: #{$cream};
@@ -27,40 +31,44 @@ $pink-on-dark: #FF8CC6;
     --lp-surface: #{$cream-surface};
     --lp-surface-sunken: #{$cream-sunken};
     --lp-welcome-panel-bg: #{$cream-surface};
+    --lp-text-secondary: #{$cream-text-secondary};
     --lp-border: #{$cream-border};
     --lp-border-strong: #{$cream-border-strong};
-    --lp-border-hover: #{$grey-400};
     --lp-row-hover: #{$cream-sunken};
     --lp-hover-bg: #{$cream-sunken};
     --lp-chart-line: #{$cream-surface};
     --lp-sidebar-bg: #{$cream-surface};
     --lp-sidebar-inset: #{$cream-sunken};
     --lp-sidebar-border: #{$cream-border};
+    --lp-sidebar-muted: #{$cream-text-secondary};
     --lp-bubble-bg: #{$cream-sunken};
     --lp-bubble-border: #{$cream-border-strong};
 
-    // Links and selected states stay forest; pink is for actions.
+    // Secondary: forest.
     --lp-link-blue: #{$forest};
     --lp-sidebar-link: #{$forest};
     --lp-selected-bg: #{$forest};
-    --lp-active-bg: #{$pink-tint};
+    --lp-active-bg: #{$cream-sunken};
     --lp-active-yellow: #{$forest};
+    --lp-primary-text: #{$forest};
+    --lp-state-bg: #{$forest};
+    --lp-state-ink: #{$cream};
 
+    // Accent: hot pink for the main action.
     --lp-primary: #{$hot-pink};
     --lp-primary-ink: #{$grey-900};
-    --lp-primary-text: #{$forest};
     --lp-accent: #{$pink-text};
     --lp-accent-orange: #{$pink-text};
-    --lp-focus-ring: 0 0 0 3px #{rgba($pink-text, 0.55)};
+    --lp-focus-ring: 0 0 0 3px #{rgba($hot-pink, 0.6)};
 }
 
+// Dark mode keeps its own surfaces; the main action and accents turn pink.
 @mixin trail-dark {
     --lp-primary: #{$hot-pink};
     --lp-primary-ink: #{$grey-900};
     --lp-primary-text: #{$pink-on-dark};
     --lp-accent: #{$pink-on-dark};
     --lp-accent-orange: #{$pink-on-dark};
-    --lp-active-bg: #{rgba($hot-pink, 0.16)};
     --lp-focus-ring: 0 0 0 3px #{rgba($hot-pink, 0.6)};
 }
 
@@ -85,8 +93,8 @@ $pink-on-dark: #FF8CC6;
     @include trail-dark;
 }
 
-// Buttons that were "the accent with white text" become pink with dark text.
 .lp[data-palette="trail"] {
+    // The main call to action: pink, dark text.
     .wgBtnAccent,
     .wgLandBtnEmber,
     .wgLanding .wgLandBtnEmber {
@@ -107,7 +115,24 @@ $pink-on-dark: #FF8CC6;
         color: $grey-900 !important;
     }
 
-    // Checkboxes and radios: a white tick on hot pink is too faint.
+    // Secondary: outlined in forest, like "Find a store" beside "Shop the box".
+    .wgBtn:not(.wgBtnPrimary, .wgBtnAccent, .wgBtnGhost, .wgBtnEmber, .wgBtnDanger) {
+        background: transparent;
+        border-color: $forest;
+        color: $forest;
+
+        &:hover {
+            background: rgba($forest, 0.06);
+        }
+    }
+
+    // One word of a dark-band headline picked out in pink (large text on
+    // forest, 3.8:1).
+    .wgAccentWord {
+        color: $hot-pink;
+        font-style: italic;
+    }
+
     input[type="checkbox"],
     input[type="radio"],
     input[type="range"] {
@@ -117,4 +142,9 @@ $pink-on-dark: #FF8CC6;
     ::selection {
         background: #{$pink-tint};
     }
+}
+
+// Outside the trail palette the picked-out word is just a word.
+.wgAccentWord {
+    color: inherit;
 }

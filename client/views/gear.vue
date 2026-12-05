@@ -577,8 +577,8 @@ export default {
 
 .lpGearChipActive {
     // The sidebar is white since the redesign, which left white text on white.
-    background: var(--lp-primary);
-    color: var(--lp-primary-ink);
+    background: var(--lp-state-bg);
+    color: var(--lp-state-ink);
 }
 
 .lpGearList {

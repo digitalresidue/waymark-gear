@@ -149,9 +149,9 @@ export default {
 .lpAvatar {
     overflow: hidden;
     align-items: center;
-    background: var(--lp-primary);
+    background: var(--lp-state-bg);
     border-radius: 50%;
-    color: var(--lp-primary-ink);
+    color: var(--lp-state-ink);
     cursor: pointer;
     display: flex;
     flex: 0 0 auto;

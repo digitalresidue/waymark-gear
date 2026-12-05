@@ -478,10 +478,10 @@ export default {
 
 .wgProfileAvatarEdit {
     align-items: center;
-    background: var(--lp-primary);
+    background: var(--lp-state-bg);
     border: 4px solid var(--lp-surface);
     border-radius: 50%;
-    color: var(--lp-primary-ink);
+    color: var(--lp-state-ink);
     display: flex;
     font-family: $font-display;
     font-size: 40px;
