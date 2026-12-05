@@ -105,9 +105,7 @@ export default {
     color: var(--lp-text-invert);
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.08em;
     padding: 5px 9px;
-    text-transform: uppercase;
 }
 
 .wgOwnerNavSep {

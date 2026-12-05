@@ -22,7 +22,7 @@ test.describe('Trip planner', () => {
         const saved = waitForSave(page);
         await planner.getByTestId('trip-days').fill('5');
         await saved;
-        await expect(planner.getByTestId('trip-day1')).toHaveText('12.9 lb');
+        await expect(planner.getByTestId('trip-day1')).toHaveText('12.91 lb');
         await expect(planner.getByTestId('trip-last')).toHaveText('6.91 lb');
         await expect(planner).toContainText('Base weight');
         await expect(planner).toContainText('1.00 lb');

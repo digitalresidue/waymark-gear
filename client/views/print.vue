@@ -224,10 +224,8 @@ export default {
     h2 {
         border-bottom: 1px solid #bbb;
         font-size: 0.8em;
-        letter-spacing: 0.08em;
         margin: 0 0 4px;
         padding-bottom: 2px;
-        text-transform: uppercase;
     }
 
     ul {

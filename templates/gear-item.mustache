@@ -36,9 +36,9 @@
                     {{^imageUrl}}<span aria-hidden="true">{{initial}}</span>{{/imageUrl}}
                 </div>
                 <div>
-                    <p class="wgJournalKicker">{{brand}}{{#category}} · {{category}}{{/category}}</p>
+                    <p class="wgGearKicker"><span>{{brand}}</span>{{#category}}<span class="wgMuted">{{category}}</span>{{/category}}</p>
                     <h1 data-testid="gear-name">{{name}}</h1>
-                    <p class="wgGearHeroWeight"><span class="wgMono" data-testid="gear-weight">{{weight}}</span>{{#price}} · {{price}}{{/price}}</p>
+                    <p class="wgGearHeroWeight"><span class="wgMono" data-testid="gear-weight">{{weight}}</span>{{#price}}<span>{{price}}</span>{{/price}}</p>
                     {{#weighed}}
                     <p class="wgWeighed" data-testid="gear-weighed">
                         <span class="wgWeighedBadge" title="{{note}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>{{label}}</span>
@@ -73,8 +73,8 @@
                         <a href="/gear?wish={{id}}" class="wgBtn wgBtnPrimary wgBtnSmall" data-testid="gear-wish">{{#t}}gear.addToWishlist{{/t}}</a>
                         <a href="/compare?ids={{id}}" class="wgBtn wgBtnGhost wgBtnSmall" data-testid="gear-compare">{{#t}}gear.compare{{/t}}</a>
                         {{> buy}}
-                        {{#kitCount}}<a href="/kits?q={{searchName}}">{{kitCountLabel}}</a>{{/kitCount}}
                     </p>
+                    {{#kitCount}}<p class="wgGearInLists"><a href="/kits?q={{searchName}}">{{kitCountLabel}}</a></p>{{/kitCount}}
                     {{#buy.any}}<p class="wgDisclosure">{{#t}}gear.disclosure{{/t}} <a href="/supporter">{{#t}}gear.supportersPlain{{/t}}</a></p>{{/buy.any}}
                 </div>
             </section>
@@ -112,13 +112,13 @@
                 <ol class="wgReviewList" data-testid="review-list">
                     {{#reviews}}{{> reviewCard}}{{/reviews}}
                 </ol>
+                {{^reviews.length}}<p class="wgMuted wgReviewsNone" data-testid="reviews-none">{{#t}}gear.noReviews{{/t}}</p>{{/reviews.length}}
             </section>
             {{/item}}
 
             {{#latest}}
             <header class="wgJournalHead">
-                <p class="wgJournalKicker">Gear reviews</p>
-                <h1>What's worth carrying</h1>
+                <h1>Gear reviews</h1>
                 <p class="wgShareByline">Long-term reviews from the Waymark team{{#openReviews}} and members{{/openReviews}}, tied to the gear catalog.</p>
             </header>
             <!-- Reviewers only (shown by client/social.js once /api/viewer

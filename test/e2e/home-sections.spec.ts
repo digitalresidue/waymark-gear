@@ -34,7 +34,7 @@ test('homepage: trails, latest reviews, brands and leaderboards, each leading on
     const trails = visitor.getByTestId('home-trails');
     await expect(trails).toBeVisible();
     await expect(trails.getByTestId('home-trail').first()).toHaveAttribute('href', /^\/trails\//);
-    await expect(trails.getByRole('link', { name: 'All trails →' })).toHaveAttribute('href', '/trails/all');
+    await expect(trails.getByRole('link', { name: 'All trails', exact: true })).toHaveAttribute('href', '/trails/all');
 
     // Latest reviews: at most six, ours first; the card opens the gear page.
     const reviews = visitor.getByTestId('home-reviews');
@@ -43,7 +43,7 @@ test('homepage: trails, latest reviews, brands and leaderboards, each leading on
     const card = reviews.getByTestId('home-review').filter({ hasText: `Warm enough ${tag}` });
     await expect(card).toContainText(`Trailco Home quilt ${tag}`);
     await expect(card.getByLabel('4 out of 5')).toBeVisible();
-    await expect(reviews.getByRole('link', { name: 'Read all reviews →' })).toHaveAttribute('href', '/reviews');
+    await expect(reviews.getByRole('link', { name: 'Read all reviews', exact: true })).toHaveAttribute('href', '/reviews');
 
     // Brands.
     const brands = visitor.getByTestId('home-brands');
@@ -51,7 +51,7 @@ test('homepage: trails, latest reviews, brands and leaderboards, each leading on
     await expect(brands.getByTestId('home-brand').filter({ hasText: `Home Brand ${tag}` })).toContainText('Cottage');
 
     // Leaderboards link on.
-    await expect(visitor.getByRole('link', { name: 'Full leaderboards →' }).or(visitor.getByRole('link', { name: 'Leaderboards →' })).first()).toBeVisible();
+    await expect(visitor.getByRole('link', { name: 'Full leaderboards', exact: true }).or(visitor.getByRole('link', { name: 'Leaderboards', exact: true })).first()).toBeVisible();
 
     // Order: trails before reviews before shakedowns before brands.
     const order = await visitor.evaluate(() => ['trails', 'reviews', 'shakedowns', 'brands', 'common'].map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? -1));

@@ -7,7 +7,7 @@ import { generateTestUser, openPage, fillRegisterForm } from './auth-utils';
 
 const url = (p: string) => new URL(p, testRoot).toString();
 
-test('a visitor at / gets the server-rendered homepage, keywords in the headings', async ({ request }) => {
+test('a visitor at / gets the server-rendered homepage, keywords in the title and copy', async ({ request }) => {
     const res = await request.get(url('/'));
     expect(res.status()).toBe(200);
     const html = await res.text();
@@ -15,9 +15,13 @@ test('a visitor at / gets the server-rendered homepage, keywords in the headings
     expect(html).toContain('<title>Backpacking Gear Lists, Ultralight to Traditional | Waymark Gear</title>');
     expect(html).toMatch(/<meta name="description" content="Build your backpacking gear list/);
     expect(html).toMatch(/<link rel="canonical" href="[^"]+\/">/);
-    expect(html).toContain('Plan your backpacking gear, from traditional to super ultralight.');
+    // Headings in plain, trail-first words (brand guide: lead with trails, not
+    // "gear list"); the keywords stay in the title, the description, the
+    // intro paragraphs and the FAQ.
+    expect(html).toContain('See what hikers really carry on the trail.');
+    expect(html).toContain('Real backpacking gear lists from the PCT');
     const h2s = [...html.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((m) => m[1]);
-    for (const words of ['Ultralight, super ultralight and traditional backpacking gear lists', 'Backpacking gear checklist', 'Backpacking gear lists by trail', 'Ultralight backpacking gear list FAQ']) {
+    for (const words of ['Every pack weight is welcome', 'Backpacking gear checklist', 'What people carry on the PCT, AT and CDT', 'Questions hikers ask']) {
         expect(h2s.some((h) => h.includes(words)), words).toBe(true);
     }
     // Structured data: valid JSON with the FAQ the page shows.

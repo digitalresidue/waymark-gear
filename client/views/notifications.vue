@@ -220,7 +220,6 @@ export default {
     thead th {
         color: var(--lp-text-secondary);
         font-size: 12px;
-        text-transform: uppercase;
     }
 
     input[type="checkbox"] {

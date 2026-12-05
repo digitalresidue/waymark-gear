@@ -942,10 +942,8 @@ export default {
         color: var(--lp-text-secondary);
         font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.06em;
         padding: 13px 14px;
         text-align: left;
-        text-transform: uppercase;
     }
 
     td {

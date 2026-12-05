@@ -146,10 +146,8 @@
 
     dt {
         color: var(--lp-text-secondary);
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     dd {
@@ -192,9 +190,7 @@
     font-family: $font-body;
     font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.08em;
     margin: 0 0 10px;
-    text-transform: uppercase;
 }
 
 .wgProfileKits {
@@ -233,7 +229,6 @@
 
     &:hover {
         border-color: var(--lp-primary);
-        transform: translateY(-1px);
     }
 }
 

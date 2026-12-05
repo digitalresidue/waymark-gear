@@ -696,7 +696,6 @@ export default {
 .wgEdGearKind {
     color: var(--lp-accent-green-deep);
     font-weight: 700;
-    text-transform: uppercase;
 }
 
 .wgEdGearItems {

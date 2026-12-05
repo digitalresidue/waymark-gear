@@ -93,25 +93,25 @@
                         <span class="wgStartChoiceIcon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
                         <span class="wgStartChoiceTitle">Import from LighterPack or PackWizard</span>
                         <span class="wgStartChoiceText">Paste a share link or upload a CSV. Categories, weights, worn and consumables come with it.</span>
-                        <span class="wgStartChoiceGo">Import my list →</span>
+                        <span class="wgStartChoiceGo">Import my list</span>
                     </router-link>
                     <a href="/trails" class="wgStartChoice" data-testid="start-trail" @click="chose('trail')">
                         <span class="wgStartChoiceIcon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 20l6-12 4 7 3-5 5 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg></span>
                         <span class="wgStartChoiceTitle">Start from your trail</span>
                         <span class="wgStartChoiceText">Pick the PCT, AT or another trail, see what hikers there carry, and copy a list to make it yours.</span>
-                        <span class="wgStartChoiceGo">Choose a trail →</span>
+                        <span class="wgStartChoiceGo">Choose a trail</span>
                     </a>
                     <router-link to="/kits" class="wgStartChoice" data-testid="start-kits" @click="chose('kits')">
                         <span class="wgStartChoiceIcon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></span>
                         <span class="wgStartChoiceTitle">Copy a kit from Explore</span>
                         <span class="wgStartChoiceText">Browse ultralight, SUL and traditional kits other hikers published and make one yours.</span>
-                        <span class="wgStartChoiceGo">Browse kits →</span>
+                        <span class="wgStartChoiceGo">Browse kits</span>
                     </router-link>
                     <router-link to="/" class="wgStartChoice" data-testid="start-blank" @click="chose('blank')">
                         <span class="wgStartChoiceIcon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></span>
                         <span class="wgStartChoiceTitle">Start blank</span>
                         <span class="wgStartChoiceText">An empty list with the usual categories. Add gear from the catalog as you go.</span>
-                        <span class="wgStartChoiceGo">Start a list →</span>
+                        <span class="wgStartChoiceGo">Start a list</span>
                     </router-link>
                 </div>
                 <div class="wgCard wgStartAfter">

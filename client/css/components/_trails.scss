@@ -16,9 +16,7 @@
 .wgTrailKicker {
     color: var(--lp-accent-orange, #B04E1B);
     font: 700 12px/1 $font-mono;
-    letter-spacing: 0.14em;
     margin: 0 0 6px;
-    text-transform: uppercase;
 }
 
 .wgTrailTitle {
@@ -216,9 +214,7 @@
     display: block;
     font-size: 12px;
     font-weight: 650;
-    letter-spacing: 0.06em;
     margin: 0 0 4px;
-    text-transform: uppercase;
 }
 
 .wgTrailNotes {
@@ -247,8 +243,6 @@
         color: var(--lp-text-secondary);
         font-size: 12px;
         font-weight: 650;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
     }
 
     dd {
@@ -503,9 +497,7 @@
 // Directory.
 .wgTrailGroup {
     font-size: 15px;
-    letter-spacing: 0.06em;
     margin: 22px 0 6px;
-    text-transform: uppercase;
 }
 
 .wgTrailDirectory {

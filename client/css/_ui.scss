@@ -22,14 +22,21 @@
 
 
 
+    // Facts about a thing set side by side with space between them, in place
+    // of a dot-joined string ("13.04 lb base weight · 36 items · ...").
+    .wgFacts {
+        align-items: baseline;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 12px;
+    }
+
     .wgEyebrow {
         color: var(--lp-accent);
-        font-family: $font-mono;
+        font-family: $font-body;
         font-size: 12px;
         font-weight: 600;
-        letter-spacing: 0.12em;
         margin: 0;
-        text-transform: uppercase;
     }
 
     .wgDisplay {

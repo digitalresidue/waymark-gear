@@ -375,8 +375,6 @@ export default {
     color: var(--lp-text-secondary);
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
 }
 
 .wgTripValue {

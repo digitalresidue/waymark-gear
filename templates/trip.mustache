@@ -68,7 +68,7 @@
                 {{#entries}}
                 <li class="wgJournalEntry" id="day-{{id}}" data-testid="trip-entry">
                     <header>
-                        <p class="wgJournalDay">{{#day}}Day {{day}}{{/day}}{{#date}} · {{date}}{{/date}}{{#distance}} · <span class="wgMono">{{distance}}</span>{{/distance}}</p>
+                        <p class="wgJournalDay wgFacts">{{#day}}<span>Day {{day}}</span>{{/day}}{{#date}}<span>{{date}}</span>{{/date}}{{#distance}}<span class="wgMono">{{distance}}</span>{{/distance}}</p>
                         {{#title}}<h2>{{title}}</h2>{{/title}}
                     </header>
                     {{#bodyHtml}}<div class="lpListDescription">{{{bodyHtml}}}</div>{{/bodyHtml}}

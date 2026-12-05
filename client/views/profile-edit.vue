@@ -207,7 +207,7 @@
                     </label>
                     <p class="wgProfileHint">
                         <router-link to="/notifications" data-testid="profile-notification-settings">
-                            Choose which notifications and emails you get →
+                            Choose which notifications and emails you get
                         </router-link>
                     </p>
                 </section>

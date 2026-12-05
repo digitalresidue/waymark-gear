@@ -6,9 +6,6 @@
             <!-- Hero -->
             <section class="wgPage wgHero">
                 <div class="wgHeroCopy">
-                    <p class="wgEyebrow">
-                        Build it. Share it. Go.
-                    </p>
                     <h1 class="wgDisplay wgHeroTitle">
                         Know every ounce before you go.
                     </h1>
@@ -24,14 +21,14 @@
                         <template v-else>
                             <googleButton @availability="googleOn = $event" />
                             <button type="button" class="wgBtn" :class="googleOn ? '' : 'wgBtnPrimary'" data-testid="hero-start" @click="start">
-                                Start a list — no account needed
+                                Start a list
                             </button>
                         </template>
-                        <a href="#kits" class="wgBtn wgBtnGhost">Browse kits →</a>
+                        <a href="#kits" class="wgBtn wgBtnGhost">Browse kits</a>
                     </div>
                     <p v-if="!hasLibrary" class="wgHeroNote wgMuted">
                         <!-- eslint-disable-next-line vue/singleline-html-element-content-newline -->
-                        Free. Prefer email? <router-link to="/register">Create an account</router-link> or <router-link to="/signin">sign in</router-link>.
+                        Free, and no account needed to start. Prefer email? <router-link to="/register">Create an account</router-link> or <router-link to="/signin">sign in</router-link>.
                     </p>
                     <p class="wgHeroNote wgMuted">
                         <!-- eslint-disable-next-line vue/singleline-html-element-content-newline -->
@@ -44,7 +41,7 @@
                         <div>
                             <p class="wgMuted wgHeroCardBy">
                                 <template v-if="heroKit">
-                                    <span class="wgHeroSpot">Spotlight</span> Kit by <a :href="`/@${heroKit.username}`" class="wgByLink" data-testid="hero-kit-author">@{{ heroKit.username }}</a>
+                                    Spotlight kit by <a :href="`/@${heroKit.username}`" class="wgByLink" data-testid="hero-kit-author">@{{ heroKit.username }}</a>
                                 </template>
                                 <template v-else>
                                     Example kit
@@ -93,7 +90,7 @@
                             <span :class="`wgSwatch wgData${i + 1}`" />{{ c.name }}<span class="wgMono wgMuted">{{ c.weight }}</span>
                         </li>
                     </ul>
-                    <span v-if="heroKit" class="wgHeroCardLink" aria-hidden="true">See the full list →</span>
+                    <span v-if="heroKit" class="wgHeroCardLink" aria-hidden="true">See the full list</span>
                 </div>
             </section>
 
@@ -135,7 +132,7 @@
                     </div>
                     <p class="wgSectionMore">
                         <router-link :to="`/kits?class=${activeClass}`">
-                            See all {{ activeLabel.toLowerCase() }} kits →
+                            See all {{ activeLabel.toLowerCase() }} kits
                         </router-link>
                     </p>
                 </div>
@@ -158,7 +155,7 @@
                         <a :href="`/trails/${t.slug}`" class="wgHomeTrail" data-testid="home-trail">
                             <span class="wgHomeTrailTop">
                                 <strong>{{ t.short || t.name }}</strong>
-                                <span class="wgHomeTrailPacks" :class="{ wgHomeTrailPacksNone: !t.count }" data-testid="home-trail-packs">{{ t.count ? `${t.count.toLocaleString()} ${t.count === 1 ? 'pack' : 'packs'}` : '0 packs' }}</span>
+                                <span v-if="t.count" class="wgHomeTrailPacks" data-testid="home-trail-packs">{{ `${t.count.toLocaleString()} ${t.count === 1 ? 'pack' : 'packs'}` }}</span>
                             </span>
                             <span class="wgMuted">{{ t.short ? t.name : t.region }}</span>
                             <span v-if="t.lengthMi" class="wgMuted wgHomeTrailLength">{{ t.lengthMi.toLocaleString() }} mi</span>
@@ -169,7 +166,7 @@
                                     </span>
                                     <span v-if="t.avgBaseWeightMg" class="wgHomeTrailAvg" data-testid="home-trail-avg"><span class="wgMono">{{ formatWeight(t.avgBaseWeightMg, $bigUnit()) }}</span> avg base<span class="wgHomeTrailAvgWord"> weight</span></span>
                                 </template>
-                                <span v-else class="wgMuted wgHomeTrailFirst">Be the first to share a pack</span>
+                                <span v-else class="wgMuted wgHomeTrailFirst">No packs yet</span>
                             </span>
                         </a>
                     </li>
@@ -180,7 +177,7 @@
                     </li>
                 </ul>
                 <p class="wgSectionMore">
-                    <a href="/trails/all">All trails →</a>
+                    <a href="/trails/all">All trails</a>
                 </p>
             </section>
 
@@ -201,7 +198,7 @@
                         <article v-for="r in home.reviews" :key="r.id" class="wgHomeReview" data-testid="home-review">
                             <p class="wgHomeReviewTop">
                                 <span class="wgStars" :aria-label="`${r.rating} out of 5`">{{ '★'.repeat(r.rating) }}<span class="wgStarsOff">{{ '★'.repeat(5 - r.rating) }}</span></span>
-                                <span v-if="r.staff" class="wgBadge">Waymark staff</span>
+                                <span v-if="r.staff" class="wgHomeReviewStaff">Waymark staff</span>
                             </p>
                             <a v-if="r.item" :href="`/g/${r.item.id}`" class="wgHomeReviewItem wgStretch">{{ [r.item.brand, r.item.name].filter(Boolean).join(' ') }}</a>
                             <h3 v-if="r.title">
@@ -211,12 +208,12 @@
                                 {{ r.body }}
                             </p>
                             <p class="wgMuted wgHomeReviewBy">
-                                <a :href="`/@${r.author}`" class="wgByLink">{{ r.displayName || `@${r.author}` }}</a> · {{ reviewDate(r.createdAt) }}
+                                <a :href="`/@${r.author}`" class="wgByLink">{{ r.displayName || `@${r.author}` }}</a>, {{ reviewDate(r.createdAt) }}
                             </p>
                         </article>
                     </div>
                     <p class="wgSectionMore">
-                        <a href="/reviews">Read all reviews →</a>
+                        <a href="/reviews">Read all reviews</a>
                     </p>
                 </div>
             </section>
@@ -235,12 +232,14 @@
                 </div>
                 <div v-if="shakedowns.length" class="wgKitGrid">
                     <article v-for="kit in shakedowns" :key="kit.externalId" class="wgShakeCard" data-testid="shakedown-card">
-                        <span v-if="isNew(kit)" class="wgNewRibbon" :title="`Asked ${ago(kit.shakedownAt)}`" data-testid="shakedown-new">New</span>
-                        <span class="wgShakeTag">{{ kit.commentCount ? `${kit.commentCount} ${kit.commentCount === 1 ? 'suggestion' : 'suggestions'}` : 'No suggestions yet' }}</span>
+                        <span class="wgShakeFacts">
+                            <span>{{ kit.commentCount ? `${kit.commentCount} ${kit.commentCount === 1 ? 'suggestion' : 'suggestions'}` : 'No suggestions yet' }}</span>
+                            <span v-if="isNew(kit)" class="wgNewTag" :title="`Asked ${ago(kit.shakedownAt)}`" data-testid="shakedown-new">New</span>
+                        </span>
                         <a :href="`/r/${kit.externalId}#wgComments`" class="wgShakeName wgStretch">{{ kit.name }}</a>
-                        <span class="wgMuted">by <a :href="`/@${kit.username}`" class="wgByLink" data-testid="shakedown-card-author">@{{ kit.username }}</a>{{ tripLabel(kit) ? ` · ${tripLabel(kit)}` : '' }}</span>
+                        <span class="wgMuted">by <a :href="`/@${kit.username}`" class="wgByLink" data-testid="shakedown-card-author">@{{ kit.username }}</a>{{ tripLabel(kit) ? `, ${tripLabel(kit).toLowerCase()}` : '' }}</span>
                         <span class="wgShakeWeight wgMono">{{ formatWeight(kit.baseWeightMg, $bigUnit()) }} <small class="wgMuted">base</small></span>
-                        <span class="wgShakeCta">Suggest a change →</span>
+                        <span class="wgShakeCta">Suggest a change</span>
                     </article>
                 </div>
                 <div v-else-if="shakedownsLoaded" class="wgEmpty">
@@ -251,10 +250,10 @@
                 </div>
                 <p class="wgSectionMore">
                     <router-link to="/kits?shakedown=1">
-                        All shakedown requests →
+                        All shakedown requests
                     </router-link>
                     <router-link to="/leaderboard">
-                        Leaderboards →
+                        Leaderboards
                     </router-link>
                 </p>
             </section>
@@ -282,8 +281,8 @@
                     </li>
                 </ul>
                 <p class="wgSectionMore">
-                    <a href="/brands">All brands →</a>
-                    <a href="/brands?cottage=1">Cottage makers →</a>
+                    <a href="/brands">All brands</a>
+                    <a href="/brands?cottage=1">Cottage makers</a>
                 </p>
             </section>
 
@@ -307,11 +306,11 @@
                 </div>
                 <ol v-if="common.length" class="wgCommonList wgCard" data-testid="common-gear">
                     <li v-for="(g, i) in common" :key="g.id">
-                        <span class="wgMono wgMuted wgRank">{{ String(i + 1).padStart(2, '0') }}</span>
+                        <span class="wgMono wgMuted wgRank">{{ i + 1 }}</span>
                         <div class="wgCommonName">
                             <p><a :href="`/g/${g.id}`" class="wgCommonLink" data-testid="common-gear-link">{{ g.name }}</a></p>
                             <p class="wgMuted">
-                                {{ [g.brand, g.category].filter(Boolean).join(' · ') }}
+                                {{ [g.brand, g.category].filter(Boolean).join(', ') }}
                             </p>
                         </div>
                         <div class="wgCommonShare">
@@ -363,7 +362,7 @@
                 </div>
                 <p class="wgSectionMore">
                     <router-link to="/leaderboard">
-                        Full leaderboards →
+                        Full leaderboards
                     </router-link>
                 </p>
             </section>
@@ -376,23 +375,14 @@
                     </h2>
                     <div class="wgHowSteps">
                         <div>
-                            <p class="wgHowNum wgMono">
-                                01
-                            </p>
                             <h3>Pick from the catalog</h3>
                             <p>Search gear with weights, prices and links already filled in. Make a custom item only when it isn't there.</p>
                         </div>
                         <div>
-                            <p class="wgHowNum wgMono">
-                                02
-                            </p>
                             <h3>Try a few versions</h3>
                             <p>Keep a kit per trip, copy one to experiment, and watch base weight change as you swap.</p>
                         </div>
                         <div>
-                            <p class="wgHowNum wgMono">
-                                03
-                            </p>
                             <h3>Share or publish</h3>
                             <p>Send a private link, embed it on your blog, or publish it to Explore so others can learn from it.</p>
                         </div>
@@ -645,7 +635,6 @@ export default {
 
     &:hover {
         border-color: var(--lp-primary);
-        transform: translateY(-2px);
     }
 
     &:hover .wgHeroCardLink {
@@ -676,18 +665,6 @@ export default {
     &:focus-visible {
         outline: none;
     }
-}
-
-.wgHeroSpot {
-    background: var(--lp-active-bg);
-    border-radius: 999px;
-    color: var(--lp-accent-green-deep);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    margin-right: 6px;
-    padding: 2px 8px;
-    text-transform: uppercase;
 }
 
 .wgHeroCardHead {
@@ -723,8 +700,6 @@ export default {
     color: var(--lp-text-secondary);
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
 }
 
 .wgStatBig {
@@ -863,7 +838,6 @@ export default {
 
     &:hover {
         border-color: var(--lp-primary);
-        transform: translateY(-1px);
     }
 }
 
@@ -883,19 +857,10 @@ export default {
 
 // The pack count: the number the section is ranked by.
 .wgHomeTrailPacks {
-    background: var(--lp-active-bg);
-    border-radius: 999px;
-    color: var(--lp-accent-green-deep);
-    flex: 0 0 auto;
-    font: 600 12.5px $font-mono;
-    padding: 3px 9px;
-    white-space: nowrap;
-}
-
-.wgHomeTrailPacksNone {
-    background: var(--lp-surface-sunken);
     color: var(--lp-text-secondary);
-    font-family: $font-body;
+    flex: 0 0 auto;
+    font-size: 13px;
+    white-space: nowrap;
 }
 
 // Stats sit at the bottom, whatever the name's length.
@@ -1038,6 +1003,11 @@ export default {
 .wgStars {
     color: #C48A1F;
     letter-spacing: 1px;
+}
+
+.wgHomeReviewStaff {
+    color: var(--lp-text-secondary);
+    font-size: 13px;
 }
 
 .wgStarsOff {
@@ -1344,11 +1314,6 @@ export default {
     margin-top: 40px;
 }
 
-.lp .wgHow .wgHowNum {
-    color: #F0A27A;
-    font-size: 14px;
-    margin: 0;
-}
 .wgShakedownBoard {
     padding-top: 56px;
 
@@ -1364,7 +1329,6 @@ export default {
     overflow: hidden;
     position: relative;
     border: 1px solid var(--lp-border);
-    border-left: 4px solid #B04E1B;
     border-radius: 16px;
     color: var(--lp-text);
     display: flex;
@@ -1372,22 +1336,18 @@ export default {
     gap: 6px;
     padding: 16px 18px;
     text-decoration: none;
-    transition: border-color 0.15s, transform 0.15s;
+    transition: border-color 0.15s;
 
     &:hover {
-        border-color: #B04E1B;
-        transform: translateY(-1px);
+        border-color: var(--lp-border-strong);
     }
 }
 
-.wgShakeTag {
-    align-self: flex-start;
-    background: #FCEFD9;
-    border-radius: 999px;
-    color: #5A3B06;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 3px 10px;
+.wgShakeFacts {
+    color: var(--lp-text-secondary);
+    display: flex;
+    font-size: 13px;
+    gap: 12px;
 }
 
 .wgShakeName {
@@ -1401,9 +1361,9 @@ export default {
 }
 
 .wgShakeCta {
-    color: var(--lp-accent-orange);
+    color: var(--lp-accent-green-deep);
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 600;
     margin-top: 4px;
 }
 

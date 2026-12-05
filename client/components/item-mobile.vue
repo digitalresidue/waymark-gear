@@ -678,11 +678,9 @@ body.lpTouchReordering {
 
 .lpItemMobileFieldLabel {
     color: var(--lp-text-secondary);
-    font-size: 9.5px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.08em;
     line-height: 1.4;
-    text-transform: uppercase;
 }
 
 // The unit picker and the currency symbol live inside the field's underline

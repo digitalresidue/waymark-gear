@@ -6,8 +6,10 @@ export function formatWeightMg(mg, unit = 'lb') {
     const value = weightUtils.MgToWeight(Number(mg) || 0, unit);
     let text;
     if (unit === 'g') text = String(Math.round(value));
-    else if (unit === 'oz') text = value.toFixed(1).replace(/\.0$/, '');
-    else text = value.toFixed(value < 10 ? 2 : 1);
+    // One format per unit wherever weights sit side by side: oz to a tenth,
+    // lb and kg to a hundredth (so 9.19 lb and 12.30 lb line up).
+    else if (unit === 'oz') text = value.toFixed(1);
+    else text = value.toFixed(2);
     return `${text} ${unit}`;
 }
 

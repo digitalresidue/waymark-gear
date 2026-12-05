@@ -169,9 +169,7 @@ export default {
 .wgCarryCat th {
     color: var(--lp-text-secondary);
     font-size: 12px;
-    letter-spacing: 0.06em;
     padding: 12px 4px 4px;
     text-align: left;
-    text-transform: uppercase;
 }
 </style>

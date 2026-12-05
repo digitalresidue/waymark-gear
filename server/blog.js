@@ -366,7 +366,7 @@ ${cols.map((k) => `<td>${e(i.specs && i.specs[k] !== undefined && i.specs[k] !==
 <tbody>
 ${rows}
 </tbody></table></div>
-<a class="wgPostCompareCta" href="${e(list.href)}" data-testid="post-gear-list-all">${e(t('blog.seeAll', { count: list.total }, `See all ${list.total} with these filters`))} →</a>
+<a class="wgPostCompareCta" href="${e(list.href)}" data-testid="post-gear-list-all">${e(t('blog.seeAll', { count: list.total }, `See all ${list.total} with these filters`))}</a>
 </section>`;
 }
 
@@ -395,7 +395,7 @@ ${photo(i, 'wgPostGearPhoto')}
 <span class="wgPostGearStats"><b class="wgMono" data-testid="post-gear-weight">${e(weightOf(i, system))}</b>${priceOf(i) ? `<span>${e(priceOf(i))}</span>` : ''}${weighed(i)}</span>
 ${specs.length ? `<span class="wgPostGearSpecs">${specs.map((s) => `<span><i>${e(t(`spec.${s.key}`, {}, s.label))}</i> ${e(s.text)}</span>`).join('')}</span>` : ''}
 </span>
-<span class="wgPostGearCta">${e(t('blog.seeGear', {}, 'See the gear'))} →</span>
+<span class="wgPostGearCta">${e(t('blog.seeGear', {}, 'See the gear'))}</span>
 </a>
 </aside>`;
     }
@@ -412,7 +412,7 @@ ${priceOf(i) ? `<span class="wgPostComparePrice">${e(priceOf(i))}</span>` : ''}
 ${weighed(i)}
 </a>`).join('\n')}
 </div>
-<a class="wgPostCompareCta" href="/compare?ids=${e(ids)}">${e(t('blog.compareAll', {}, 'Compare them side by side'))} →</a>
+<a class="wgPostCompareCta" href="/compare?ids=${e(ids)}">${e(t('blog.compareAll', {}, 'Compare them side by side'))}</a>
 </aside>`;
 }
 

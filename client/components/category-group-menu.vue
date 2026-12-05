@@ -166,9 +166,7 @@ export default {
     color: var(--lp-text-secondary);
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.04em;
     margin: 0 0 4px;
-    text-transform: uppercase;
 }
 
 .wgGroupMenuOption {

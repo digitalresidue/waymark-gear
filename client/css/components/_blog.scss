@@ -220,7 +220,6 @@
     width: 52px;
 
     &:hover {
-        transform: translateY(-2px);
     }
 
     &:focus-visible {
@@ -276,7 +275,6 @@
 
     &:hover {
         box-shadow: var(--lp-lift-shadow);
-        transform: translateY(-2px);
     }
 }
 
@@ -686,8 +684,6 @@
     color: var(--lp-text-secondary);
     font-size: 13px;
     font-weight: 650;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
 }
 
 .wgPostGearName {
@@ -812,10 +808,9 @@
     background: var(--lp-active-bg);
     border-radius: 999px;
     font-family: $font-body;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     padding: 1px 7px;
-    text-transform: uppercase;
 }
 
 .wgPostComparePrice {
@@ -934,8 +929,6 @@
     color: var(--lp-accent-green-deep);
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
 
     &::before {
         animation: wgLivePulse 2s ease-in-out infinite;
@@ -975,10 +968,8 @@
         color: var(--lp-text-secondary);
         font-size: 12px;
         font-weight: 650;
-        letter-spacing: 0.04em;
         padding: 8px 10px;
         text-align: left;
-        text-transform: uppercase;
         white-space: nowrap;
     }
 
@@ -1137,6 +1128,4 @@
     color: var(--lp-text-secondary);
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
 }

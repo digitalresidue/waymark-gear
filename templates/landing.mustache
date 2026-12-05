@@ -41,9 +41,8 @@
             <section class="wgLandHero">
                 <div class="wgLandWrap wgLandHeroInner">
                     <div class="wgLandHeroCopy">
-                        <p class="wgLandKicker wgLandKickerLight">Free backpacking gear lists · Trail packs · Shakedowns</p>
-                        <h1 class="wgLandH1" data-testid="landing-h1">Plan your backpacking gear, from traditional to super ultralight.</h1>
-                        <p class="wgLandLede">Build your gear list from real weights. See what hikers carry on {{trailCount}} trails, from the PCT to the AT. Get a free shakedown from people who've hiked them.</p>
+                        <h1 class="wgLandH1" data-testid="landing-h1">See what hikers really carry on the trail.</h1>
+                        <p class="wgLandLede">Real backpacking gear lists from the PCT, the AT and {{trailCount}} trails in all. Build yours from real weights and get a free shakedown from people who've hiked them.</p>
 
                         <div class="wgLandSignup" data-testid="landing-signup">
                             {{#googleOn}}<a href="/auth/google" class="wgLandGoogle" data-testid="landing-google">
@@ -68,14 +67,13 @@
                         <figure class="wgLandHeroCard" aria-label="An example shakedown">
                             <div class="wgLandHeroCardHead">
                                 <div>
-                                    <p class="wgLandMuted">Example shakedown · Colorado Trail, 3 nights</p>
+                                    <p class="wgLandMuted">Example shakedown, Colorado Trail, 3 nights</p>
                                     <p class="wgLandHeroCardTitle">Before and after 4 swaps</p>
                                 </div>
-                                <span class="wgLandPill">Now Ultralight</span>
-                            </div>
+                                                            </div>
                             <div class="wgLandBeforeAfter">
                                 <div><p class="wgLandStatLabel">Base weight before</p><p class="wgLandStatBig">14.2 lb</p><p class="wgLandMuted">Lightweight</p></div>
-                                <div class="wgLandAfter"><p class="wgLandStatLabel">After</p><p class="wgLandStatBig">9.6 lb</p><p>Ultralight · −4.6 lb</p></div>
+                                <div class="wgLandAfter"><p class="wgLandStatLabel">After</p><p class="wgLandStatBig">9.6 lb</p><p>Ultralight, 4.6 lb lighter</p></div>
                             </div>
                             <ul class="wgLandSwaps">
                                 <li><span>Freestanding 2P tent → trekking pole 1P</span><b>−1.9 lb</b></li>
@@ -85,7 +83,7 @@
                             </ul>
                             <div class="wgLandHeroCardFoot">
                                 <p class="wgLandMuted">An example of what a shakedown finds</p>
-                                <a href="/register">Get yours shaken down →</a>
+                                <a href="/register">Get yours shaken down</a>
                             </div>
                         </figure>
                     </div>
@@ -105,9 +103,8 @@
             <!-- Weight classes -->
             <section id="classes" class="wgLandWrap wgLandSection">
                 <div class="wgLandIntro">
-                    <p class="wgLandKicker">Every pack weight</p>
-                    <h2 class="wgLandH2">Ultralight, super ultralight and traditional backpacking gear lists</h2>
-                    <p>Your base weight is everything you carry except food, water, fuel and what you wear. Waymark Gear works it out as you build your list and shows your class. Every pack weight is welcome here. The bear canister counts.</p>
+                    <h2 class="wgLandH2">Every pack weight is welcome</h2>
+                    <p>Super ultralight, ultralight, lightweight or traditional: your base weight is everything you carry except food, water, fuel and what you wear. Waymark Gear works it out as you build your list and shows your class. Every pack weight is welcome here. The bear canister counts.</p>
                 </div>
                 <div class="wgLandGrid4">
                     {{#classes}}
@@ -115,7 +112,7 @@
                         <p class="wgLandCardRange">{{range}}</p>
                         <h3 class="wgLandH3">{{name}}</h3>
                         <p class="wgLandCardBody">{{blurb}}</p>
-                        <a href="/kits?class={{id}}">See {{#hasCount}}{{count}} {{/hasCount}}{{short}} gear lists →</a>
+                        <a href="/kits?class={{id}}">See {{#hasCount}}{{count}} {{/hasCount}}{{short}} gear lists</a>
                     </article>
                     {{/classes}}
                 </div>
@@ -130,7 +127,6 @@
                 <div class="wgLandWrap wgLandSection">
                     <div class="wgLandSplitHead">
                         <div class="wgLandIntro">
-                            <p class="wgLandKicker">Start here</p>
                             <h2 class="wgLandH2">Backpacking gear checklist: what goes in your pack</h2>
                             <p>The gear most backpackers carry on a multi-day trip, from ultralight to traditional. Sign up and build it into your first list, with real weights from the catalog for every item.</p>
                         </div>
@@ -149,16 +145,15 @@
             <section id="trails" class="wgLandWrap wgLandSection">
                 <div class="wgLandSplitHead">
                     <div class="wgLandIntro">
-                        <p class="wgLandKicker">Backpacking gear by trail</p>
-                        <h2 class="wgLandH2">Backpacking gear lists by trail: PCT, AT, CDT and more</h2>
+                        <h2 class="wgLandH2">What people carry on the PCT, AT and CDT</h2>
                         <p>What do hikers actually carry on the PCT? Real gear lists, grouped by trail: average base weight, the shelters and quilts people choose, and how many go ultralight.</p>
                     </div>
-                    <a href="/trails/all" class="wgLandLinkStrong">All {{trailCount}} trails →</a>
+                    <a href="/trails/all" class="wgLandLinkStrong">All {{trailCount}} trails</a>
                 </div>
                 <div class="wgLandGrid3">
                     {{#trails}}
                     <a href="/trails/{{slug}}" class="wgLandCard wgLandTrail" data-testid="landing-trail">
-                        <span class="wgLandMuted">{{name}}{{#lengthMi}} · {{lengthMi}} mi{{/lengthMi}}</span>
+                        <span class="wgLandMuted">{{name}}{{#lengthMi}}, {{lengthMi}} mi{{/lengthMi}}</span>
                         <span class="wgLandH3">{{label}} gear lists</span>
                         <span class="wgLandTrailStats">
                             {{#avgBase}}<span><b>{{avgBase}}</b> average base</span>{{/avgBase}}
@@ -177,13 +172,12 @@
             <section id="switch" class="wgLandBand">
                 <div class="wgLandWrap wgLandSection wgLandSwitch">
                     <div class="wgLandSwitchCopy">
-                        <p class="wgLandKicker">Why hikers are switching</p>
-                        <h2 class="wgLandH2">A backpacking gear list app that doesn't stop at the total</h2>
+                        <h2 class="wgLandH2">The list is just where you start</h2>
                         <p>Most gear lists stop at the total. Ours is where it starts. A spreadsheet or a basic gear list app adds up your grams. Waymark Gear tells you what to do next: what to swap, what people on your trail carry, how much food and water you need, and whether you've packed the essentials.</p>
                         <div class="wgLandImport">
                             <p><strong>Coming from LighterPack or PackWizard?</strong></p>
                             <p>Paste your list link or upload the CSV right after you sign up. Your categories, weights, worn and consumable items come with it. It takes about a minute.</p>
-                            <a href="/register">Sign up and import →</a>
+                            <a href="/register">Sign up and import</a>
                         </div>
                     </div>
                     <div class="wgLandTableBox">
@@ -211,25 +205,25 @@
             {{#hasShakedowns}}
             <!-- Shakedown requests, live -->
             <section class="wgLandWrap wgLandSection" aria-labelledby="wgLandShakeTitle">
-                <h2 id="wgLandShakeTitle" class="wgLandH2">Real backpacking gear shakedowns, happening now</h2>
+                <h2 id="wgLandShakeTitle" class="wgLandH2">Shakedowns going on now</h2>
                 <p class="wgLandIntroText">Hikers post their gear list and ask what to cut, swap or rethink. The community answers. Anyone can help, and anyone can ask.</p>
                 <div class="wgLandGrid3">
                     {{#shakedowns}}
                     <a href="/r/{{externalId}}#wgComments" class="wgLandCard wgLandShake" data-testid="landing-shakedown">
-                        <span class="wgLandMuted">@{{username}}{{#trailName}} · {{trailName}}{{/trailName}} · {{replies}}</span>
+                        <span class="wgLandMuted">@{{username}}{{#trailName}}, {{trailName}}{{/trailName}}</span>
                         <span class="wgLandShakeName">{{name}}</span>
+                        <span class="wgLandMuted">{{replies}}</span>
                         {{#base}}<span class="wgLandMono"><b>{{base}}</b> base weight</span>{{/base}}
                     </a>
                     {{/shakedowns}}
                 </div>
-                <p><a href="/register" class="wgLandLinkEmber">Ask for your own shakedown, free →</a></p>
+                <p><a href="/register" class="wgLandLinkEmber">Ask for your own shakedown, free</a></p>
             </section>
             {{/hasShakedowns}}
 
             <!-- How it works -->
             <section class="wgLandWrap wgLandSection">
-                <p class="wgLandKicker">How it works</p>
-                <h2 class="wgLandH2">Build your ultralight backpacking gear list in five minutes</h2>
+                <h2 class="wgLandH2">Five minutes to your first shakedown</h2>
                 <ol class="wgLandSteps">
                     <li><span class="wgLandStepNum">1</span><h3 class="wgLandH3s">Make a free account</h3><p>Google or email, ten seconds. No card, no trial, nothing to cancel.</p></li>
                     <li><span class="wgLandStepNum">2</span><h3 class="wgLandH3s">Build or import your pack</h3><p>Copy a list from your trail, pick gear from the catalog, or bring your LighterPack or PackWizard list.</p></li>
@@ -241,8 +235,7 @@
             <section class="wgLandWrap wgLandSectionTight" aria-labelledby="wgLandOfferTitle">
                 <div class="wgLandOffer">
                     <div class="wgLandOfferCopy">
-                        <p class="wgLandKicker">Only when you sign up</p>
-                        <h2 id="wgLandOfferTitle" class="wgLandH2 wgLandH2Small">Become a Supporter at half price, for life.</h2>
+                        <h2 id="wgLandOfferTitle" class="wgLandH2 wgLandH2Small">Become a Supporter at half price</h2>
                         <p>Everything for planning your hike is free, and it stays that way. Supporters keep it running, and get a few extras. New accounts get one chance to lock in 50% off for as long as they stay subscribed.</p>
                         <ul class="wgLandPerks" data-testid="landing-perks">
                             {{#perks}}<li>{{text}}</li>{{/perks}}
@@ -260,7 +253,7 @@
             <!-- FAQ -->
             <section class="wgLandBand" aria-labelledby="wgLandFaqTitle">
                 <div class="wgLandWrapNarrow wgLandSection">
-                    <h2 id="wgLandFaqTitle" class="wgLandH2 wgLandH2Small">Ultralight backpacking gear list FAQ</h2>
+                    <h2 id="wgLandFaqTitle" class="wgLandH2 wgLandH2Small">Questions hikers ask</h2>
                     <div class="wgLandFaq">
                         {{#faq}}
                         <details>
@@ -275,8 +268,7 @@
             <!-- Last call -->
             <section class="wgLandFinal">
                 <div class="wgLandWrapNarrow">
-                    <p class="wgLandKicker wgLandKickerLight">Build it. Share it. Go.</p>
-                    <h2 class="wgLandH2 wgLandH2Light">Start your backpacking gear list free</h2>
+                    <h2 class="wgLandH2 wgLandH2Light">Build it. Share it. Go.</h2>
                     <p>Free account, every feature, and a one-time Supporter offer when you join.</p>
                     <div class="wgLandFinalActions">
                         <a href="/register" class="wgLandBtn wgLandBtnEmber" data-testid="landing-final-signup">Create free account</a>

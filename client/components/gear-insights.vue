@@ -274,12 +274,10 @@ export default {
 
 .wgBigThreeSlotH {
     color: var(--lp-text-secondary);
-    font-family: $font-mono;
-    font-size: 11px;
+    font-family: $font-body;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.08em;
     margin: 10px 0 4px;
-    text-transform: uppercase;
 }
 
 .wgBigThreeKind {
@@ -354,9 +352,7 @@ export default {
 
 .wgInsightH {
     font-size: 14px;
-    letter-spacing: 0.04em;
     margin: 18px 0 6px;
-    text-transform: uppercase;
 }
 
 .wgInsightChips {

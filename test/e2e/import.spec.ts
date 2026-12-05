@@ -147,7 +147,7 @@ test.describe('Import a list', () => {
         await expect(page.getByTestId('import-summary')).toContainText('2 items in 1 category');
         await expect(page.getByTestId('import-columns')).toContainText('Category ← “Group”');
         // 940 "oz" would be 58.75 lb: the sheet meant grams.
-        await expect(page.getByTestId('import-summary')).toContainText('58.8 lb');
+        await expect(page.getByTestId('import-summary')).toContainText('58.75 lb');
         await page.getByTestId('import-name').fill('Sheet list');
         await page.getByTestId('import-unit-select').selectOption('g');
         await expect(page.getByTestId('import-summary')).toContainText('2.07 lb');
