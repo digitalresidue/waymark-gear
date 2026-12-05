@@ -196,7 +196,7 @@ export default {
             width: 100%;
 
             &:focus {
-                border-color: var(--lp-link-blue);
+                border-color: var(--lp-link);
                 box-shadow: var(--lp-focus-ring);
                 outline: none;
             }
@@ -205,10 +205,10 @@ export default {
         .lpButton,
         input[type="submit"],
         button[type="submit"] {
-            background: var(--lp-primary);
+            background: var(--lp-control);
             border: 0;
             border-radius: 10px;
-            color: var(--lp-primary-ink);
+            color: var(--lp-control-ink);
             cursor: pointer;
             font-family: $font-body;
             font-size: 16px;
@@ -220,7 +220,7 @@ export default {
     }
 
     a {
-        color: var(--lp-link-blue);
+        color: var(--lp-link);
     }
 
     h3 {

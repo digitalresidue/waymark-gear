@@ -58,9 +58,9 @@
     }
 
     &[aria-pressed="true"] {
-        background: var(--lp-primary);
-        border-color: var(--lp-primary);
-        color: var(--lp-primary-ink);
+        background: var(--lp-control);
+        border-color: var(--lp-control);
+        color: var(--lp-control-ink);
     }
 }
 
@@ -111,7 +111,7 @@
 .wgMakerMonogram {
     align-items: center;
     background: var(--lp-active-bg);
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     display: inline-flex;
     font: 800 24px/1 $font-display;
     justify-content: center;

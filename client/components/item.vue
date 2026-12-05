@@ -261,7 +261,7 @@ export default {
             }
 
             &.wgHasMedia {
-                color: var(--lp-primary);
+                color: var(--lp-control);
                 opacity: 1;
                 visibility: visible;
             }
@@ -424,7 +424,7 @@ export default {
     white-space: nowrap;
 
     svg {
-        color: var(--lp-accent-green-deep);
+        color: var(--lp-secondary);
         flex: 0 0 auto;
     }
 }

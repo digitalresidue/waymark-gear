@@ -54,7 +54,7 @@
     --lp-icon: url("./icons/worn.svg");
 
     &.lpActive {
-        color: var(--lp-link-blue);
+        color: var(--lp-link);
     }
 }
 
@@ -78,7 +78,7 @@
     --lp-icon: url("./icons/link.svg");
 
     &.lpActive {
-        color: var(--lp-link-blue);
+        color: var(--lp-link);
     }
 }
 
@@ -101,7 +101,7 @@
     --lp-icon: url("./icons/star.svg");
 
     &.lpStar1 {
-        color: var(--lp-active-yellow);
+        color: var(--lp-secondary);
     }
 
     &.lpStar2 {
@@ -109,7 +109,7 @@
     }
 
     &.lpStar3 {
-        color: var(--lp-accent-green-deep);
+        color: var(--lp-secondary);
     }
 }
 
@@ -117,7 +117,7 @@
     --lp-icon: url("./icons/consumable.svg");
 
     &.lpActive {
-        color: var(--lp-link-blue);
+        color: var(--lp-link);
     }
 }
 

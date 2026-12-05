@@ -174,7 +174,7 @@ export default {
     margin: 6px 0 4px;
 
     summary {
-        color: var(--lp-link-blue);
+        color: var(--lp-link);
         cursor: pointer;
         min-height: 24px;
     }

@@ -292,7 +292,7 @@ export default {
 @import "../css/_globals";
 
 .wgPickerRating .wgStars {
-    color: var(--lp-accent-orange);
+    color: var(--lp-accent);
 }
 
 .wgPicker {
@@ -422,13 +422,13 @@ export default {
 
 .wgPickerAdd {
     border-color: var(--lp-border-strong);
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     height: 40px;
     width: 40px;
 
     &.wgAdded {
         background: var(--lp-active-bg);
-        border-color: var(--lp-accent-green);
+        border-color: var(--lp-secondary-soft);
     }
 }
 

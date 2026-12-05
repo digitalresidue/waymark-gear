@@ -144,7 +144,7 @@ export default {
 
         &.wgActive {
             background: var(--lp-active-bg);
-            color: var(--lp-accent-green-deep);
+            color: var(--lp-secondary);
             font-weight: 600;
         }
     }

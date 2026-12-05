@@ -358,7 +358,7 @@ export default {
         width: 64px;
 
         &[aria-pressed="true"] {
-            border-color: var(--lp-primary);
+            border-color: var(--lp-control);
         }
     }
 

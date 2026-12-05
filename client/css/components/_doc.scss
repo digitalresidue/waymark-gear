@@ -49,7 +49,7 @@
     }
 
     a {
-        color: var(--lp-link-blue);
+        color: var(--lp-link);
     }
 
     strong {
@@ -107,7 +107,7 @@
         text-decoration: none;
 
         &:hover {
-            color: var(--lp-link-blue);
+            color: var(--lp-link);
         }
     }
 }
@@ -120,6 +120,6 @@
     padding-top: 1.25rem;
 
     a {
-        color: var(--lp-link-blue);
+        color: var(--lp-link);
     }
 }

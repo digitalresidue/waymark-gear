@@ -155,7 +155,7 @@ export default {
     text-decoration: none;
 
     &:hover {
-        border-color: var(--lp-primary);
+        border-color: var(--lp-control);
     }
 
     img {

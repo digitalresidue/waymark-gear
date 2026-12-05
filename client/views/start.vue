@@ -227,7 +227,7 @@ export default {
     }
 
     .wgStartStepOn {
-        background: $forest;
+        background: var(--lp-secondary-fill);
         color: #fff;
     }
 }
@@ -289,7 +289,7 @@ export default {
         padding: 0 22px;
 
         &[aria-pressed="true"] {
-            background: $forest;
+            background: var(--lp-secondary-fill);
             color: #fff;
             font-weight: 700;
         }
@@ -298,7 +298,7 @@ export default {
 
 .wgStartPriceCard {
     background: var(--lp-surface);
-    border: 2px solid $ember;
+    border: 2px solid var(--lp-action);
     border-radius: 20px;
     box-sizing: border-box;
     display: flex;
@@ -328,9 +328,9 @@ export default {
 }
 
 .wgStartBadge {
-    background: $ember;
+    background: var(--lp-action);
     border-radius: 999px;
-    color: #fff;
+    color: var(--lp-action-ink);
     font-size: 13px;
     font-weight: 700;
     padding: 5px 10px;
@@ -369,17 +369,17 @@ export default {
 
 // .lp button sets a text colour; this one is white on Ember.
 .lp .wgStartClaim {
-    background: $ember;
+    background: var(--lp-action);
     border: 0;
     border-radius: 12px;
-    color: #fff;
+    color: var(--lp-action-ink);
     cursor: pointer;
     font-size: 17px;
     font-weight: 700;
     min-height: 54px;
 
     &:hover:not(:disabled) {
-        background: #963F14;
+        background: color-mix(in srgb, var(--lp-action) 85%, #000);
     }
 
     &:disabled {
@@ -429,10 +429,10 @@ export default {
 }
 
 .wgStartChoiceMain {
-    border: 2px solid $forest;
+    border: 2px solid var(--lp-secondary-fill);
 
     .wgStartChoiceIcon {
-        background: $forest;
+        background: var(--lp-secondary-fill);
         color: #fff;
     }
 

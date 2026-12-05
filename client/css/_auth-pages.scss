@@ -56,7 +56,7 @@ $authFooterReserve: 46px;
                 padding: 0 13px;
 
                 &:focus {
-                    border-color: var(--lp-accent-orange);
+                    border-color: var(--lp-accent);
                     // Heavier border, compensating padding, so text does not shift.
                     border-width: 1.5px;
                     padding: 0 12.5px;

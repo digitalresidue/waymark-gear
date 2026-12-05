@@ -571,8 +571,8 @@ export default {
         }
 
         &[aria-pressed="true"] {
-            border-color: var(--lp-primary);
-            box-shadow: inset 0 0 0 1px var(--lp-primary);
+            border-color: var(--lp-control);
+            box-shadow: inset 0 0 0 1px var(--lp-control);
         }
     }
 
@@ -591,7 +591,7 @@ export default {
     .wgLinkButton {
         background: none;
         border: 0;
-        color: var(--lp-link-blue);
+        color: var(--lp-link);
         cursor: pointer;
         font: inherit;
         padding: 0;
@@ -645,7 +645,7 @@ export default {
         align-items: center;
         background: var(--lp-active-bg);
         border-radius: 50%;
-        color: var(--lp-accent-green-deep);
+        color: var(--lp-secondary);
         display: inline-flex;
         flex: 0 0 40px;
         font-weight: 700;
@@ -720,7 +720,7 @@ export default {
 
     .wgTagAdd {
         background: var(--lp-active-bg);
-        color: var(--lp-accent-green-deep);
+        color: var(--lp-secondary);
     }
 
     .wgTagOut {

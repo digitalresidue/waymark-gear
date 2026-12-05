@@ -42,7 +42,7 @@
     }
 
     &:checked {
-        background: var(--lp-accent-green-deep);
+        background: var(--lp-secondary);
 
         &::after {
             transform: translateX(12px);
@@ -54,7 +54,7 @@
     }
 
     &:focus-visible {
-        outline: 2px solid var(--lp-link-blue);
+        outline: 2px solid var(--lp-link);
         outline-offset: 2px;
     }
 }

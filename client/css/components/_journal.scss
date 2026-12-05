@@ -42,7 +42,7 @@
 }
 
 .wgJournalVis {
-    color: var(--lp-primary);
+    color: var(--lp-control);
 }
 
 .wgJournalStats {
@@ -96,7 +96,7 @@
     position: relative;
 
     &::before {
-        background: var(--lp-primary);
+        background: var(--lp-control);
         border: 3px solid var(--lp-bg);
         border-radius: 50%;
         content: "";
@@ -160,7 +160,7 @@
     text-decoration: none;
 
     &:hover {
-        border-color: var(--lp-primary);
+        border-color: var(--lp-control);
     }
 
     img {
@@ -267,9 +267,9 @@
 
 .wgWeighedBadge {
     align-items: center;
-    background: color-mix(in srgb, var(--lp-accent-green) 16%, transparent);
+    background: color-mix(in srgb, var(--lp-secondary-soft) 16%, transparent);
     border-radius: 999px;
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     display: inline-flex;
     font-weight: 650;
     gap: 4px;
@@ -322,9 +322,9 @@
 }
 
 .wgReviewBadge {
-    background: var(--lp-primary);
+    background: var(--lp-control);
     border-radius: 999px;
-    color: var(--lp-primary-ink);
+    color: var(--lp-control-ink);
     font-size: 11px;
     font-weight: 700;
     padding: 2px 8px;
@@ -413,7 +413,7 @@
 
 // Price history on gear pages.
 .wgPriceHistory {
-    color: var(--lp-primary);
+    color: var(--lp-control);
     margin: 8px 0;
 
     svg {
@@ -517,7 +517,7 @@
 
 // Under a weight: who weighed it (views.js weighedModel).
 .wgCompareWeighed {
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     display: block;
     font-family: $font-body;
     font-size: 12px;
@@ -546,7 +546,7 @@
 .wgLinkBtn {
     background: none;
     border: 0;
-    color: var(--lp-link-blue);
+    color: var(--lp-link);
     cursor: pointer;
     font: inherit;
     padding: 0;
@@ -695,7 +695,7 @@
     }
 
     &.wgOn {
-        color: var(--lp-accent-orange);
+        color: var(--lp-accent);
     }
 
     &:has(input:focus-visible) {

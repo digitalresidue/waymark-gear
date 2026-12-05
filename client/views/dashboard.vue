@@ -442,7 +442,7 @@ export default {
     text-decoration: none;
 
     &:hover {
-        color: var(--lp-link-blue);
+        color: var(--lp-link);
     }
 }
 
@@ -497,7 +497,7 @@ export default {
         padding: 4px 0;
 
         &:hover {
-            color: var(--lp-link-blue);
+            color: var(--lp-link);
         }
     }
 }

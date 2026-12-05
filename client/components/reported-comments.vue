@@ -84,9 +84,9 @@ export default {
 }
 
 .wgReportsCount {
-    background: #B04E1B;
+    background: var(--lp-action);
     border-radius: 999px;
-    color: #fff;
+    color: var(--lp-action-ink);
     font-size: 12px;
     padding: 1px 8px;
     vertical-align: middle;

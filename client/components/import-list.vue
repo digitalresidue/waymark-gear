@@ -313,7 +313,7 @@ export default {
     margin-top: 14px;
 
     summary {
-        color: var(--lp-accent-green-deep);
+        color: var(--lp-secondary);
         cursor: pointer;
         font-weight: 600;
     }

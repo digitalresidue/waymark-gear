@@ -634,7 +634,7 @@ export default {
     transition: border-color 0.15s, transform 0.15s;
 
     &:hover {
-        border-color: var(--lp-primary);
+        border-color: var(--lp-control);
     }
 
     &:hover .wgHeroCardLink {
@@ -642,7 +642,7 @@ export default {
     }
 
     &:has(.wgHeroKitLink:focus-visible) {
-        outline: 2px solid var(--lp-primary);
+        outline: 2px solid var(--lp-control);
         outline-offset: 2px;
     }
 
@@ -748,7 +748,7 @@ export default {
 }
 
 .wgHeroCardLink {
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     display: inline-block;
     font-weight: 600;
     margin-top: 18px;
@@ -837,7 +837,7 @@ export default {
     }
 
     &:hover {
-        border-color: var(--lp-primary);
+        border-color: var(--lp-control);
     }
 }
 
@@ -1015,7 +1015,7 @@ export default {
 }
 
 .wgHomeReviewItem {
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     font-weight: 700;
 }
 
@@ -1078,7 +1078,7 @@ export default {
     text-decoration: none;
 
     &:hover {
-        border-color: var(--lp-primary);
+        border-color: var(--lp-control);
     }
 }
 
@@ -1095,7 +1095,7 @@ export default {
 .wgHomeBrandInitial {
     align-items: center;
     background: var(--lp-active-bg);
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     display: inline-flex;
     font: 800 24px/1 $font-display;
     justify-content: center;
@@ -1109,7 +1109,7 @@ export default {
 .wgHomeBrandTag {
     background: var(--lp-active-bg);
     border-radius: 999px;
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     font-size: 11.5px;
     font-weight: 700;
     padding: 2px 8px;
@@ -1208,7 +1208,7 @@ export default {
         }
 
         &:has(.wgCommonLink:focus-visible) {
-            outline: 2px solid var(--lp-primary);
+            outline: 2px solid var(--lp-control);
             outline-offset: -2px;
         }
 
@@ -1269,7 +1269,7 @@ export default {
     overflow: hidden;
 
     span {
-        background: var(--lp-accent-green);
+        background: var(--lp-secondary-soft);
         border-radius: 999px;
         display: block;
         height: 100%;
@@ -1282,7 +1282,7 @@ export default {
 }
 
 .wgHow {
-    background: #1D3B30;
+    background: var(--lp-secondary-fill);
     color: #F2F4F0;
     padding: 72px 0;
 
@@ -1361,7 +1361,7 @@ export default {
 }
 
 .wgShakeCta {
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     font-size: 14px;
     font-weight: 600;
     margin-top: 4px;

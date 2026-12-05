@@ -716,18 +716,18 @@ export default {
     user-select: none;
 
     &:hover {
-        border-color: var(--lp-accent-green-deep);
+        border-color: var(--lp-secondary);
     }
 
     &:focus-within {
-        outline: 2px solid var(--lp-accent-green-deep);
+        outline: 2px solid var(--lp-secondary);
         outline-offset: 1px;
     }
 }
 
 .wgSpecChipOn {
-    background: var(--lp-accent-green-deep);
-    border-color: var(--lp-accent-green-deep);
+    background: var(--lp-secondary);
+    border-color: var(--lp-secondary);
     color: #fff;
 }
 
@@ -798,7 +798,7 @@ export default {
 .wgShopInitial {
     align-items: center;
     background: var(--lp-active-bg);
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     font-weight: 800;
     justify-content: center;
 }
@@ -979,7 +979,7 @@ export default {
 }
 
 .wgCommunity-ready {
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
 }
 
 .wgCommunity-disagree {

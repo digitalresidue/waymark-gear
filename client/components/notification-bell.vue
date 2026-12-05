@@ -120,10 +120,10 @@ export default {
 }
 
 .wgBellCount {
-    background: #B04E1B;
+    background: var(--lp-action);
     border: 2px solid var(--lp-surface);
     border-radius: 999px;
-    color: #fff;
+    color: var(--lp-action-ink);
     font-size: 10px;
     font-weight: 800;
     line-height: 14px;
@@ -185,13 +185,13 @@ export default {
     }
 
     .wgBellNew a {
-        box-shadow: inset 3px 0 0 #B04E1B;
+        box-shadow: inset 3px 0 0 var(--lp-action);
     }
 }
 
 .wgBellAll {
     border-top: 1px solid var(--lp-border);
-    color: var(--lp-link-blue, var(--lp-primary));
+    color: var(--lp-link, var(--lp-control));
     display: block;
     font-size: 13px;
     font-weight: 600;

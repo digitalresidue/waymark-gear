@@ -8,7 +8,11 @@
 // ============================================================
 
 /* Brand — the Waymark Gear palette, taken from the logo: forest ink and
-   the trail-blaze accent. The legacy names ($blue1, $green1...) are kept so
+   the trail-blaze accent. The three role colours (claude/color-roles.md):
+   primary $ground (with $grey-0 surfaces), secondary $forest (with
+   $forest-mid, $moss, $sage, $mint), accent $ember (with $ember-light).
+   To change the palette, change these and their shades; components only
+   use the role tokens below. The legacy names ($blue1, $green1...) are kept so
    older component styles follow the new palette; new work should use the
    named brand colors below. */
 $forest: #1D3B30;      // primary: buttons, active states, headings accents
@@ -137,13 +141,23 @@ $transitionDurationSlow: 0.4s;
     // invert per theme rather than sit one step off the background.
     --lp-chart-hover-line: #{$grey-900};
 
-    // Accents (brand)
-    --lp-link-blue: #{$forest-mid};
-    --lp-accent-green: #{$moss};
-    --lp-accent-green-deep: #{$forest};
-    --lp-accent-orange: #{$ember};
-    --lp-active-yellow: #{$forest};
-    --lp-selected-bg: #{$forest}; // selection fill; white text sits on it, so it holds in both themes
+    // ---- Colour roles (claude/color-roles.md) ------------------------------
+    // Primary (~60%), the ground: --lp-bg, --lp-content-bg, --lp-surface,
+    //   --lp-surface-sunken and the borders above.
+    // Secondary (~30%), structure and everyday interaction:
+    --lp-secondary: #{$forest};         // secondary text, icons, hover lines
+    --lp-secondary-soft: #{$moss};      // its lighter tone (data, soft marks)
+    --lp-secondary-fill: #{$forest};    // solid bands and panels, the same in both themes
+    --lp-link: #{$forest-mid};
+    --lp-control: #{$forest};           // ordinary buttons
+    --lp-control-ink: #{$grey-0};       // text on them
+    --lp-selected: #{$forest};          // selected fills; white text sits on it in both themes
+    --lp-active-bg: #{$mint};           // a selected or hovered item's light ground
+    // Accent (~10%), "do this, notice this":
+    --lp-accent: #{$ember};             // accent text and lines
+    --lp-action: #{$ember};             // the one main call to action, badges; the same in both themes
+    --lp-action-ink: #{$grey-0};
+    --lp-focus-ring: 0 0 0 3px rgba(46, 107, 82, 0.35);
 
     // Status / highlight
     --lp-danger: #{$red1};
@@ -170,11 +184,6 @@ $transitionDurationSlow: 0.4s;
     --lp-sidebar-link: #{$forest-mid};
 
     --lp-page-bg-url: none;
-    --lp-primary: #{$forest};
-    --lp-primary-ink: #{$grey-0};
-    --lp-accent: #{$ember};
-    --lp-active-bg: #{$mint};
-    --lp-focus-ring: 0 0 0 3px rgba(46, 107, 82, 0.35);
     --lp-logo-url: url("/images/waymark-logo.png");
 }
 
@@ -212,10 +221,18 @@ $transitionDurationSlow: 0.4s;
     // Inverted from light: dark ink on white becomes light ink on the dark bg.
     --lp-chart-hover-line: #E8ECE8;
 
-    // Accents — only the hues too dim on the dark surface are re-tuned.
-    // accent-green, accent-green-deep, accent-orange, active-yellow and
-    // selected-bg are luminous enough to inherit the brand values as-is.
-    --lp-link-blue: #{$blue2}; // $blue1 falls below AA on the dark bg; brighten to the sidebar's blue
+    // Colour roles, re-tuned for the dark ground (secondary-fill, action and
+    // action-ink stay as in light).
+    --lp-secondary: #{$blue2};
+    --lp-secondary-soft: #7FB08E;
+    --lp-link: #{$blue2}; // $blue1 falls below AA on the dark bg; brighten to the sidebar's blue
+    --lp-control: #{$blue2};
+    --lp-control-ink: #{$grey-950};
+    --lp-selected: #{$forest-mid};
+    --lp-active-bg: #1F3A2E;
+    --lp-accent: #{$ember-light};
+    --lp-focus-ring: 0 0 0 3px rgba(140, 199, 166, 0.4);
+
     --lp-danger: #F97066; // lift the deep brand red into legible range
     --lp-success: #{$blue2}; // light darkens it; dark brightens it
 
@@ -233,11 +250,6 @@ $transitionDurationSlow: 0.4s;
     --lp-bubble-text: #{$blue2};
 
     --lp-page-bg-url: none;
-    --lp-accent-green: #7FB08E;
-    --lp-accent-green-deep: #{$blue2};
-    --lp-accent-orange: #{$ember-light};
-    --lp-active-yellow: #{$blue2};
-    --lp-selected-bg: #{$forest-mid};
     --lp-sidebar-bg: #{$grey-850};
     --lp-sidebar-inset: #{$grey-800};
     --lp-sidebar-border: #{$grey-750};
@@ -245,10 +257,5 @@ $transitionDurationSlow: 0.4s;
     --lp-sidebar-muted: #A3ADA6;
     --lp-sidebar-handle: #{$grey-500};
     --lp-sidebar-link: #{$blue2};
-    --lp-primary: #{$blue2};
-    --lp-primary-ink: #{$grey-950};
-    --lp-accent: #{$ember-light};
-    --lp-active-bg: #1F3A2E;
-    --lp-focus-ring: 0 0 0 3px rgba(140, 199, 166, 0.4);
     --lp-logo-url: url("/images/waymark-logo-light.png");
 }

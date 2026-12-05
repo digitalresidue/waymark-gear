@@ -179,7 +179,7 @@ export default {
 }
 
 .wgPrintCheck input {
-    accent-color: var(--lp-primary);
+    accent-color: var(--lp-control);
 }
 
 // The sheet looks like paper on screen and is the only thing printed.

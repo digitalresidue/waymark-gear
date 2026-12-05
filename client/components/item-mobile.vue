@@ -694,7 +694,7 @@ body.lpTouchReordering {
     padding-bottom: 1px;
 
     &:focus-within {
-        border-bottom-color: var(--lp-accent-green-deep);
+        border-bottom-color: var(--lp-secondary);
     }
     // The underline belongs to the cell now; the input inside it goes bare.
     .lpItemMobileField,
@@ -749,7 +749,7 @@ body.lpTouchReordering {
 }
 
 .lpItemMobileSuggestionMeta {
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     font-size: 11px;
     font-variant-numeric: tabular-nums;
     font-weight: 700;
@@ -769,7 +769,7 @@ body.lpTouchReordering {
     padding: 1px 0 2px;
 
     &:focus {
-        border-bottom-color: var(--lp-accent-green-deep);
+        border-bottom-color: var(--lp-secondary);
         outline: none;
     }
 }

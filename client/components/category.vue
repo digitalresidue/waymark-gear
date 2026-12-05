@@ -248,7 +248,7 @@ export default {
     }
 
     &.dropHover {
-        background: var(--lp-accent-green);
+        background: var(--lp-secondary-soft);
     }
 
     &.gu-mirror {
