@@ -319,7 +319,7 @@
 
     &:hover,
     &:focus-visible {
-        color: var(--lp-primary-text, var(--lp-primary));
+        color: var(--lp-primary);
         text-decoration: underline;
     }
 }
@@ -377,7 +377,7 @@
 
     &:hover {
         border-color: var(--lp-primary);
-        color: var(--lp-primary-text, var(--lp-primary));
+        color: var(--lp-primary);
     }
 }
 

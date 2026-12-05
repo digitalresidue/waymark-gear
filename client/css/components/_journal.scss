@@ -42,7 +42,7 @@
 }
 
 .wgJournalVis {
-    color: var(--lp-primary-text, var(--lp-primary));
+    color: var(--lp-primary);
 }
 
 .wgJournalStats {
@@ -96,7 +96,7 @@
     position: relative;
 
     &::before {
-        background: var(--lp-state-bg);
+        background: var(--lp-primary);
         border: 3px solid var(--lp-bg);
         border-radius: 50%;
         content: "";
@@ -322,9 +322,9 @@
 }
 
 .wgReviewBadge {
-    background: var(--lp-state-bg);
+    background: var(--lp-primary);
     border-radius: 999px;
-    color: var(--lp-state-ink);
+    color: var(--lp-primary-ink);
     font-size: 11px;
     font-weight: 700;
     padding: 2px 8px;
@@ -413,7 +413,7 @@
 
 // Price history on gear pages.
 .wgPriceHistory {
-    color: var(--lp-primary-text, var(--lp-primary));
+    color: var(--lp-primary);
     margin: 8px 0;
 
     svg {

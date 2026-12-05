@@ -152,9 +152,9 @@ export default {
 
 .wgTeamAvatar {
     align-items: center;
-    background: var(--lp-state-bg);
+    background: var(--lp-primary);
     border-radius: 50%;
-    color: var(--lp-state-ink);
+    color: var(--lp-primary-ink);
     display: inline-flex;
     flex: none;
     font-size: 13px;

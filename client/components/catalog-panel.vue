@@ -321,9 +321,9 @@ export default {
     }
 
     &.wgAdded {
-        background: var(--lp-state-bg);
-        border-color: var(--lp-state-bg);
-        color: var(--lp-state-ink);
+        background: var(--lp-primary);
+        border-color: var(--lp-primary);
+        color: var(--lp-primary-ink);
     }
 }
 

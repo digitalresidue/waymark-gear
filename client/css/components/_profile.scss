@@ -59,10 +59,10 @@
 
 .wgProfileAvatar {
     align-items: center;
-    background: var(--lp-state-bg);
+    background: var(--lp-primary);
     border: 5px solid var(--lp-bg);
     border-radius: 50%;
-    color: var(--lp-state-ink);
+    color: var(--lp-primary-ink);
     display: flex;
     font-family: $font-display;
     font-size: 56px;
@@ -409,8 +409,8 @@
     width: 32px;
 
     &[aria-pressed="true"] {
-        background: var(--lp-state-bg);
-        color: var(--lp-state-ink);
+        background: var(--lp-primary);
+        color: var(--lp-primary-ink);
     }
 }
 

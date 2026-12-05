@@ -140,7 +140,7 @@ export default {
 }
 
 .wgPri-high {
-    border-left-color: var(--lp-accent-orange);
+    border-left-color: #B04E1B;
 }
 
 .wgTicketHead {

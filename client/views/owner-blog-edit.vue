@@ -541,8 +541,8 @@ export default {
     }
 
     &.wgActive {
-        background: var(--lp-state-bg);
-        color: var(--lp-state-ink);
+        background: var(--lp-primary);
+        color: var(--lp-primary-ink);
     }
 
     span {

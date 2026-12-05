@@ -541,10 +541,10 @@
 
     .lpAvatar {
         align-items: center;
-        background: var(--lp-state-bg);
+        background: var(--lp-primary);
         border: 0;
         border-radius: 50%;
-        color: var(--lp-state-ink);
+        color: var(--lp-primary-ink, #fff);
         cursor: pointer;
         display: flex;
         font: inherit;
@@ -649,7 +649,7 @@ button.wgCookieSettings,
     }
 
     a {
-        color: var(--lp-primary-text, var(--lp-primary));
+        color: var(--lp-primary);
     }
 }
 

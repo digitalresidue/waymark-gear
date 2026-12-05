@@ -391,7 +391,7 @@ export default {
     overflow: hidden;
 
     span {
-        background: var(--lp-state-bg);
+        background: var(--lp-primary);
         border-radius: 999px;
         display: block;
         height: 100%;

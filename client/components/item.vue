@@ -261,7 +261,7 @@ export default {
             }
 
             &.wgHasMedia {
-                color: var(--lp-primary-text, var(--lp-primary));
+                color: var(--lp-primary);
                 opacity: 1;
                 visibility: visible;
             }
