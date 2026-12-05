@@ -139,3 +139,25 @@ test('the sitemap lists the homepage', async ({ request }) => {
     const bodies = await Promise.all(files.map(async (f) => (await request.get(f.replace(/^https?:\/\/[^/]+/, testRoot.replace(/\/$/, '')))).text()));
     expect(bodies.some((b) => /<loc>[^<]+\/<\/loc>/.test(b))).toBe(true);
 });
+
+test('colour test: ?palette=trail switches this browser to cream, forest and pink; ?palette=classic back', async ({ browser }) => {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await page.goto(url('/'));
+    const classic = await bg();
+    await page.goto(url('/?palette=trail'));
+    await expect(page.locator('html')).toHaveAttribute('data-palette', 'trail');
+    expect(await bg()).toBe('rgb(251, 243, 220)');
+    // Remembered on other pages, server pages and the app alike.
+    await page.goto(url('/trails'));
+    await expect(page.locator('html')).toHaveAttribute('data-palette', 'trail');
+    await page.goto(url('/welcome'));
+    await expect(page.locator('html')).toHaveAttribute('data-palette', 'trail');
+    const cta = page.locator('.wgBtnPrimary:visible').first();
+    expect(await cta.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(255, 105, 180)');
+    await page.goto(url('/?palette=classic'));
+    await expect(page.locator('html')).not.toHaveAttribute('data-palette', /.+/);
+    expect(await bg()).toBe(classic);
+    await ctx.close();
+});

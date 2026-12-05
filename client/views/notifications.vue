@@ -181,7 +181,7 @@ export default {
     }
 
     .wgNoticeNew a {
-        box-shadow: inset 3px 0 0 #B04E1B;
+        box-shadow: inset 3px 0 0 var(--lp-accent-orange);
     }
 }
 

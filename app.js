@@ -20,6 +20,7 @@ import brands from './server/brands.js';
 import team from './server/team.js';
 import { languageMiddleware, languageRouter } from './server/i18n.js';
 import headTags, { injectHeadTags, loadHeadTags } from './server/head-tags.js';
+import { paletteMiddleware } from './server/palette.js';
 import { scheduleImageCleanup } from './server/image-gc.js';
 import { scheduleSitemap, buildSitemap } from './server/sitemap.js';
 import { schedulePackUpdatePrune } from './server/activity.js';
@@ -134,6 +135,7 @@ app.use(languageMiddleware);
 // The owner's verification <meta> tags (Owner → Revenue), in every page.
 await loadHeadTags();
 app.use(injectHeadTags);
+app.use(paletteMiddleware);
 
 const server = http.createServer(app);
 

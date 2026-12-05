@@ -252,7 +252,7 @@ export default {
         },
         itemWeight(row) {
             const unit = row.item.authorUnit;
-            return `${weightUtils.MgToDisplayWeight(row.item.weight, unit)} ${unit}`;
+            return `${weightUtils.MgToFixedWeight(row.item.weight, unit)} ${unit}`;
         },
         pickList(id) {
             this.$store.commit('setDefaultList', this.library.getListById(Number(id)));

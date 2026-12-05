@@ -57,10 +57,6 @@
                             <p class="wgLandFine">Free forever. No paywalls. Open source. Already on LighterPack or PackWizard? Bring your lists over right after you sign up.</p>
                         </div>
 
-                        <div class="wgLandOfferNote">
-                            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7H8a2.5 2.5 0 1 1 0-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 1 0 0-5c-3 0-4 5-4 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
-                            <p><strong>New accounts only:</strong> Supporter at 50% off, for as long as you stay subscribed. It's offered once, right after you sign up.</p>
-                        </div>
                     </div>
 
                     <div class="wgLandHeroCardWrap">
@@ -90,21 +86,11 @@
                 </div>
             </section>
 
-            <!-- Numbers -->
-            <section class="wgLandProof" aria-label="Waymark Gear in numbers">
-                <div class="wgLandWrap wgLandProofGrid">
-                    <div><p class="wgLandProofNum">{{trailCount}}</p><p>trails with pack stats</p></div>
-                    {{#hasKits}}<div><p class="wgLandProofNum">{{kitCount}}</p><p>public gear lists</p></div>{{/hasKits}}
-                    {{#hasCatalog}}<div><p class="wgLandProofNum">{{catalogCount}}</p><p>catalog items with real weights</p></div>{{/hasCatalog}}
-                    <div><p class="wgLandProofNum">$0</p><p>for every feature, forever</p></div>
-                </div>
-            </section>
-
             <!-- Weight classes -->
             <section id="classes" class="wgLandWrap wgLandSection">
                 <div class="wgLandIntro">
                     <h2 class="wgLandH2">Every pack weight is welcome</h2>
-                    <p>Super ultralight, ultralight, lightweight or traditional: your base weight is everything you carry except food, water, fuel and what you wear. Waymark Gear works it out as you build your list and shows your class. Every pack weight is welcome here. The bear canister counts.</p>
+                    <p>Super ultralight, ultralight, lightweight or traditional: your base weight is everything you carry except food, water, fuel and what you wear. Waymark Gear works it out as you build your list and shows your class. The bear canister counts.</p>
                 </div>
                 <div class="wgLandGrid4">
                     {{#classes}}
@@ -269,7 +255,7 @@
             <section class="wgLandFinal">
                 <div class="wgLandWrapNarrow">
                     <h2 class="wgLandH2 wgLandH2Light">Build it. Share it. Go.</h2>
-                    <p>Free account, every feature, and a one-time Supporter offer when you join.</p>
+                    <p>A free account gets you every feature.</p>
                     <div class="wgLandFinalActions">
                         <a href="/register" class="wgLandBtn wgLandBtnEmber" data-testid="landing-final-signup">Create free account</a>
                         {{#googleOn}}<a href="/auth/google" class="wgLandBtn wgLandBtnWhite">Continue with Google</a>{{/googleOn}}

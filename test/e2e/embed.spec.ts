@@ -143,10 +143,10 @@ test.describe('Embed Feature', () => {
       const list = page.locator(`[id="${externalId}"]`);
       await expect(
         list.locator('li.lpItem').filter({ hasText: 'Ultralight Tent' }).locator('.lpWeight'),
-      ).toHaveText('16');
+      ).toHaveText('16.0');
       await expect(
         list.locator('li.lpItem').filter({ hasText: 'Sleeping Pad' }).locator('.lpWeight'),
-      ).toHaveText('8');
+      ).toHaveText('8.0');
     });
 
     test('should render item quantity', async ({ page }) => {
@@ -159,7 +159,7 @@ test.describe('Embed Feature', () => {
     test('should render total weight', async ({ page }) => {
       const list = page.locator(`[id="${externalId}"]`);
       // 16 + 8 + (4 × 3) = 36 oz  (blank items have 0 weight and don't affect total)
-      await expect(list.locator('.lpTotalValue')).toHaveText('36');
+      await expect(list.locator('.lpTotalValue')).toHaveText('36.0');
     });
 
     test('should render category subtotals', async ({ page }) => {
@@ -169,13 +169,13 @@ test.describe('Embed Feature', () => {
         .locator('li.lpCategory')
         .filter({ has: page.locator('h2', { hasText: 'Tent Category' }) });
       // 16 + 8 = 24 oz
-      await expect(tentCat.locator('.lpItemsHeader .lpDisplaySubtotal')).toHaveText('24');
+      await expect(tentCat.locator('.lpItemsHeader .lpDisplaySubtotal')).toHaveText('24.0');
 
       const foodCat = list
         .locator('li.lpCategory')
         .filter({ has: page.locator('h2', { hasText: 'Food Category' }) });
       // 4 × 3 = 12 oz
-      await expect(foodCat.locator('.lpItemsHeader .lpDisplaySubtotal')).toHaveText('12');
+      await expect(foodCat.locator('.lpItemsHeader .lpDisplaySubtotal')).toHaveText('12.0');
     });
   });
 });

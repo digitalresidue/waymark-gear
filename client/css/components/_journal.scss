@@ -42,7 +42,7 @@
 }
 
 .wgJournalVis {
-    color: var(--lp-primary);
+    color: var(--lp-primary-text, var(--lp-primary));
 }
 
 .wgJournalStats {
@@ -413,7 +413,7 @@
 
 // Price history on gear pages.
 .wgPriceHistory {
-    color: var(--lp-primary);
+    color: var(--lp-primary-text, var(--lp-primary));
     margin: 8px 0;
 
     svg {

@@ -84,7 +84,7 @@ export default {
 }
 
 .wgReportsCount {
-    background: #B04E1B;
+    background: var(--lp-accent-orange);
     border-radius: 999px;
     color: #fff;
     font-size: 12px;

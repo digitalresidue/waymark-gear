@@ -31,14 +31,14 @@ function safely(fn) {
 safely(initTheme);
 initAnalytics();
 
-// Server-rendered numbers on this page come from MgToDisplayWeight, so the
+// Server-rendered numbers on this page come from MgToFixedWeight, so the
 // reader flipping a unit picker has to land on the same digits -- this defers
 // to that function instead of the copy of the rounding rule that used to live
 // here, which is exactly the kind of thing that drifts. The passthrough keeps
 // the old behaviour for a unit it doesn't recognise; the pickers only ever
 // offer oz/lb/g/kg.
 function MgToWeight(value, unit) {
-    const weight = weightUtils.MgToDisplayWeight(value, unit);
+    const weight = weightUtils.MgToFixedWeight(value, unit);
     return weight === undefined ? value : weight;
 }
 

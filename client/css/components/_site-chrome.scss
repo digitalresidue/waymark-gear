@@ -649,7 +649,7 @@ button.wgCookieSettings,
     }
 
     a {
-        color: var(--lp-primary);
+        color: var(--lp-primary-text, var(--lp-primary));
     }
 }
 

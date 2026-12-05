@@ -1,0 +1,120 @@
+// ============================================================
+// Colour test: "trail" palette. Butter cream for the page and content,
+// forest green for dark bands and selected states, hot pink for buttons,
+// calls to action and focus. Applied when <html> carries
+// data-palette="trail" (server/palette.js sets it from the wg_palette
+// cookie; visit any page with ?palette=trail to try it, ?palette=classic
+// to go back). The classic palette is untouched.
+//
+// Contrast, checked: ink on cream 15:1, secondary text on cream 5.4:1,
+// ink on hot pink 6.3:1 (buttons carry dark text; white on #FF69B4 would
+// be 2.6:1), deep pink text on cream 5.3:1, hot pink on forest 4.6:1.
+// ============================================================
+
+$cream: #FBF3DC;
+$cream-surface: #FFFCF3;
+$cream-sunken: #F3E9CC;
+$cream-border: #EADFC0;
+$cream-border-strong: #D6C79E;
+$hot-pink: #FF69B4;
+$pink-text: #C2185B;   // pink as text or thin lines on cream
+$pink-tint: #FFE3F0;   // selected chips, active tabs
+$pink-on-dark: #FF8CC6;
+
+@mixin trail-light {
+    --lp-bg: #{$cream};
+    --lp-content-bg: #{$cream};
+    --lp-surface: #{$cream-surface};
+    --lp-surface-sunken: #{$cream-sunken};
+    --lp-welcome-panel-bg: #{$cream-surface};
+    --lp-border: #{$cream-border};
+    --lp-border-strong: #{$cream-border-strong};
+    --lp-border-hover: #{$grey-400};
+    --lp-row-hover: #{$cream-sunken};
+    --lp-hover-bg: #{$cream-sunken};
+    --lp-chart-line: #{$cream-surface};
+    --lp-sidebar-bg: #{$cream-surface};
+    --lp-sidebar-inset: #{$cream-sunken};
+    --lp-sidebar-border: #{$cream-border};
+    --lp-bubble-bg: #{$cream-sunken};
+    --lp-bubble-border: #{$cream-border-strong};
+
+    // Links and selected states stay forest; pink is for actions.
+    --lp-link-blue: #{$forest};
+    --lp-sidebar-link: #{$forest};
+    --lp-selected-bg: #{$forest};
+    --lp-active-bg: #{$pink-tint};
+    --lp-active-yellow: #{$forest};
+
+    --lp-primary: #{$hot-pink};
+    --lp-primary-ink: #{$grey-900};
+    --lp-primary-text: #{$forest};
+    --lp-accent: #{$pink-text};
+    --lp-accent-orange: #{$pink-text};
+    --lp-focus-ring: 0 0 0 3px #{rgba($pink-text, 0.55)};
+}
+
+@mixin trail-dark {
+    --lp-primary: #{$hot-pink};
+    --lp-primary-ink: #{$grey-900};
+    --lp-primary-text: #{$pink-on-dark};
+    --lp-accent: #{$pink-on-dark};
+    --lp-accent-orange: #{$pink-on-dark};
+    --lp-active-bg: #{rgba($hot-pink, 0.16)};
+    --lp-focus-ring: 0 0 0 3px #{rgba($hot-pink, 0.6)};
+}
+
+// Light: chosen outright, or the OS isn't asking for dark.
+.lp[data-palette="trail"][data-theme="light"] {
+    @include trail-light;
+}
+
+@media not (prefers-color-scheme: dark) {
+    .lp[data-palette="trail"]:not([data-theme="dark"]) {
+        @include trail-light;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .lp[data-palette="trail"]:not([data-theme="light"]) {
+        @include trail-dark;
+    }
+}
+
+.lp[data-palette="trail"][data-theme="dark"] {
+    @include trail-dark;
+}
+
+// Buttons that were "the accent with white text" become pink with dark text.
+.lp[data-palette="trail"] {
+    .wgBtnAccent,
+    .wgLandBtnEmber,
+    .wgLanding .wgLandBtnEmber {
+        background: $hot-pink;
+        border-color: $hot-pink;
+        color: $grey-900;
+
+        &:hover {
+            background: color-mix(in srgb, #{$hot-pink} 88%, #000);
+            border-color: color-mix(in srgb, #{$hot-pink} 88%, #000);
+        }
+    }
+
+    // The header's sign-up button forces its colour (!important) on the landing page.
+    .wgBtnEmber {
+        background: $hot-pink !important;
+        border-color: $hot-pink !important;
+        color: $grey-900 !important;
+    }
+
+    // Checkboxes and radios: a white tick on hot pink is too faint.
+    input[type="checkbox"],
+    input[type="radio"],
+    input[type="range"] {
+        accent-color: #{$forest};
+    }
+
+    ::selection {
+        background: #{$pink-tint};
+    }
+}

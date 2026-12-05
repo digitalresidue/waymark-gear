@@ -731,7 +731,7 @@
 .wgPostGearCta {
     border: 1.5px solid var(--lp-primary);
     border-radius: 999px;
-    color: var(--lp-primary);
+    color: var(--lp-primary-text, var(--lp-primary));
     font-size: 14px;
     font-weight: 700;
     padding: 8px 14px;
