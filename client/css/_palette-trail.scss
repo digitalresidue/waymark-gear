@@ -23,7 +23,11 @@ $cream-text-secondary: #4A564F;
 $hot-pink: #FF3EA5;
 $pink-text: #B0145A;       // pink as text or thin lines on cream
 $pink-tint: #FFD6EC;       // text selection, a badge's ground
-$pink-on-dark: #FF7CC2;
+$pink-on-dark: #FF7CC2;    // pink text on forest 5.2:1
+$card-forest: $forest;
+$card-text-secondary: #C9C3A6; // on forest 6.9:1
+$card-border: #33594A;
+$card-sunken: #24473A;
 
 @mixin trail-light {
     --lp-bg: #{$cream};
@@ -141,6 +145,80 @@ $pink-on-dark: #FF7CC2;
 
     ::selection {
         background: #{$pink-tint};
+    }
+}
+
+// Cards on the cream page are forest with cream text, so they stand out
+// (the forest panel on the cream page in the reference); a card already on
+// a forest band (the landing hero's) stays cream. The card re-declares
+// the tokens, so everything inside it (links, muted text, borders, badges,
+// rank markers) follows without per-component rules. Forms, menus and the
+// editor's item rows stay cream.
+@mixin trail-card {
+    --lp-surface: #{$card-forest};
+    --lp-surface-sunken: #{$card-sunken};
+    --lp-row-hover: #{$card-sunken};
+    --lp-hover-bg: #{$card-sunken};
+    --lp-active-bg: #{$card-sunken};
+    --lp-text: #{$cream};
+    --lp-text-secondary: #{$card-text-secondary};
+    --lp-border: #{$card-border};
+    --lp-border-strong: #{$card-border};
+    --lp-border-hover: #{$card-text-secondary};
+    --lp-link-blue: #{$cream};
+    --lp-accent-green: #{$cream};
+    --lp-accent-green-deep: #{$cream};
+    --lp-primary-text: #{$cream};
+    --lp-accent: #{$pink-on-dark};
+    --lp-accent-orange: #{$pink-on-dark};
+    --lp-state-bg: #{$cream};
+    --lp-state-ink: #{$forest};
+    --lp-chart-line: #{$card-forest};
+    background: $card-forest;
+    border-color: $card-forest;
+    color: $cream;
+
+    a {
+        color: $cream;
+    }
+
+    // Weight bars carry a forest segment of their own: a faint edge keeps it.
+    .wgWeightBar,
+    .wgTierBar,
+    .wgTrailBar,
+    .wgHeroBar {
+        box-shadow: 0 0 0 1px rgba($cream, 0.35);
+    }
+}
+
+@mixin trail-card-scope {
+    .wgKitCard,
+    .wgShakeCard,
+    .wgHomeTrail,
+    .wgHomeReview,
+    .wgHeroCard,
+    .wgHomeLeaderCol,
+    .wgCommonList,
+    .wgLandCard,
+    .wgLandCheck,
+    .wgGearCard,
+    .wgBlogCard,
+    .wgTripCard,
+    .wgTrailCard,
+    .wgTrailCarried > li,
+    .wgTrailFacts,
+    .wgTrailStats {
+        @include trail-card;
+    }
+}
+
+.lp[data-palette="trail"][data-theme="light"] {
+    @include trail-card-scope;
+}
+
+@media not (prefers-color-scheme: dark) {
+    .lp[data-palette="trail"]:not([data-theme="dark"]) {
+        @include trail-card-scope;
     }
 }
 
