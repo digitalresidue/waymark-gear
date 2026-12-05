@@ -60,7 +60,7 @@ test.describe('Homepage and Explore', () => {
         await page.goto(url('/welcome'));
         await page.getByTestId('class-trad').click();
         await expect(page.getByTestId('class-trad')).toHaveAttribute('aria-selected', 'true');
-        await expect(page.getByText('See all traditional kits →')).toBeVisible();
+        await expect(page.getByText('See all traditional kits')).toBeVisible();
     });
 
     test('Explore lists published kits', async ({ page }) => {

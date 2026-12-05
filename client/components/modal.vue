@@ -128,7 +128,7 @@ export default {
     text-align: left;
     top: 50%;
     transform: translateX(-50%) translateY(-50%);
-    transition: all $transitionDuration;
+    transition: opacity $transitionDuration, transform $transitionDuration;
     width: 420px;
     z-index: $dialog;
 
@@ -170,7 +170,7 @@ export default {
     left: 0;
     position: fixed;
     top: 0;
-    transition: all $transitionDuration;
+    transition: opacity $transitionDuration, transform $transitionDuration;
     width: 100%;
     z-index: $belowDialog;
 

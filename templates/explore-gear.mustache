@@ -29,7 +29,6 @@
 
         <main id="wgMain" tabindex="-1" class="wgPage wgExploreGear">
             {{#index}}
-            <p class="wgTrailKicker">{{#t}}explore.kicker{{/t}}</p>
             <h1 class="wgH2">{{#t}}explore.title{{/t}}</h1>
             <p class="wgLede">{{#t}}explore.lede{{/t}} <a href="/kits">{{#t}}explore.exploreKits{{/t}}</a></p>
 
@@ -151,9 +150,9 @@
                             <a href="/g/{{id}}" class="wgGearCardLink">
                                 <span class="wgGearCardImg">{{#thumbUrl}}<img src="{{thumbUrl}}" alt="" loading="lazy" width="96" height="96">{{/thumbUrl}}{{^thumbUrl}}<span aria-hidden="true">{{initial}}</span>{{/thumbUrl}}</span>
                                 <span class="wgGearCardBody">
-                                    <span class="wgMuted wgGearCardBrand">{{brand}}{{#catName}} · {{catName}}{{/catName}}</span>
+                                    <span class="wgMuted wgGearCardBrand">{{brand}}</span>
                                     <strong class="wgGearCardName">{{name}}</strong>
-                                    <span class="wgGearCardFacts"><span class="wgMono">{{weightText}}</span>{{#priceText}} · {{priceText}}{{/priceText}}</span>
+                                    <span class="wgGearCardFacts wgFacts"><span class="wgMono">{{weightText}}</span>{{#priceText}}<span>{{priceText}}</span>{{/priceText}}</span>
                                     {{#ratingCount}}<span class="wgGearCardRating" data-testid="explore-rating"><span class="wgStars" aria-hidden="true">{{ratingStars}}</span> <span class="wgVisuallyHidden">{{ratingLabel}}</span><span aria-hidden="true">{{ratingAvg}} ({{ratingCount}})</span></span>{{/ratingCount}}
                                     {{#keySpecs.length}}<span class="wgGearCardSpecs">{{#keySpecs}}<span>{{text}}</span>{{/keySpecs}}</span>{{/keySpecs.length}}
                                 </span>

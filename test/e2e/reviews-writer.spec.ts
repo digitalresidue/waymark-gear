@@ -70,7 +70,7 @@ test.describe('Writing a gear review', () => {
 
     test('members and visitors don\'t see the panel', async ({ page, browser }) => {
         await page.goto(url('/reviews'));
-        await expect(page.getByRole('heading', { name: "What's worth carrying" })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Gear reviews', exact: true })).toBeVisible();
         await expect(page.getByTestId('review-writer')).toBeHidden();
 
         const context = await browser.newContext();

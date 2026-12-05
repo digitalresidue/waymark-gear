@@ -39,6 +39,16 @@
     }
 }
 
+.wgShareFacts {
+    color: var(--lp-text-secondary);
+    font-size: 15px;
+    margin: 2px 0 0;
+
+    a {
+        color: var(--lp-text);
+    }
+}
+
 .wgShareByline {
     color: var(--lp-text-secondary);
     font-size: 15px;

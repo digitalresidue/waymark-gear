@@ -1,11 +1,18 @@
 <template>
-    <article class="wgKitCard" :class="{ wgKitCardNew: newShakedown }" data-testid="kit-card">
-        <span v-if="newShakedown" class="wgNewRibbon wgNewRibbonLeft" title="Shakedown asked for in the last 8 hours" data-testid="shakedown-new">New</span>
+    <article class="wgKitCard" data-testid="kit-card">
         <div class="wgKitCardTop">
             <div class="wgKitCardTitle">
                 <h3><a :href="`/r/${kit.externalId}`" class="wgStretch" data-testid="kit-card-link">{{ kit.name }}</a></h3>
                 <p class="wgMuted">
-                    by <a :href="`/@${kit.username}`" class="wgByLink" data-testid="kit-card-author">@{{ kit.username }}</a><span v-if="kit.featured"> · <span class="wgKitFeatured">Featured</span></span><span v-if="kit.shakedown"> · <span class="wgKitShakedown" data-testid="kit-shakedown">Shakedown requested</span></span><span v-if="tripLabel"> · {{ tripLabel }}</span>
+                    by <a :href="`/@${kit.username}`" class="wgByLink" data-testid="kit-card-author">@{{ kit.username }}</a>
+                </p>
+                <!-- What kind of trip and where it stands, as words with space
+                     between them (no dot-joined meta). -->
+                <p v-if="tripLabel || kit.featured || kit.shakedown" class="wgKitCardFacts">
+                    <span v-if="tripLabel">{{ tripLabel }}</span>
+                    <span v-if="kit.featured" class="wgKitFeatured">Featured</span>
+                    <span v-if="kit.shakedown" class="wgKitShakedown" data-testid="kit-shakedown">Shakedown requested</span>
+                    <span v-if="newShakedown" class="wgNewTag" title="Asked in the last 8 hours" data-testid="shakedown-new">New</span>
                 </p>
             </div>
             <span class="wgKitCardWeight wgMono">{{ baseWeight }}</span>
@@ -14,7 +21,11 @@
             <span v-for="(seg, i) in segments" :key="i" :class="`wgData${i + 1}`" :style="{ width: seg.pct + '%' }" />
         </div>
         <p class="wgKitCardMeta">
-            <span>{{ kit.itemCount }} {{ kit.itemCount === 1 ? 'item' : 'items' }}<template v-if="kit.score"> · <span data-testid="kit-score">{{ kit.score > 0 ? '▲' : '▼' }} {{ Math.abs(kit.score) }}</span></template><template v-if="kit.shakedown && kit.commentCount !== undefined"> · {{ kit.commentCount }} {{ kit.commentCount === 1 ? 'suggestion' : 'suggestions' }}</template></span>
+            <span class="wgKitCardCounts">
+                <span>{{ kit.itemCount }} {{ kit.itemCount === 1 ? 'item' : 'items' }}</span>
+                <span v-if="kit.score" data-testid="kit-score">{{ kit.score > 0 ? '▲' : '▼' }} {{ Math.abs(kit.score) }}</span>
+                <span v-if="kit.shakedown && kit.commentCount !== undefined">{{ kit.commentCount }} {{ kit.commentCount === 1 ? 'suggestion' : 'suggestions' }}</span>
+            </span>
             <span>{{ topCategories }}</span>
         </p>
     </article>
@@ -52,7 +63,7 @@ export default {
             return segs;
         },
         topCategories() {
-            return this.sorted.slice(0, 3).map((c) => c.name).join(' · ');
+            return this.sorted.slice(0, 3).map((c) => c.name).join(', ');
         },
     },
 };
@@ -73,12 +84,10 @@ export default {
     gap: 14px;
     padding: 20px;
     text-decoration: none;
-    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    transition: border-color 0.15s;
 
     &:hover {
         border-color: var(--lp-border-strong);
-        box-shadow: var(--lp-lift-shadow);
-        transform: translateY(-1px);
     }
 
     h3 {
@@ -92,10 +101,6 @@ export default {
     p {
         margin: 4px 0 0;
     }
-}
-
-.wgKitCardNew {
-    padding-top: 40px;
 }
 
 .wgKitCardTop {
@@ -113,14 +118,23 @@ export default {
     }
 }
 
-.wgKitShakedown {
-    color: var(--lp-accent-orange);
-    font-weight: 600;
+.wgKitCardFacts {
+    color: var(--lp-text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 14px;
+    gap: 4px 12px;
 }
 
+.wgKitShakedown,
 .wgKitFeatured {
-    color: var(--lp-accent);
-    font-weight: 600;
+    color: var(--lp-text);
+    font-weight: 500;
+}
+
+.wgKitCardCounts {
+    display: flex;
+    gap: 12px;
 }
 
 .wgKitCardWeight {

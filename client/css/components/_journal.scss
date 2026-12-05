@@ -38,9 +38,7 @@
     color: var(--lp-text-secondary);
     font-size: 13px;
     font-weight: 650;
-    letter-spacing: 0.06em;
     margin: 0;
-    text-transform: uppercase;
 }
 
 .wgJournalVis {
@@ -231,8 +229,30 @@
 }
 
 .wgGearHeroWeight {
+    display: flex;
+    flex-wrap: wrap;
     font-size: 18px;
+    gap: 4px 16px;
     margin: 4px 0;
+}
+
+// Brand, then the kind of gear, side by side (no dot-joined meta).
+.wgGearKicker {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 4px 12px;
+    margin: 0 0 4px;
+
+    .wgMuted {
+        font-weight: 400;
+    }
+}
+
+.wgGearInLists {
+    font-size: 14px;
+    margin: 8px 0 0;
 }
 
 // The weight members' own gear agrees on (views.js weighedModel).
@@ -340,7 +360,6 @@
         color: var(--lp-text-secondary);
         font-size: 12px;
         font-weight: 700;
-        text-transform: uppercase;
     }
 
     dd {
@@ -621,8 +640,6 @@
         color: var(--lp-text-secondary);
         font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
     }
 
     dd {

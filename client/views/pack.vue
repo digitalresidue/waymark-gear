@@ -426,9 +426,7 @@ export default {
     font-stretch: 100%;
     font-weight: 700;
     justify-content: space-between;
-    letter-spacing: 0.02em;
     margin: 0 4px 8px;
-    text-transform: uppercase;
 
     .wgMuted {
         font-size: 13px;

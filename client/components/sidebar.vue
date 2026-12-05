@@ -343,8 +343,6 @@ export default {
     flex: 1 1 auto;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
 }
 
 .lpSidebarNew {
@@ -624,10 +622,8 @@ $panelWidth: 380px;
 
 .wgCurrentListLabel {
     color: var(--lp-sidebar-muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
 }
 
 .wgCurrentListName {

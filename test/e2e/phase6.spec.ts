@@ -112,7 +112,7 @@ test.describe('Phase 6', () => {
         await page.request.post(url(`/api/trips/${loose.id}/entries`), { data: { title: 'Out', date: '2026-04-01' } });
         await page.request.post(url(`/api/trips/${loose.id}/entries`), { data: { title: 'Resupply', date: '2026-04-05' } });
         await page.goto(url(`/t/${loose.id}`));
-        await expect(page.getByTestId('trip-entry').locator('.wgJournalDay')).toHaveText([/^Day 1 ·/, /^Day 5 ·/]);
+        await expect(page.getByTestId('trip-entry').locator('.wgJournalDay')).toHaveText([/^Day 1(?!\d)/, /^Day 5(?!\d)/]);
     });
 
     test('trip journal: days with photos, followers-only, then public', async ({ browser }) => {

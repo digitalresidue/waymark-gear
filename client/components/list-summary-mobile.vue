@@ -358,10 +358,8 @@ export default {
 
 .lpSummaryStatLabel {
     color: var(--lp-sidebar-muted);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
 }
 
 .lpSummaryStatValue {

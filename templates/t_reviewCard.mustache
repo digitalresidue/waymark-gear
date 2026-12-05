@@ -7,7 +7,7 @@
     </header>
     {{#itemName}}<p class="wgReviewItem"><a href="/g/{{catalogId}}">{{itemName}}</a></p>{{/itemName}}
     {{#title}}<h3>{{title}}</h3>{{/title}}
-    <p class="wgReviewBy">@<a href="/@{{author}}">{{author}}</a> · {{when}}{{#usedFor}} · Used for {{usedFor}}{{/usedFor}}</p>
+    <p class="wgReviewBy wgFacts"><span>@<a href="/@{{author}}">{{author}}</a>, {{when}}</span>{{#usedFor}}<span>Used for {{usedFor}}</span>{{/usedFor}}</p>
     <div class="lpListDescription">{{{bodyHtml}}}</div>
     {{#hasProsCons}}
     <dl class="wgReviewPC">

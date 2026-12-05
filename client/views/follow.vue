@@ -3,18 +3,18 @@
         <siteHeader />
         <main id="wgMain" tabindex="-1" class="wgPage wgFollow">
             <header class="wgFollowHero">
-                <p class="wgEyebrow">
-                    Follow
-                </p>
                 <h1 class="wgH2">
-                    Follow backpackers, track adventures, share your journey—on your terms.
+                    Following
                 </h1>
+                <p class="wgMuted">
+                    New lists, trips and reviews from the hikers you follow.
+                </p>
             </header>
 
             <p v-if="!signedIn" class="wgCard wgFollowNote">
                 <router-link to="/signin">
                     Sign in
-                </router-link> to follow backpackers and see their adventures.
+                </router-link> to follow hikers and see their new lists and trips.
             </p>
 
             <p v-else-if="denied" class="wgCard wgFollowNote" data-testid="follow-unavailable">
@@ -608,12 +608,10 @@ export default {
 
     .wgFollowDayHead {
         color: var(--lp-text-secondary);
-        font-family: $font-mono;
+        font-family: $font-body;
         font-size: 12px;
         font-weight: 600;
-        letter-spacing: 0.08em;
         margin: 6px 0 0;
-        text-transform: uppercase;
     }
 
     .wgFollowItems {

@@ -289,12 +289,10 @@ export default {
 
 .wgListGroup {
     color: var(--lp-sidebar-muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.08em;
     margin: 6px 0 2px;
     padding: 0 20px;
-    text-transform: uppercase;
 }
 
 .wgListNone {
@@ -368,12 +366,10 @@ export default {
         background: var(--lp-active-bg);
         border-radius: 4px;
         color: var(--lp-accent-green-deep);
-        font-size: 10px;
+        font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.02em;
         margin-left: 6px;
         padding: 1px 5px;
-        text-transform: uppercase;
         vertical-align: 1px;
     }
 
@@ -457,11 +453,9 @@ export default {
     .wgTemplateMenuLabel {
         color: var(--lp-text-secondary);
         display: block;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.06em;
         margin-bottom: 4px;
-        text-transform: uppercase;
     }
 
     // Menus don't wrap (popover.vue), so the hint would run off the edge.

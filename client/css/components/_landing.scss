@@ -54,11 +54,9 @@ $land-ember-light: #E8A57E; // Ember on Forest: 5.9:1
 
 .wgLandKicker {
     color: var(--lp-accent);
-    font-family: $font-mono;
+    font-family: $font-body;
     font-size: 13px;
-    letter-spacing: 0.08em;
     margin-bottom: 10px !important;
-    text-transform: uppercase;
 }
 
 .wgLandKickerLight {
@@ -340,15 +338,6 @@ $land-ember-light: #E8A57E; // Ember on Forest: 5.9:1
     margin-top: 4px !important;
 }
 
-.wgLandPill {
-    background: var(--lp-active-bg);
-    border-radius: 999px;
-    color: var(--lp-bubble-text);
-    font-size: 12px;
-    font-weight: 700;
-    padding: 5px 10px;
-    white-space: nowrap;
-}
 
 .wgLandBeforeAfter {
     display: grid;
@@ -379,8 +368,6 @@ $land-ember-light: #E8A57E; // Ember on Forest: 5.9:1
 .wgLandStatLabel {
     color: var(--lp-text-secondary);
     font-size: 12px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
 }
 
 .wgLandStatBig {

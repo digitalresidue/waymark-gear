@@ -102,7 +102,7 @@ test('a hammock and top quilt get hammocks and quilts: 20% lighter, as warm, nev
     await expect(quilt).toContainText(`Warm quilt ${t}`);
     await expect(quilt).toContainText('saves');
     // Gear is compared in ounces (or grams), not pounds: 40 oz → 2 oz saves 38 oz.
-    await expect(quilt.getByTestId('big-three-option').filter({ hasText: `Warm quilt ${t}` })).toContainText(/2 oz.*saves 38 oz \(95%\)/);
+    await expect(quilt.getByTestId('big-three-option').filter({ hasText: `Warm quilt ${t}` })).toContainText(/2\.0 oz.*saves 38\.0 oz \(95%\)/);
     const pad = sleep.getByTestId('big-three-item').filter({ hasText: `Old pad ${t}` });
     await expect(pad).toContainText(`Good pad ${t}`);
     for (const never of [`Light tent ${t}`, `Light bag ${t}`, `Summer quilt ${t}`, `Thin pad ${t}`]) {

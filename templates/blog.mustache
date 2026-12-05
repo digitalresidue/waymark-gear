@@ -34,7 +34,6 @@
 
         <main id="wgMain" tabindex="-1" class="wgPage wgBlog">
             <header class="wgBlogHead">
-                <p class="wgTrailKicker">{{kicker}}</p>
                 <h1 class="wgBlogTitle" data-testid="blog-heading">{{heading}}</h1>
                 {{#lede}}<p class="wgBlogLede">{{lede}}</p>{{/lede}}
                 {{#tags.length}}
@@ -109,7 +108,7 @@
             <nav class="wgBlogPager" aria-label="{{pagesLabel}}">
                 {{#prevPath}}<a class="wgBtn wgBtnGhost" href="{{prevPath}}" rel="prev">← {{newerLabel}}</a>{{/prevPath}}
                 <span class="wgMuted">{{pageText}}</span>
-                {{#nextPath}}<a class="wgBtn wgBtnGhost" href="{{nextPath}}" rel="next">{{olderLabel}} →</a>{{/nextPath}}
+                {{#nextPath}}<a class="wgBtn wgBtnGhost" href="{{nextPath}}" rel="next">{{olderLabel}}</a>{{/nextPath}}
             </nav>
             {{/pager}}
         </main>

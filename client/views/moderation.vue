@@ -370,8 +370,6 @@ export default {
         dt {
             color: var(--lp-text-secondary);
             font-size: 0.8em;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
         }
 
         dd {

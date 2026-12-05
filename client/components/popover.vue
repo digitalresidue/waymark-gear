@@ -170,7 +170,7 @@ export default {
         transform: translateX(-50%);
         // Fitting to the window (fitToViewport) moves it at once, so the
         // menu can be measured while it fades in.
-        transition: all 0.15s, translate 0s, max-height 0s;
+        transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
         // Hidden menus are out of the tab order and the accessibility tree,
         // not just transparent. (visibility flips at the visible end of the
         // fade, so the fade still plays both ways.)
