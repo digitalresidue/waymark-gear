@@ -528,7 +528,7 @@ router.get('/@:username', async (req, res) => {
                 // The grid thumbnail: an uploaded gear photo, else the item image.
                 thumbUrl: g.photos[0] || g.thumbUrl,
                 initial: g.name.trim().charAt(0).toUpperCase(),
-                weight: `${weightUtils.MgToDisplayWeight(g.weightMg, g.unit)} ${g.unit}`,
+                weight: `${weightUtils.MgToFixedWeight(g.weightMg, g.unit)} ${g.unit}`,
             })),
             metaDescription: `${name} on Waymark Gear: ${kits.length} published ${kits.length === 1 ? 'list' : 'lists'}${lightest ? `, lightest base weight ${lightest}` : ''}.`,
         };
@@ -689,11 +689,11 @@ router.get('/g/:id', async (req, res) => {
             cspNonce: NONCE_PLACEHOLDER,
             path: `/g/${id}`,
             pageTitle: `${fullName}: weight and reviews`,
-            metaDescription: `${fullName}, ${weightUtils.MgToDisplayWeight(item.weightMg, item.unit)} ${item.unit}.${item.rating.average ? ` Rated ${item.rating.average}/5 by ${item.rating.count} ${item.rating.count === 1 ? 'member' : 'members'} on Waymark Gear.` : ''}`,
+            metaDescription: `${fullName}, ${weightUtils.MgToFixedWeight(item.weightMg, item.unit)} ${item.unit}.${item.rating.average ? ` Rated ${item.rating.average}/5 by ${item.rating.count} ${item.rating.count === 1 ? 'member' : 'members'} on Waymark Gear.` : ''}`,
             item: {
                 ...item,
                 initial: item.name.trim().charAt(0).toUpperCase(),
-                weight: `${weightUtils.MgToDisplayWeight(item.weightMg, item.unit)} ${item.unit}`,
+                weight: `${weightUtils.MgToFixedWeight(item.weightMg, item.unit)} ${item.unit}`,
                 // Members' own weight, when ten or more agree: say so, and what
                 // the brand says when that's different.
                 weighed: weighedModel(item),
@@ -799,7 +799,7 @@ function weighedModel(item) {
     return {
         label: t('gear.weighedBy', { count: c.count }),
         note: t('gear.weighedNote'),
-        brand: brandDiffers ? t('gear.brandSays', { weight: `${weightUtils.MgToDisplayWeight(item.brandWeightMg, item.unit)} ${item.unit}` }) : '',
+        brand: brandDiffers ? t('gear.brandSays', { weight: `${weightUtils.MgToFixedWeight(item.brandWeightMg, item.unit)} ${item.unit}` }) : '',
     };
 }
 
@@ -842,7 +842,7 @@ router.get('/compare', async (req, res) => {
                 return {
                     ...i,
                     initial: i.name.trim().charAt(0).toUpperCase(),
-                    weight: `${weightUtils.MgToDisplayWeight(i.weightMg, i.unit)} ${i.unit}`,
+                    weight: `${weightUtils.MgToFixedWeight(i.weightMg, i.unit)} ${i.unit}`,
                     weighed: weighedModel(i),
                     lightest: items.length > 1 && i.weightMg === minWeight,
                     price: i.price ? moneyLabel(i.price, i.currency) : '',
@@ -868,7 +868,14 @@ router.get('/compare', async (req, res) => {
 // ---- trails (Phase 8) ---------------------------------------------------------
 
 const lbLabel = (mg) => (mg || mg === 0 ? formatWeightMg(mg, bigUnit()) : '—');
-const pct = (v) => (v === undefined || v === null ? '—' : `${v}%`);
+// A share of a trail's packs. Under 10 packs a percentage claims more than
+// the data has ("100% quilts" from 2 packs), so it reads as a count until then.
+export const FEW_PACKS = 10;
+export function shareLabel(percent, packs) {
+    if (percent === undefined || percent === null) return '—';
+    if (packs && packs < FEW_PACKS) return `${Math.round((percent * packs) / 100)} of ${packs}`;
+    return `${percent}%`;
+}
 // The three feature tiles worth showing for a trail: the ones that set it
 // apart, so the PCT shows bear canisters and the CDT ice axes.
 const TILE_ORDER = ['bear-canister', 'ice-axe', 'messenger', 'umbrella', 'hammock', 'cold-soak'];
@@ -890,8 +897,8 @@ function trailBodyModel(data, comparison) {
         stats,
         median: lbLabel(stats.medianMg),
         lightest: lbLabel(stats.lightestMg),
-        statTiles: stats.packs ? tiles.map((k) => ({ label: PACK_FEATURES[k].label.replace(' instead of a bag', 's'), value: pct(f[k]) })) : [],
-        carried: data.carried.map((c) => ({ ...c, items: c.items.map((i) => ({ ...i, weight: `${weightUtils.MgToDisplayWeight(i.weightMg, i.unit)} ${i.unit}` })) })),
+        statTiles: stats.packs ? tiles.map((k) => ({ label: PACK_FEATURES[k].label.replace(' instead of a bag', 's'), value: shareLabel(f[k], stats.packs) })) : [],
+        carried: data.carried.map((c) => ({ ...c, items: c.items.map((i) => ({ ...i, weight: `${weightUtils.MgToFixedWeight(i.weightMg, i.unit)} ${i.unit}`, shareText: i.packs < FEW_PACKS ? `${i.count} of ${i.packs} ${i.packs === 1 ? 'pack' : 'packs'}` : `${i.share}% of packs` })) })),
         hasCarried: data.carried.length > 0,
         sorts: Object.entries(trails.SORTS).map(([id, label]) => ({ id, label: id === 'year' ? `${data.year} class` : label, on: id === data.sort })),
         kits: data.kits.map((k) => {
@@ -918,7 +925,7 @@ function trailBodyModel(data, comparison) {
                 else if (!st.packs) value = '—';
                 else if (key === 'median') value = lbLabel(st.medianMg);
                 else if (key === 'lightest') value = lbLabel(st.lightestMg);
-                else value = pct(st.features[key]);
+                else value = shareLabel(st.features[key], st.packs);
                 return { value, me: i === 0 };
             }),
         })),
@@ -1601,7 +1608,7 @@ const renderItem = function (item, args) {
     let unit = item.authorUnit;
     if (args.unit) unit = args.unit;
 
-    const displayWeight = weightUtils.MgToDisplayWeight(item.weight, unit);
+    const displayWeight = weightUtils.MgToFixedWeight(item.weight, unit);
 
     const displayPrice = item.price ? item.price.toFixed(2) : '0.00';
 
@@ -1650,7 +1657,7 @@ const renderCategory = function (category, args) {
     }
 
     category.calculateSubtotal(args.listOptionalFields);
-    category.subtotalWeightDisplay = weightUtils.MgToDisplayWeight(category.subtotalWeight, args.totalUnit);
+    category.subtotalWeightDisplay = weightUtils.MgToFixedWeight(category.subtotalWeight, args.totalUnit);
     category.subtotalPriceDisplay = category.subtotalPrice ? category.subtotalPrice.toFixed(2) : '0.00';
     // Mirrors displayQty in utils-mixin.js.
     category.subtotalQtyDisplay = Math.round(category.subtotalQty * 100) / 100;
@@ -1687,7 +1694,7 @@ const renderList = function (list, args) {
             count: block.categories.length,
             countLabel: block.categories.length === 1 ? 'category' : 'categories',
             weight,
-            weightDisplay: weightUtils.MgToDisplayWeight(weight, args.totalUnit),
+            weightDisplay: weightUtils.MgToFixedWeight(weight, args.totalUnit),
             unit: args.totalUnit,
         }) + members;
     }
@@ -1715,7 +1722,7 @@ const renderListTotals = function (list, totalsTemplate, unitSelectTemplate, uni
 
         if (category) {
             category.calculateSubtotal(list.optionalFields);
-            category.subtotalWeightDisplay = weightUtils.MgToDisplayWeight(category.subtotalWeight, unit);
+            category.subtotalWeightDisplay = weightUtils.MgToFixedWeight(category.subtotalWeight, unit);
             category.subtotalUnit = unit;
 
             totalWeight += category.subtotalWeight;
@@ -1746,7 +1753,7 @@ const renderListTotals = function (list, totalsTemplate, unitSelectTemplate, uni
                 controls: block.categories.map((c) => `total_${c.id}`).join(' '),
                 displayColor: block.categories[0].displayColor,
                 subtotalWeight: weight,
-                subtotalWeightDisplay: weightUtils.MgToDisplayWeight(weight, unit),
+                subtotalWeightDisplay: weightUtils.MgToFixedWeight(weight, unit),
                 subtotalUnit: unit,
                 subtotalPriceDisplay: priceText(price),
             });
@@ -1759,18 +1766,18 @@ const renderListTotals = function (list, totalsTemplate, unitSelectTemplate, uni
     }
 
     out.totalWeight = totalWeight;
-    out.totalWeightDisplay = weightUtils.MgToDisplayWeight(totalWeight, unit);
+    out.totalWeightDisplay = weightUtils.MgToFixedWeight(totalWeight, unit);
     out.totalUnit = renderUnitSelect(unit, unitSelectTemplate, totalWeight);
     out.subtotalUnit = unit;
     out.totalWornWeight = totalWornWeight;
-    out.totalWornWeightDisplay = weightUtils.MgToDisplayWeight(totalWornWeight, unit);
+    out.totalWornWeightDisplay = weightUtils.MgToFixedWeight(totalWornWeight, unit);
     out.totalConsumableWeight = totalConsumableWeight;
-    out.totalConsumableWeightDisplay = weightUtils.MgToDisplayWeight(totalConsumableWeight, unit);
+    out.totalConsumableWeightDisplay = weightUtils.MgToFixedWeight(totalConsumableWeight, unit);
     out.totalBaseWeight = totalBaseWeight;
-    out.totalBaseWeightDisplay = weightUtils.MgToDisplayWeight(totalBaseWeight, unit);
+    out.totalBaseWeightDisplay = weightUtils.MgToFixedWeight(totalBaseWeight, unit);
     out.shouldDisplayBaseWeight = totalBaseWeight !== totalWeight;
     out.totalPackWeight = totalPackWeight;
-    out.totalPackWeightDisplay = weightUtils.MgToDisplayWeight(totalPackWeight, unit);
+    out.totalPackWeightDisplay = weightUtils.MgToFixedWeight(totalPackWeight, unit);
     out.showPackWeight = list.optionalFields.packWeight;
     out.totalQty = totalQty;
     out.totalPrice = totalPrice;

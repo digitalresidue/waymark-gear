@@ -2,8 +2,11 @@ import weightUtils from '../utils/weight.js';
 
 const utilsMixin = {
     methods: {
+        // Read-only weights (totals, subtotals, summaries): one format per unit
+        // so a column lines up (2.20 lb over 2.23 lb). Inputs keep the value
+        // as typed (MgToDisplayWeight).
         displayWeight(mg, unit) {
-            return weightUtils.MgToDisplayWeight(mg, unit) || 0;
+            return weightUtils.MgToFixedWeight(mg || 0, unit) ?? 0;
         },
         displayPrice(price, symbol) {
             let amount = '0.00';

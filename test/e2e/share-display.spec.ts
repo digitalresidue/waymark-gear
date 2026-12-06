@@ -175,13 +175,13 @@ test.describe('Share Page Extended Coverage', () => {
 
     await expect(
       totalsTable.locator('.lpTotalCategory').filter({ hasText: 'Shelter' }).locator('.lpDisplaySubtotal'),
-    ).toHaveText('8');
+    ).toHaveText('8.0');
     await expect(
       totalsTable.locator('.lpTotalCategory').filter({ hasText: 'Clothing' }).locator('.lpDisplaySubtotal'),
-    ).toHaveText('11');
+    ).toHaveText('11.0');
     await expect(
       totalsTable.locator('.lpTotalCategory').filter({ hasText: 'Food' }).locator('.lpDisplaySubtotal'),
-    ).toHaveText('2');
+    ).toHaveText('2.0');
   });
 
   test('should display total item count via title attribute', async ({ page }) => {

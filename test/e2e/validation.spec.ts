@@ -457,6 +457,6 @@ test.describe('Calculation Edge Cases', () => {
     // Sum should be 1.0 (0.1*4 + 0.2*3 = 0.4 + 0.6 = 1.0)
     // Assert the exact displayed string: a float-precision bug would render
     // something like "0.9999999999999999", which parseFloat would round away.
-    await expect(category.getByTestId('category-subtotal-weight')).toHaveText('1');
+    await expect(category.getByTestId('category-subtotal-weight')).toHaveText('1.0');
   });
 });

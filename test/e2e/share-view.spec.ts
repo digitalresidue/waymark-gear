@@ -200,13 +200,13 @@ test.describe('Share View', () => {
     await page.goto(shareUrl);
     await expect(
       page.locator('li.lpItem').filter({ hasText: 'Tent' }).locator('.lpWeight'),
-    ).toHaveText('32');
+    ).toHaveText('32.0');
     await expect(
       page.locator('li.lpItem').filter({ hasText: 'Jacket' }).locator('.lpWeight'),
-    ).toHaveText('16');
+    ).toHaveText('16.0');
     await expect(
       page.locator('li.lpItem').filter({ hasText: 'Energy Bar' }).locator('.lpWeight'),
-    ).toHaveText('4');
+    ).toHaveText('4.0');
   });
 
   test('should display item description', async ({ page }) => {
@@ -265,28 +265,28 @@ test.describe('Share View', () => {
     const shelterCategory = page
       .locator('li.lpCategory')
       .filter({ has: page.locator('h2', { hasText: 'Shelter' }) });
-    await expect(shelterCategory.locator('.lpItemsHeader .lpDisplaySubtotal')).toHaveText('32');
+    await expect(shelterCategory.locator('.lpItemsHeader .lpDisplaySubtotal')).toHaveText('32.0');
 
     const clothingCategory = page
       .locator('li.lpCategory')
       .filter({ has: page.locator('h2', { hasText: 'Clothing' }) });
-    await expect(clothingCategory.locator('.lpItemsHeader .lpDisplaySubtotal')).toHaveText('16');
+    await expect(clothingCategory.locator('.lpItemsHeader .lpDisplaySubtotal')).toHaveText('16.0');
 
     const foodCategory = page
       .locator('li.lpCategory')
       .filter({ has: page.locator('h2', { hasText: 'Food' }) });
     // 5 × 4 oz = 20 oz
-    await expect(foodCategory.locator('.lpItemsHeader .lpDisplaySubtotal')).toHaveText('20');
+    await expect(foodCategory.locator('.lpItemsHeader .lpDisplaySubtotal')).toHaveText('20.0');
   });
 
   test('should display total weight and worn/consumable/base breakdowns', async ({ page }) => {
     await page.goto(shareUrl);
-    await expect(page.locator('.lpTotalValue')).toHaveText('68');
-    await expect(page.locator('.lpWornWeight .lpDisplaySubtotal')).toHaveText('16');
-    await expect(page.locator('.lpConsumableWeight .lpDisplaySubtotal')).toHaveText('20');
-    await expect(page.locator('.lpBaseWeight .lpDisplaySubtotal')).toHaveText('32');
+    await expect(page.locator('.lpTotalValue')).toHaveText('68.0');
+    await expect(page.locator('.lpWornWeight .lpDisplaySubtotal')).toHaveText('16.0');
+    await expect(page.locator('.lpConsumableWeight .lpDisplaySubtotal')).toHaveText('20.0');
+    await expect(page.locator('.lpBaseWeight .lpDisplaySubtotal')).toHaveText('32.0');
     // The opt-in fifth row, switched on for this list: 68 total less 16 oz worn.
-    await expect(page.locator('.lpTotalPackWeight .lpDisplaySubtotal')).toHaveText('52');
+    await expect(page.locator('.lpTotalPackWeight .lpDisplaySubtotal')).toHaveText('52.0');
   });
 
   // ── Interactive: unit switching ──────────────────────────────────────────
@@ -309,7 +309,7 @@ test.describe('Share View', () => {
 
     await unitSelect.locator('li.lb').click();
 
-    await expect(tentItem.locator('.lpWeight')).toHaveText('2');
+    await expect(tentItem.locator('.lpWeight')).toHaveText('2.00');
     await expect(unitSelect.locator('span.lpDisplay')).toHaveText('lb');
   });
 

@@ -3,7 +3,7 @@
         <template v-if="item">
             <h2>{{ item.name || 'Gear details' }}</h2>
             <p v-if="item.catalogId" class="wgGearReviewsLink">
-                <a :href="`/g/${item.catalogId}`" target="_blank" rel="noopener" data-testid="gear-reviews-link">Reviews and specs ›</a>
+                <a :href="`/g/${item.catalogId}`" target="_blank" rel="noopener" data-testid="gear-reviews-link">Reviews and specs</a>
             </p>
             <form class="wgGearForm" data-testid="gear-details" @submit.prevent="save">
                 <label class="wgField">Closet category

@@ -194,6 +194,8 @@ async function mostCarried(ids, packs) {
                 weightMg: r.weight_mg,
                 unit: r.unit,
                 share: Math.round((100 * Number(r.n)) / packs),
+                count: Number(r.n),
+                packs,
             }));
         if (items.length) out.push({ category: group.label, hint: group.hint || '', items });
     }

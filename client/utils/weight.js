@@ -34,9 +34,22 @@ export default (function () {
         return Math.round(weight);
     }
 
+    // For reading, not editing: one format per unit wherever weights sit side
+    // by side (a shared list's rows, subtotals and totals, gear pages), so
+    // 2.20 lb lines up with 2.23 lb. Grams whole, oz to a tenth, lb and kg to
+    // a hundredth. A string; undefined for a unit it doesn't know.
+    function MgToFixedWeight(value, unit) {
+        const weight = MgToWeight(value, unit);
+        if (weight === undefined || Number.isNaN(weight)) return undefined;
+        if (unit == 'g') return String(Math.round(weight));
+        if (unit == 'oz') return (Math.round(value / 28349.5 * 10) / 10).toFixed(1);
+        return weight.toFixed(2);
+    }
+
     return {
         WeightToMg,
         MgToWeight,
         MgToDisplayWeight,
+        MgToFixedWeight,
     };
 }());

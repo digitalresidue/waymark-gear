@@ -62,7 +62,7 @@ test('ten members agreeing set the catalog\'s weight; nobody\'s own gear changes
     const synced = await member(playwright, tag, 50, id, 567, false);
     await expect.poll(async () => (await admin()).community, { timeout: 15000 }).toMatchObject({ status: 'waiting', total: 9 });
     await page.goto(url(`/g/${id}`));
-    await expect(page.getByTestId('gear-weight')).toHaveText('20 oz');
+    await expect(page.getByTestId('gear-weight')).toHaveText('20.0 oz');
     await expect(page.getByTestId('gear-weighed')).toHaveCount(0);
 
     // The tenth, and one who typed ounces as grams (left out).
@@ -79,7 +79,7 @@ test('ten members agreeing set the catalog\'s weight; nobody\'s own gear changes
     await page.goto(url(`/g/${id}`));
     await expect(page.getByTestId('gear-weight')).toHaveText(/^21\.(18|2) oz$/);
     await expect(page.getByTestId('gear-weighed')).toContainText('Weighed by 10 hikers');
-    await expect(page.getByTestId('gear-brand-weight')).toHaveText('Brand says 20 oz');
+    await expect(page.getByTestId('gear-brand-weight')).toHaveText('Brand says 20.0 oz');
 
     // Compare and Explore show it too; the public API gives no count before ten.
     await page.goto(url(`/compare?ids=${id}`));
