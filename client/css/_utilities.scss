@@ -3,7 +3,7 @@
 
 // Links
 .lpHref {
-    color: var(--lp-link-blue);
+    color: var(--lp-link);
     cursor: pointer;
     text-decoration: none;
 
@@ -37,7 +37,7 @@
 // Add / copy links
 .lpAdd,
 .lpCopy {
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     cursor: pointer;
     display: inline-block;
     text-decoration: none;
@@ -127,7 +127,7 @@
         width: 100%;
 
         &:focus {
-            border-color: var(--lp-link-blue);
+            border-color: var(--lp-link);
             box-shadow: var(--lp-focus-ring);
             outline: none;
         }
@@ -151,10 +151,10 @@
 
 // Primary button (inherited markup, Waymark styling: flat forest green).
 .lp .lpButton {
-    background: var(--lp-primary);
-    border: 1px solid var(--lp-primary);
+    background: var(--lp-control);
+    border: 1px solid var(--lp-control);
     border-radius: 10px;
-    color: var(--lp-primary-ink);
+    color: var(--lp-control-ink);
     cursor: pointer;
     display: inline-block;
     font-family: $font-body;
@@ -176,7 +176,7 @@
     }
 
     &:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--lp-primary) 88%, #000);
+        background: color-mix(in srgb, var(--lp-control) 88%, #000);
     }
 
     &::-moz-focus-inner {
@@ -304,7 +304,7 @@
 
         &::after {
             border-radius: inherit;
-            outline: 2px solid var(--lp-primary);
+            outline: 2px solid var(--lp-control);
             outline-offset: 2px;
         }
     }
@@ -319,7 +319,7 @@
 
     &:hover,
     &:focus-visible {
-        color: var(--lp-primary);
+        color: var(--lp-control);
         text-decoration: underline;
     }
 }
@@ -376,8 +376,8 @@
     }
 
     &:hover {
-        border-color: var(--lp-primary);
-        color: var(--lp-primary);
+        border-color: var(--lp-control);
+        color: var(--lp-control);
     }
 }
 

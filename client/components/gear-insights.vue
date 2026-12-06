@@ -283,7 +283,7 @@ export default {
 .wgBigThreeKind {
     background: var(--lp-active-bg);
     border-radius: 4px;
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     font-size: 11px;
     font-weight: 700;
     margin-left: 6px;
@@ -397,7 +397,7 @@ export default {
 .wgLinkBtn {
     background: none;
     border: 0;
-    color: var(--lp-link-blue);
+    color: var(--lp-link);
     cursor: pointer;
     font: inherit;
     font-size: 12px;

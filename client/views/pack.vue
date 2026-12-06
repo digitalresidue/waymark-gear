@@ -391,7 +391,7 @@ export default {
     overflow: hidden;
 
     span {
-        background: var(--lp-primary);
+        background: var(--lp-control);
         border-radius: 999px;
         display: block;
         height: 100%;
@@ -470,7 +470,7 @@ export default {
 }
 
 .wgPackCheck {
-    accent-color: var(--lp-primary);
+    accent-color: var(--lp-control);
     flex: none;
     height: 26px;
     width: 26px;

@@ -181,7 +181,7 @@ export default {
     }
 
     .wgNoticeNew a {
-        box-shadow: inset 3px 0 0 #B04E1B;
+        box-shadow: inset 3px 0 0 var(--lp-action);
     }
 }
 
@@ -223,7 +223,7 @@ export default {
     }
 
     input[type="checkbox"] {
-        accent-color: var(--lp-primary);
+        accent-color: var(--lp-control);
         height: 20px;
         width: 20px;
     }

@@ -264,7 +264,7 @@ export default {
     background: var(--lp-active-bg);
     border: 1px dashed var(--lp-sage, #9DB8A0);
     border-radius: 10px;
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     cursor: pointer;
     display: flex;
     font-family: $font-body;
@@ -337,8 +337,8 @@ export default {
 
     &.lpActive {
         background: var(--lp-active-bg);
-        box-shadow: inset 3px 0 0 var(--lp-primary);
-        color: var(--lp-accent-green-deep);
+        box-shadow: inset 3px 0 0 var(--lp-control);
+        color: var(--lp-secondary);
         font-weight: 600;
 
         .lpRemove {
@@ -365,7 +365,7 @@ export default {
     .wgTemplateTag {
         background: var(--lp-active-bg);
         border-radius: 4px;
-        color: var(--lp-accent-green-deep);
+        color: var(--lp-secondary);
         font-size: 12px;
         font-weight: 700;
         margin-left: 6px;

@@ -14,7 +14,7 @@
 }
 
 .wgTrailKicker {
-    color: var(--lp-accent-orange, #B04E1B);
+    color: var(--lp-accent, #B04E1B);
     font: 700 12px/1 $font-mono;
     margin: 0 0 6px;
 }
@@ -87,12 +87,12 @@
     }
 
     &[aria-current="true"] {
-        background: var(--lp-primary);
-        color: var(--lp-primary-ink);
+        background: var(--lp-control);
+        color: var(--lp-control-ink);
 
         span {
-            background: color-mix(in srgb, var(--lp-primary-ink) 18%, transparent);
-            color: var(--lp-primary-ink);
+            background: color-mix(in srgb, var(--lp-control-ink) 18%, transparent);
+            color: var(--lp-control-ink);
         }
     }
 }
@@ -334,8 +334,8 @@
 }
 
 .wgTrailCarried ol li:first-child .wgTrailRank {
-    background: var(--lp-primary);
-    color: var(--lp-primary-ink);
+    background: var(--lp-control);
+    color: var(--lp-control-ink);
 }
 
 .wgTrailCarriedItem {
@@ -391,7 +391,7 @@
     text-decoration: none;
 
     &:hover {
-        border-color: var(--lp-primary);
+        border-color: var(--lp-control);
     }
 }
 
@@ -424,7 +424,7 @@
 }
 
 .wgTrailShakedown {
-    color: var(--lp-accent-orange, #B04E1B);
+    color: var(--lp-accent, #B04E1B);
     font-weight: 650;
 }
 

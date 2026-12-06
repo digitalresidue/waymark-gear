@@ -577,8 +577,8 @@ export default {
 
 .lpGearChipActive {
     // The sidebar is white since the redesign, which left white text on white.
-    background: var(--lp-primary);
-    color: var(--lp-primary-ink);
+    background: var(--lp-control);
+    color: var(--lp-control-ink);
 }
 
 .lpGearList {
@@ -620,9 +620,9 @@ export default {
 // out-shout the gear names, which are what you're scanning.
 .lpGearAdd {
     align-items: center;
-    border: 1.5px solid var(--lp-accent-green-deep);
+    border: 1.5px solid var(--lp-secondary);
     border-radius: 50%;
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     cursor: pointer;
     display: flex;
     flex: 0 0 auto;
@@ -637,13 +637,13 @@ export default {
 // While its picker is open the + becomes the dismiss control, so it reads as
 // pressed and turns into an ✕.
 .lpGearAddOpen {
-    background: var(--lp-accent-green-deep);
+    background: var(--lp-secondary);
     color: $grey-0;
     transform: rotate(45deg);
 }
 
 .lpGearInList {
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     flex: 0 0 auto;
     font-size: 12px;
     font-weight: 700;

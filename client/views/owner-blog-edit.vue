@@ -469,8 +469,8 @@ export default {
 
     &:hover,
     &:focus-within {
-        border-color: var(--lp-accent-green-deep);
-        color: var(--lp-accent-green-deep);
+        border-color: var(--lp-secondary);
+        color: var(--lp-secondary);
     }
 }
 
@@ -541,8 +541,8 @@ export default {
     }
 
     &.wgActive {
-        background: var(--lp-primary);
-        color: var(--lp-primary-ink);
+        background: var(--lp-control);
+        color: var(--lp-control-ink);
     }
 
     span {
@@ -585,7 +585,7 @@ export default {
     }
 
     a {
-        color: var(--lp-link-blue);
+        color: var(--lp-link);
         text-decoration: underline;
     }
 
@@ -624,7 +624,7 @@ export default {
     position: relative;
 
     &.wgEdSelected {
-        border-color: var(--lp-accent-green);
+        border-color: var(--lp-secondary-soft);
     }
 }
 
@@ -694,7 +694,7 @@ export default {
 }
 
 .wgEdGearKind {
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     font-weight: 700;
 }
 

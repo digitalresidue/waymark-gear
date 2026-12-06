@@ -50,7 +50,7 @@
 
     &.wgActive {
         background: var(--lp-active-bg);
-        color: var(--lp-accent-green-deep);
+        color: var(--lp-secondary);
         font-weight: 600;
     }
 }
@@ -509,7 +509,7 @@
 }
 
 .wgHeaderBellCount {
-    background: var(--lp-accent-orange, #B04E1B);
+    background: var(--lp-accent, #B04E1B);
     border-radius: 99px;
     color: #fff;
     font-size: 10px;
@@ -541,10 +541,10 @@
 
     .lpAvatar {
         align-items: center;
-        background: var(--lp-primary);
+        background: var(--lp-control);
         border: 0;
         border-radius: 50%;
-        color: var(--lp-primary-ink, #fff);
+        color: var(--lp-control-ink, #fff);
         cursor: pointer;
         display: flex;
         font: inherit;
@@ -649,7 +649,7 @@ button.wgCookieSettings,
     }
 
     a {
-        color: var(--lp-primary);
+        color: var(--lp-control);
     }
 }
 
@@ -686,10 +686,10 @@ button.wgCookieSettings,
 
 // Doubled class: page-wide button rules otherwise win on the text color.
 .wgConsentBtn.wgConsentBtn {
-    background: var(--lp-primary);
+    background: var(--lp-control);
     border: 0;
     border-radius: 10px;
-    color: var(--lp-primary-ink);
+    color: var(--lp-control-ink);
     cursor: pointer;
     flex: 0 1 150px;
     font: inherit;
@@ -698,11 +698,11 @@ button.wgCookieSettings,
     padding: 8px 14px;
 
     &:hover {
-        background: color-mix(in srgb, var(--lp-primary) 88%, #000);
+        background: color-mix(in srgb, var(--lp-control) 88%, #000);
     }
 
     &:focus-visible {
-        outline: 3px solid var(--lp-accent-green);
+        outline: 3px solid var(--lp-secondary-soft);
         outline-offset: 2px;
     }
 }
@@ -719,9 +719,9 @@ button.wgCookieSettings,
 
 // "Skip to content": the first thing a keyboard reaches, shown only when focused.
 .wgSkipLink {
-    background: var(--lp-primary);
+    background: var(--lp-control);
     border-radius: 0 0 10px;
-    color: var(--lp-primary-ink);
+    color: var(--lp-control-ink);
     font-weight: 650;
     left: 0;
     padding: 10px 16px;

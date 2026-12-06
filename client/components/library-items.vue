@@ -386,7 +386,7 @@ export default {
     padding: 6px 12px;
 
     &:focus-within {
-        border-color: var(--lp-link-blue);
+        border-color: var(--lp-link);
         box-shadow: var(--lp-focus-ring);
     }
 
@@ -524,9 +524,9 @@ export default {
     padding: 2px 9px;
 
     &[aria-pressed="true"] {
-        background: var(--lp-primary);
-        border-color: var(--lp-primary);
-        color: var(--lp-primary-ink);
+        background: var(--lp-control);
+        border-color: var(--lp-control);
+        color: var(--lp-control-ink);
     }
 }
 
@@ -549,7 +549,7 @@ export default {
     line-height: 1.2;
     margin-left: auto;
     min-height: 0;
-    color: var(--lp-link-blue, var(--lp-primary));
+    color: var(--lp-link, var(--lp-control));
     cursor: pointer;
     font: inherit;
     font-size: 11.5px;

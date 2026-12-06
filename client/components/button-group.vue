@@ -93,7 +93,7 @@ export default {
 .lpButtonGroupOptionSelected {
     &,
     &:hover {
-        background: var(--lp-selected-bg);
+        background: var(--lp-selected);
         color: $grey-0;
     }
 }
@@ -111,7 +111,7 @@ export default {
     position: absolute;
 
     &:focus-visible + .lpButtonGroupText::after {
-        border: 2px solid var(--lp-link-blue);
+        border: 2px solid var(--lp-link);
         border-radius: 4px;
         content: '';
         inset: 1px;

@@ -321,9 +321,9 @@ export default {
     }
 
     &.wgAdded {
-        background: var(--lp-primary);
-        border-color: var(--lp-primary);
-        color: var(--lp-primary-ink);
+        background: var(--lp-control);
+        border-color: var(--lp-control);
+        color: var(--lp-control-ink);
     }
 }
 
@@ -338,6 +338,6 @@ export default {
 }
 
 .wgCatalogNotice {
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
 }
 </style>

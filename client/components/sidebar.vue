@@ -346,7 +346,7 @@ export default {
 }
 
 .lpSidebarNew {
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     cursor: pointer;
     font-size: 12px;
     font-weight: 600;
@@ -447,13 +447,13 @@ $panelWidth: 380px;
     }
 
     &:focus-visible {
-        outline: 2px solid var(--lp-accent-green-deep);
+        outline: 2px solid var(--lp-secondary);
         outline-offset: 1px;
     }
 
     &.wgOn {
         background: var(--lp-active-bg);
-        color: var(--lp-accent-green-deep);
+        color: var(--lp-secondary);
     }
 }
 
@@ -479,8 +479,8 @@ $panelWidth: 380px;
 }
 
 .wgRailBtn.wgOn .wgRailCount {
-    background: var(--lp-accent-green-deep);
-    color: var(--lp-primary-ink);
+    background: var(--lp-secondary);
+    color: var(--lp-control-ink);
 }
 
 .wgRailSep {
@@ -609,7 +609,7 @@ $panelWidth: 380px;
     text-align: left;
 
     &:hover {
-        border-color: var(--lp-accent-green-deep);
+        border-color: var(--lp-secondary);
     }
 }
 
@@ -635,7 +635,7 @@ $panelWidth: 380px;
 }
 
 .wgCurrentListSwitch {
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
     flex: none;
     font-size: 13px;
     font-weight: 650;

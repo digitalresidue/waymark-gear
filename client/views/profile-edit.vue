@@ -459,7 +459,7 @@ export default {
 
 .wgProfileUpload {
     background: rgba(255, 255, 255, 0.92);
-    color: #1D3B30;
+    color: var(--lp-secondary-fill);
     cursor: pointer;
 }
 
@@ -478,10 +478,10 @@ export default {
 
 .wgProfileAvatarEdit {
     align-items: center;
-    background: var(--lp-primary);
+    background: var(--lp-control);
     border: 4px solid var(--lp-surface);
     border-radius: 50%;
-    color: var(--lp-primary-ink);
+    color: var(--lp-control-ink);
     display: flex;
     font-family: $font-display;
     font-size: 40px;
@@ -568,7 +568,7 @@ export default {
     min-height: 40px;
 
     input {
-        accent-color: var(--lp-primary);
+        accent-color: var(--lp-control);
         flex: none;
         height: 20px;
         width: 20px;

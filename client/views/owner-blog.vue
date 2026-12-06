@@ -205,7 +205,7 @@ export default {
     text-decoration: none;
 
     &:hover {
-        color: var(--lp-accent-green-deep);
+        color: var(--lp-secondary);
         text-decoration: underline;
     }
 }
@@ -296,7 +296,7 @@ export default {
     font-weight: 650;
 
     &.wgOk {
-        color: var(--lp-accent-green-deep);
+        color: var(--lp-secondary);
     }
 
     &.wgWait {
@@ -324,6 +324,6 @@ export default {
 
 .wgBlogState-published {
     background: var(--lp-active-bg);
-    color: var(--lp-accent-green-deep);
+    color: var(--lp-secondary);
 }
 </style>

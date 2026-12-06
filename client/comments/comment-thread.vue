@@ -284,8 +284,8 @@ export default {
     width: 100%;
 
     &:focus {
-        border-color: var(--lp-primary);
-        outline: 2px solid color-mix(in srgb, var(--lp-primary) 30%, transparent);
+        border-color: var(--lp-control);
+        outline: 2px solid color-mix(in srgb, var(--lp-control) 30%, transparent);
     }
 }
 
@@ -301,7 +301,7 @@ export default {
     background: transparent;
     border: 0;
     border-radius: 999px;
-    color: var(--lp-link-blue, var(--lp-primary));
+    color: var(--lp-link, var(--lp-control));
     cursor: pointer;
     font: inherit;
     font-size: 13px;
@@ -316,8 +316,8 @@ export default {
 }
 
 .wgThreadBtnPrimary {
-    background: var(--lp-primary);
-    color: var(--lp-primary-ink);
+    background: var(--lp-control);
+    color: var(--lp-control-ink);
     font-size: 14px;
     min-height: 38px;
     padding: 6px 18px;
@@ -366,9 +366,9 @@ export default {
 
 .wgCommentAvatar {
     align-items: center;
-    background: var(--lp-primary);
+    background: var(--lp-control);
     border-radius: 50%;
-    color: var(--lp-primary-ink);
+    color: var(--lp-control-ink);
     display: inline-flex;
     font-size: 12px;
     font-weight: 800;

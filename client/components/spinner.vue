@@ -19,7 +19,7 @@ $spinnerSize: 18px;
 
 .lpSpinner::before {
     animation: spinner 0.6s linear infinite;
-    border: 1px solid var(--lp-accent-orange);
+    border: 1px solid var(--lp-accent);
     border-radius: 50%;
     border-top-color: transparent;
     content: "";

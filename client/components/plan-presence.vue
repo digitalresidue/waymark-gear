@@ -45,10 +45,10 @@ export default {
 .wgPresenceFace,
 .wgPresenceMore {
     align-items: center;
-    background: #B04E1B;
+    background: var(--lp-action);
     border: 2px solid var(--lp-bg, #fff);
     border-radius: 50%;
-    color: #fff;
+    color: var(--lp-action-ink);
     display: inline-flex;
     font-size: 11px;
     font-weight: 800;

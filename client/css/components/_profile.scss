@@ -59,10 +59,10 @@
 
 .wgProfileAvatar {
     align-items: center;
-    background: var(--lp-primary);
+    background: var(--lp-control);
     border: 5px solid var(--lp-bg);
     border-radius: 50%;
-    color: var(--lp-primary-ink);
+    color: var(--lp-control-ink);
     display: flex;
     font-family: $font-display;
     font-size: 56px;
@@ -129,7 +129,7 @@
         text-decoration: none;
 
         &:hover {
-            border-color: var(--lp-primary);
+            border-color: var(--lp-control);
         }
     }
 }
@@ -180,7 +180,7 @@
         text-decoration: none;
 
         &[aria-current="page"] {
-            border-color: var(--lp-primary);
+            border-color: var(--lp-control);
             color: var(--lp-text);
         }
     }
@@ -206,7 +206,7 @@
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 
     .wgKitCardLink {
-        border-left: 4px solid var(--lp-primary);
+        border-left: 4px solid var(--lp-control);
     }
 
     .wgKitCardWeight {
@@ -228,7 +228,7 @@
     transition: border-color 0.15s, transform 0.15s;
 
     &:hover {
-        border-color: var(--lp-primary);
+        border-color: var(--lp-control);
     }
 }
 
@@ -409,8 +409,8 @@
     width: 32px;
 
     &[aria-pressed="true"] {
-        background: var(--lp-primary);
-        color: var(--lp-primary-ink);
+        background: var(--lp-control);
+        color: var(--lp-control-ink);
     }
 }
 

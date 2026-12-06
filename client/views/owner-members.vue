@@ -179,8 +179,8 @@ export default {
 }
 
 .wgBadgeSupporter {
-    background: var(--lp-primary);
-    color: var(--lp-primary-ink);
+    background: var(--lp-control);
+    color: var(--lp-control-ink);
 }
 
 .wgMembersPager {
