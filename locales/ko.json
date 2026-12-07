@@ -248,6 +248,7 @@
   "spec.red_light": "적색광",
   "spec.ip_rating": "방수 등급",
   "spec.capacity_mah": "용량",
+  "spec.rated_mah": "정격 용량",
   "spec.energy_wh": "정격 에너지",
   "spec.input_ports": "입력 포트",
   "spec.input_modes": "입력 프로필",

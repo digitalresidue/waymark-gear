@@ -218,8 +218,12 @@ export const SPEC_FIELDS = {
     // Power banks. Rated energy is what airlines go by (100 Wh carry-on).
     // Input is how it's recharged; Out 1 and Out 2 are its two main outputs,
     // since what a bank delivers depends on the port you plug into.
-    capacity_mah: { label: 'Capacity', ...num(0, 60000, { integer: true, suffix: 'mAh', range: [3000, 27000], better: 'high', swap: { atLeast: 0.8 } }) },
-    energy_wh: { label: 'Rated energy', ...num(0, 1000, { suffix: 'Wh', units: ['watt-hours', 'watt hours', 'watthours'], range: [10, 100], better: 'high' }) },
+    // Capacity is the cells' (10,000 mAh); rated capacity what comes out at
+    // 5V after conversion losses (often 6,000 to 7,000 of those 10,000).
+    // Both are printed in mAh. Rated energy is the Wh airlines go by.
+    capacity_mah: { label: 'Capacity', ...num(0, 60000, { integer: true, suffix: 'mAh', range: [3000, 27000], better: 'high', swap: { atLeast: 0.8 } }), placeholder: 'e.g. 10000 mAh' },
+    rated_mah: { label: 'Rated capacity', ...num(0, 60000, { integer: true, suffix: 'mAh', range: [2000, 20000], better: 'high' }), placeholder: 'e.g. 7000 mAh (at 5V)' },
+    energy_wh: { label: 'Rated energy', ...num(0, 1000, { suffix: 'Wh', units: ['watt-hours', 'watt hours', 'watthours'], range: [10, 100], better: 'high' }), placeholder: 'e.g. 37 Wh (airlines allow 100)', hint: 'watt-hours; a mAh number goes in Capacity or Rated capacity' },
     input_ports: { label: 'Input port', ...multi([['usb_c', 'USB-C'], ['micro_usb', 'Micro-USB'], ['lightning', 'Lightning'], ['dc', 'DC barrel'], ['wireless', 'Wireless (Qi)'], ['solar', 'Built-in solar']]), aliases: PORT_ALIASES },
     input_modes: { label: 'Input profiles', ...multi(INPUT_PROFILES), placeholder: 'e.g. 5V 3A; 9V 2A; 12V 1.5A' },
     input_w: { label: 'Max input', ...num(0, 300, { suffix: 'W', units: ['watt', 'watts'], range: [10, 100], better: 'high' }) },
@@ -359,7 +363,7 @@ export const SPEC_TYPES = [
     {
         id: 'power', label: 'Power bank', categories: ['Power Bank', 'Battery Bank', 'Battery Pack', 'Portable Charger'],
         fields: [
-            'capacity_mah', 'energy_wh',
+            'capacity_mah', 'rated_mah', 'energy_wh',
             'input_ports', 'input_modes', 'input_w',
             'output_w', 'out1_port', 'out1_modes', 'out1_w', 'out2_port', 'out2_modes', 'out2_w',
             'usb_c_ports', 'usb_a_ports', 'passthrough', 'ip_rating', 'gender',
@@ -473,7 +477,7 @@ export function readSpec(key, raw) {
         const unit = m ? m[2].trim().toLowerCase() : '';
         const units = [field.suffix, ...(field.units || [])].filter(Boolean).map((u) => u.toLowerCase());
         const n = m ? Number(m[1]) : NaN;
-        const range = `${field.label}: a number from ${field.min} to ${field.max}${field.suffix ? ` ${field.suffix}` : ''}`;
+        const range = `${field.label}: a number from ${field.min} to ${field.max}${field.suffix ? ` ${field.suffix}` : ''}${field.hint ? ` (${field.hint})` : ''}`;
         if (!m || (unit && !units.includes(unit))) return { error: range };
         // Gallons of filter lifespan, in liters.
         const value = unit === 'gal' ? n * 3.785411784 : n;

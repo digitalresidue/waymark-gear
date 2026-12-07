@@ -252,6 +252,7 @@
   "spec.red_light": "Rotlicht",
   "spec.ip_rating": "Wasserschutz",
   "spec.capacity_mah": "Kapazität",
+  "spec.rated_mah": "Nennkapazität",
   "spec.energy_wh": "Nennenergie",
   "spec.input_ports": "Eingang",
   "spec.input_modes": "Eingangsprofile",
