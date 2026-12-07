@@ -533,7 +533,8 @@ sheet without spec columns leaves specs as they are.
 | Column | Field | Value |
 |---|---|---|
 | `capacity_mah` | Capacity | whole number in mAh, e.g. `27,000 mAh` |
-| `energy_wh` | Rated energy | number in Wh, e.g. `99.9 Wh` (airlines allow up to 100 Wh in carry-on) |
+| `rated_mah` | Rated capacity | whole number in mAh, what comes out at 5V, e.g. `7,000 mAh` (Capacity is the cells', e.g. `10,000 mAh`) |
+| `energy_wh` | Rated energy | number in Wh, e.g. `99.9 Wh` (airlines allow up to 100 Wh in carry-on). A mAh number goes in Capacity or Rated capacity |
 | `input_ports` | Input port | any of USB-C / Micro-USB / Lightning / DC barrel / Wireless (Qi) / Built-in solar, separated by `;` |
 | `input_modes` | Input profiles | any of the charging profiles below it's charged at, separated by `;`, e.g. `5V 3A; 9V 2A; 12V 1.5A` |
 | `input_w` | Max input | number in W, e.g. `30 W` |

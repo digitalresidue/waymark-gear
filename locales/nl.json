@@ -259,6 +259,7 @@
   "spec.red_light": "Rood licht",
   "spec.ip_rating": "Waterbestendigheid",
   "spec.capacity_mah": "Capaciteit",
+  "spec.rated_mah": "Nominale capaciteit",
   "spec.energy_wh": "Nominale energie",
   "spec.input_ports": "Ingang",
   "spec.input_modes": "Ingangsprofielen",

@@ -255,6 +255,7 @@
   "spec.red_light": "红光",
   "spec.ip_rating": "防水等级",
   "spec.capacity_mah": "容量",
+  "spec.rated_mah": "额定容量",
   "spec.energy_wh": "额定能量",
   "spec.input_ports": "输入接口",
   "spec.input_modes": "输入协议档位",

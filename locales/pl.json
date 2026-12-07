@@ -267,6 +267,7 @@
   "spec.red_light": "Czerwone światło",
   "spec.ip_rating": "Odporność na wodę",
   "spec.capacity_mah": "Pojemność",
+  "spec.rated_mah": "Pojemność znamionowa",
   "spec.energy_wh": "Energia znamionowa",
   "spec.input_ports": "Port wejściowy",
   "spec.input_modes": "Profile wejścia",

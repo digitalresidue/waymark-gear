@@ -320,4 +320,14 @@ describe('Fit and sizes: what tells one size of a product from another', () => {
         assert.deepEqual(bank.errors, []);
         assert.deepEqual(specRows('Power Bank', bank.specs).map((r) => r.label), ['Capacity', 'Rated energy', 'Input profiles', 'Max input', 'Out 1 port', 'Out 1 profiles']);
     });
+
+    test('power banks: capacity and rated capacity in mAh, rated energy in Wh with a pointer for mAh numbers', () => {
+        assert.ok(specTypeFor('Power Bank').fields.indexOf('rated_mah') === specTypeFor('Power Bank').fields.indexOf('capacity_mah') + 1);
+        assert.deepEqual(readSpec('rated_mah', '7000 mAh'), { value: 7000 });
+        assert.deepEqual(readSpec('rated_mah', '10,000'), { value: 10000 });
+        assert.deepEqual(readSpec('capacity_mah', '26800 mAh'), { value: 26800 });
+        assert.match(readSpec('energy_wh', '7000').error, /mAh number goes in Capacity or Rated capacity/);
+        assert.deepEqual(readSpec('energy_wh', '36 Wh'), { value: 36 });
+        assert.equal(formatSpec('rated_mah', 7000), '7000 mAh');
+    });
 });

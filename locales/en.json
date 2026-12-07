@@ -259,6 +259,7 @@
   "spec.red_light": "Red light",
   "spec.ip_rating": "Water resistance",
   "spec.capacity_mah": "Capacity",
+  "spec.rated_mah": "Rated capacity",
   "spec.energy_wh": "Rated energy",
   "spec.input_ports": "Input port",
   "spec.input_modes": "Input profiles",

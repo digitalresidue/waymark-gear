@@ -255,6 +255,7 @@
   "spec.red_light": "赤色灯",
   "spec.ip_rating": "防水性能",
   "spec.capacity_mah": "容量",
+  "spec.rated_mah": "定格容量",
   "spec.energy_wh": "定格エネルギー",
   "spec.input_ports": "入力ポート",
   "spec.input_modes": "入力プロファイル",
