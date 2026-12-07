@@ -949,8 +949,9 @@ router.get('/explore', async (req, res) => {
         const categories = await catalogCategories();
         const index = exploreIndex(categories);
         const t = currentT();
-        // Pack's sub-items are its pack types (Packs, Fastpacks, Hydration
-        // vests, Daypacks), linked straight to that filter, not its categories.
+        // Pack's and Water's sub-items are their types (Fastpacks, Daypacks;
+        // Filters, Bottles, Bladders), linked straight to that filter, not
+        // their categories.
         const subtypeChildren = {};
         for (const [slug, sub] of Object.entries(await catalogSubtypes(categories, { limit: MAX_SECTION_ITEMS }))) {
             const p = { slug };

@@ -115,8 +115,13 @@ export const DEFAULT_GROUPS = [
     {
         name: 'Water',
         types: ['Bottle', 'Water Bottle', 'Bladder', 'Hydration Bladder', 'Reservoir', 'Filter', 'Water Filter',
-            // Every name a filter goes by (the filter spec type's categories).
-            'Water Treatment', 'Water Purifier', 'Purifier', 'Water Purification', 'Water Filtration', 'Gravity Filter', 'Squeeze Filter'],
+            // Every name a filter or treatment goes by (the filter spec type's categories).
+            'Water Treatment', 'Water Purifier', 'Purifier', 'Water Purification', 'Water Filtration', 'Gravity Filter', 'Squeeze Filter',
+            'UV Purifier', 'Steripen', 'Water Tablets', 'Purification Tablets', 'Tablets', 'Drops', 'Water Treatment Drops',
+            // And the rest of the water gear (the water spec type's categories).
+            'Water Kit', 'Water System', 'Water Gear', 'Hydration', 'Hydration System', 'Hydration Reservoir',
+            'Soft Flask', 'Flask', 'Canteen', 'Water Storage', 'Water Bag', 'Dirty Bag', 'Gravity Bag', 'Water Container',
+            'Water Accessories', 'Hose', 'Drinking Tube', 'Bite Valve', 'Scoop', 'Water Scoop', 'Prefilter'],
     },
     {
         name: 'Lights & Electronics',
