@@ -38,6 +38,7 @@ import { mailEnabled } from './mail.js';
 import knex from './db.js';
 import { youTubeId, TRIP_TYPES } from '../client/utils/gear-meta.js';
 import { SPEC_FIELDS } from '../client/utils/gear-specs.js';
+import { PARENTS } from '../client/utils/explore.js';
 import { profileForEditing, updateProfile, ProfileError } from './profiles.js';
 import { googleEnabled } from './google.js';
 import { logWithRequest, logger } from './log.js';
@@ -599,7 +600,15 @@ router.get('/api/config', (req, res) => {
     res.json({ googleEnabled: googleEnabled(), weightClasses: kits.WEIGHT_CLASSES.map(({ id, label, range }) => ({ id, label, range })) });
 });
 
-const PACK_TYPES = SPEC_FIELDS.pack_type.options.map(([v]) => v);
+// Sub-items a search can ask for (?pack_type=fastpack, ?water_type=bottle).
+const SUBTYPE_KEYS = PARENTS.filter((p) => p.subtypes).map((p) => p.subtypes);
+function subtypeQuery(query) {
+    for (const key of SUBTYPE_KEYS) {
+        const value = String(query[key] || '');
+        if (value && SPEC_FIELDS[key].options.some(([v]) => v === value)) return { key, value };
+    }
+    return null;
+}
 
 router.get('/api/catalog', pub(async (req, res) => {
     const ids = req.query.ids ? String(req.query.ids).split(',').slice(0, 200) : undefined;
@@ -615,8 +624,8 @@ router.get('/api/catalog', pub(async (req, res) => {
         specs: catalog.specFilters(req.query),
         // A search puts the gear members rate best first; ?sort=name keeps A-Z.
         sort: req.query.sort === 'name' ? '' : (req.query.q || req.query.sort === 'rating' ? 'rating' : ''),
-        // ?pack_type=fastpack with Pack's ?categories=: one of Pack's sub-items.
-        packType: PACK_TYPES.includes(String(req.query.pack_type)) ? String(req.query.pack_type) : '',
+        // ?pack_type=fastpack or ?water_type=bottle with the parent's ?categories=: one of its sub-items.
+        subtype: subtypeQuery(req.query),
     });
     res.set('Cache-Control', 'public, max-age=60');
     res.json({ ...result, items: result.items.map(catalog.publicEntry) });

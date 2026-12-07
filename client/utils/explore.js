@@ -19,7 +19,9 @@ export const PARENTS = [
     { slug: 'sleep-system', name: 'Sleep System', note: 'Quilts, bags, pads and pillows' },
     { slug: 'clothing', name: 'Clothing', note: 'Layers, shells, pants, gloves, socks and shoes' },
     { slug: 'cook-kit', name: 'Cook Kit', note: 'Stoves, fuel, pots and utensils' },
-    { slug: 'water', name: 'Water', note: 'Bottles, bladders and filters' },
+    // Water's sub-items are its water types too: a "Water Kit" category of a
+    // filter and a bottle splits into Filters and Bottles.
+    { slug: 'water', name: 'Water', note: 'Bottles, bladders and filters', subtypes: 'water_type' },
     { slug: 'lights-electronics', name: 'Lights & Electronics', note: 'Headlamps, watches, chargers and cables' },
 ];
 const PARENT_BY_GROUP = { Shelter: 'shelter', 'Sleep System': 'sleep-system', Clothing: 'clothing', 'Cook Kit': 'cook-kit', Water: 'water', 'Lights & Electronics': 'lights-electronics' };
@@ -117,16 +119,65 @@ export function inferPackType(category) {
     return 'pack';
 }
 
+// A water item's type when the catalog hasn't said. Most categories say it
+// ("Soft Flask", "Water Tablets"); a loose one ("Water", "Water Kit",
+// "Hydration") goes by the item's name ("Sawyer Squeeze" is a filter,
+// "Smartwater 1 L" a bottle). With no name to go on, a loose category gives
+// null. Catalog saves store the answer (server/catalog.js), so the owner can
+// correct it.
+const WATER_BY_CATEGORY = {
+    filter: ['Filter', 'Water Filter', 'Water Treatment', 'Water Purifier', 'Purifier', 'Water Purification', 'Water Filtration', 'Gravity Filter', 'Squeeze Filter', 'UV Purifier', 'Steripen'],
+    treatment: ['Water Tablets', 'Purification Tablets', 'Tablets', 'Drops', 'Water Treatment Drops'],
+    bottle: ['Bottle', 'Water Bottle', 'Canteen'],
+    soft_flask: ['Soft Flask', 'Flask'],
+    bladder: ['Bladder', 'Hydration Bladder', 'Reservoir', 'Hydration Reservoir'],
+    storage: ['Water Storage', 'Water Bag', 'Dirty Bag', 'Gravity Bag', 'Water Container'],
+    accessory: ['Water Accessories', 'Hose', 'Drinking Tube', 'Bite Valve', 'Scoop', 'Water Scoop', 'Prefilter'],
+};
+const WATER_TYPE_OF = new Map(Object.entries(WATER_BY_CATEGORY).flatMap(([v, names]) => names.map((n) => [categoryKey(n), v])));
+// By name, first match wins: treatment before filter ("Katadyn Micropur
+// tablets"), the bits before brands ("Sawyer coupler" is an accessory),
+// filter before bags ("Sawyer squeeze pouch" comes with a filter).
+const WATER_BY_NAME = [
+    ['treatment', /tablet|\bdrops?\b|aquamira|micropur|chlorine|potable aqua/i],
+    ['accessory', /hose|tube|bite valve|adapter|coupler|scoop|syringe|backflush|plunger|prefilter|\bcap\b|cleaning/i],
+    ['filter', /filter|purif|steripen|sawyer|lifestraw|befree|be free|grayl|gravityworks|quickdraw|squeeze|\buv\b/i],
+    ['soft_flask', /flask/i],
+    ['bladder', /bladder|reservoir|hydration (pack|system)|crux|big zip|hydrapak shape/i],
+    ['storage', /dirty bag|water bag|vecto|jug|dromedary|bucket|gravity bag|collapsible|storage/i],
+    ['bottle', /bottle|smartwater|nalgene|canteen|\b\d+(\.\d+)? ?(l|liter|litre|ml|oz)\b/i],
+];
+export function inferWaterType(category, name = '') {
+    const byCategory = WATER_TYPE_OF.get(categoryKey(category));
+    if (byCategory) return byCategory;
+    const hit = WATER_BY_NAME.find(([, re]) => re.test(String(name || '')));
+    if (hit) return hit[0];
+    return name ? 'accessory' : null;
+}
+
 // The sub-items in order, named as a heading over many ("Fastpacks").
 // Daypacks are one of them, apart from Packs: too small for a long trip.
-const SUBTYPE_NAMES = { pack_type: [['pack', 'Packs'], ['fastpack', 'Fastpacks'], ['hydration_vest', 'Hydration vests'], ['daypack', 'Daypacks']] };
+const SUBTYPE_NAMES = {
+    pack_type: [['pack', 'Packs'], ['fastpack', 'Fastpacks'], ['hydration_vest', 'Hydration vests'], ['daypack', 'Daypacks']],
+    water_type: [['filter', 'Filters & purifiers'], ['treatment', 'Tablets & drops'], ['bottle', 'Bottles'], ['soft_flask', 'Soft flasks'], ['bladder', 'Bladders & reservoirs'], ['storage', 'Bags & storage'], ['accessory', 'Accessories']],
+};
+
+/** A catalog entry's sub-item value under its parent ('fastpack', 'filter'), inferred when it isn't set. */
+export function subtypeOf(key, category, name, specs = {}) {
+    if (specs[key]) return specs[key];
+    if (key === 'pack_type') return inferPackType(category);
+    if (key === 'water_type') return inferWaterType(category, name);
+    return null;
+}
 
 /**
- * Of these catalog categories, the ones whose gear is this pack type when it
- * doesn't say (inferPackType): for searching by pack type the way Explore
- * counts (a "Fastpack" with no pack type is a fastpack).
+ * Of these catalog categories, the ones whose gear is this sub-item when it
+ * doesn't say, going by the category alone: for searching by a sub-item the
+ * way Explore counts (a "Fastpack" with no pack type is a fastpack, a "Soft
+ * Flask" a soft flask). Loose categories ("Water Kit") rely on the stored type.
  */
-export const categoriesOfPackType = (categories, value) => categories.filter((c) => inferPackType(c) === value);
+export const categoriesOfSubtype = (key, categories, value) => categories.filter((c) => subtypeOf(key, c, '') === value);
+export const categoriesOfPackType = (categories, value) => categoriesOfSubtype('pack_type', categories, value);
 
 /**
  * A parent's sub-items when they're a spec rather than its categories
@@ -149,6 +200,16 @@ export function subtypesOf(slug, items) {
     };
 }
 
+// A pack's or water item's sub-item, filled in when the catalog hasn't said.
+function withSubtype(type, entry, specs) {
+    if (type === 'pack' && !specs.pack_type) return { ...specs, pack_type: inferPackType(entry.category) };
+    if ((type === 'water' || type === 'filter') && !specs.water_type) {
+        const v = inferWaterType(entry.category, entry.name);
+        return v ? { ...specs, water_type: v } : specs;
+    }
+    return specs;
+}
+
 /** A catalog entry as the filters see it. */
 export function filterItem(entry) {
     const type = (specTypeFor(entry.category) || {}).id || '';
@@ -162,7 +223,7 @@ export function filterItem(entry) {
         brand: entry.brand || '',
         weight: Math.round((Number(entry.weightMg) || 0) / 1000 * 10) / 10, // grams
         price: entry.price === null || entry.price === undefined ? null : Number(entry.price),
-        specs: type === 'pack' && !specs.pack_type ? { ...specs, pack_type: inferPackType(entry.category) } : specs,
+        specs: withSubtype(type, entry, specs),
         name: entry.name,
         // Ranking score (client/utils/ratings.js) and how many rated it.
         score: ratingScore(entry.rating && entry.rating.average, entry.rating && entry.rating.count),

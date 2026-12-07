@@ -349,6 +349,52 @@ test('Pack lists its pack types as sub-items: on the Explore page and over the P
     await expect(page.locator('[data-subtype][aria-current="true"]')).toHaveCount(0);
 });
 
+test('Water lists its water types as sub-items; a "Water Kit" splits by what each item is', async ({ page, browser }, testInfo) => {
+    const owner = await (await browser.newContext()).newPage();
+    const username = `wge2eowner${testInfo.workerIndex}`;
+    const r = await owner.request.post(url('/register'), { data: { username, email: `${username}@example.com`, password: 'testtest' } });
+    if (r.status() !== 200) expect((await owner.request.post(url('/signin'), { data: { username, password: 'testtest' } })).status()).toBe(200);
+    const b = `Wt${Date.now().toString(36)}${testInfo.workerIndex}`;
+    // A loose "Water Kit" category, plus categories that say what they are.
+    const csv = ['sku,name,brand,category,weight,unit,price,status',
+        `${b}-1,${b} Squeeze filter,${b},Water Kit,3,oz,40,published`,
+        `${b}-2,${b} Smartwater 1 L bottle,${b},Water Kit,1.3,oz,3,published`,
+        `${b}-3,${b} Flask 500,${b},Soft Flask,1,oz,30,published`,
+        `${b}-4,${b} Drops,${b},Water Tablets,1,oz,15,published`].join('\n');
+    expect((await owner.request.post(url('/api/admin/catalog/import/apply'), { data: { csv } })).ok()).toBe(true);
+    // The type is stored, so the owner sees it in the editor and can change it.
+    const stored = (await (await owner.request.get(url(`/api/admin/catalog?q=${b}&limit=10`))).json()).items;
+    expect(Object.fromEntries(stored.map((i: { name: string, specs: Record<string, string> }) => [i.name.replace(`${b} `, ''), i.specs.water_type]))).toEqual({
+        'Squeeze filter': 'filter', 'Smartwater 1 L bottle': 'bottle', 'Flask 500': 'soft_flask', Drops: 'treatment',
+    });
+    await owner.context().close();
+
+    // The Explore page: no separate "Water Kit"; Water's sub-items are the types.
+    await page.goto(url('/explore'));
+    await expect(page.locator('[data-testid="explore-section"][data-slug="water-kit"]')).toHaveCount(0);
+    const water = page.locator('[data-testid="explore-section"][data-slug="water"]');
+    const kids = water.getByTestId('explore-child');
+    await expect(kids.filter({ hasText: 'Filters & purifiers' })).toHaveAttribute('href', '/explore/water?water_type=filter');
+    for (const n of ['Tablets & drops', 'Bottles', 'Soft flasks']) await expect(kids.filter({ hasText: n })).toHaveCount(1);
+
+    // Water with just bottles: the kit's bottle, not its filter.
+    await page.goto(url('/explore/water?water_type=bottle'));
+    const card = (name: string) => page.getByTestId('explore-item').filter({ hasText: name });
+    await expect(page.getByTestId('subtype-bottle')).toHaveAttribute('aria-current', 'true');
+    await expect(card(`${b} Smartwater 1 L bottle`)).toBeVisible();
+    await expect(card(`${b} Squeeze filter`)).toBeHidden();
+    await page.getByTestId('subtype-filter').click();
+    await expect(card(`${b} Squeeze filter`)).toBeVisible();
+    await expect(card(`${b} Smartwater 1 L bottle`)).toBeHidden();
+
+    // The catalog API, as the list editor's pickers ask it.
+    const names = async (q: string) => (await (await page.request.get(url(`/api/catalog?q=${b}&${q}`))).json()).items.map((i: { name: string }) => i.name.replace(`${b} `, '')).sort();
+    const cats = 'categories=Water Kit,Soft Flask,Water Tablets';
+    expect(await names(`${cats}&water_type=filter`)).toEqual(['Squeeze filter']);
+    expect(await names(`${cats}&water_type=soft_flask`)).toEqual(['Flask 500']);
+    expect(await names(`${cats}&water_type=treatment`)).toEqual(['Drops']);
+});
+
 test('shoes carry their upper and sole: imported, filtered on Explore, shown on the gear page', async ({ page, browser }, testInfo) => {
     const owner = await (await browser.newContext()).newPage();
     const username = `wge2eowner${testInfo.workerIndex}`;

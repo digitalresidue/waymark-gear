@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { parentOf, exploreIndex, resolveSection, filterItem, facetsFor, brandCounts, brandKey, readFilters, filtersToQuery, matchesFilters, sortItems, slugify, inferPackType, subtypesOf, categoriesOfPackType } from '../../client/utils/explore.js';
+import { parentOf, exploreIndex, resolveSection, filterItem, facetsFor, brandCounts, brandKey, readFilters, filtersToQuery, matchesFilters, sortItems, slugify, inferPackType, subtypesOf, categoriesOfPackType, inferWaterType, categoriesOfSubtype } from '../../client/utils/explore.js';
 
 const CATS = [
     { name: 'Tent', count: 3 }, { name: 'Tarps', count: 2 }, { name: 'Shelter', count: 4 }, { name: 'Top Quilt', count: 5 },
@@ -258,5 +258,36 @@ describe('Explore: clothes by any name the clothing specs know sit under Clothin
         assert.deepEqual(modes.options.map((o) => [o.value, o.count]), [['5v3a', 2], ['9v2a', 1], ['20v3a', 1]]);
         assert.deepEqual(banks.filter((i) => matchesFilters(i, readFilters(new URLSearchParams('input_modes=9v2a')))).map((i) => i.id), ['b1']);
         assert.deepEqual(banks.filter((i) => matchesFilters(i, readFilters(new URLSearchParams('input_modes=9v2a,20v3a')))).map((i) => i.id), ['b1', 'b2']);
+    });
+
+    test('Water: one section, its sub-items the water types, loose categories by name', () => {
+        // "Water Kit" and friends sit under Water, not on their own.
+        for (const c of ['Water Kit', 'Hydration', 'Soft Flask', 'Water Tablets', 'Dirty Bag', 'Bite Valve', 'Water Filter', 'Bottle']) assert.equal(parentOf(c), 'water', c);
+        // By category when it says; by name when it's loose.
+        assert.equal(inferWaterType('Soft Flask'), 'soft_flask');
+        assert.equal(inferWaterType('Water Tablets'), 'treatment');
+        assert.equal(inferWaterType('Water Kit', 'Sawyer Squeeze'), 'filter');
+        assert.equal(inferWaterType('Water Kit', 'Sawyer coupler'), 'accessory');
+        assert.equal(inferWaterType('Water Kit', 'Smartwater 1 L'), 'bottle');
+        assert.equal(inferWaterType('Water Kit', 'CNOC Vecto 3L'), 'storage');
+        assert.equal(inferWaterType('Hydration', 'Platypus Big Zip EVO 3L'), 'bladder');
+        assert.equal(inferWaterType('Water', 'Aquamira drops'), 'treatment');
+        assert.equal(inferWaterType('Water Kit', 'Mystery thing'), 'accessory');
+        assert.equal(inferWaterType('Water Kit'), null, 'a loose category with no name says nothing');
+        // Explore's sub-items: a "Water Kit" of a filter and a bottle splits.
+        const items = [
+            { id: 'w1', name: 'Sawyer Squeeze', brand: 'Sawyer', category: 'Water Kit', weightMg: 85000, specs: {} },
+            { id: 'w2', name: 'Smartwater 1 L', brand: 'Glaceau', category: 'Water Kit', weightMg: 38000, specs: {} },
+            { id: 'w3', name: 'HydraPak 500', brand: 'HydraPak', category: 'Soft Flask', weightMg: 30000, specs: {} },
+            { id: 'w4', name: 'BeFree', brand: 'Katadyn', category: 'Water Filter', weightMg: 59000, specs: {} },
+            { id: 'w5', name: 'Odd one', brand: 'X', category: 'Water Kit', weightMg: 10000, specs: { water_type: 'bladder' } },
+        ].map(filterItem);
+        assert.deepEqual(items.map((i) => i.specs.water_type), ['filter', 'bottle', 'soft_flask', 'filter', 'bladder']);
+        const sub = subtypesOf('water', items);
+        assert.equal(sub.key, 'water_type');
+        assert.deepEqual(sub.options.map((o) => [o.value, o.name, o.count]), [['filter', 'Filters & purifiers', 2], ['bottle', 'Bottles', 1], ['soft_flask', 'Soft flasks', 1], ['bladder', 'Bladders & reservoirs', 1]]);
+        // Searching by sub-item: categories that say it on their own.
+        assert.deepEqual(categoriesOfSubtype('water_type', ['Water Kit', 'Soft Flask', 'Flask', 'Bottle'], 'soft_flask'), ['Soft Flask', 'Flask']);
+        assert.deepEqual(categoriesOfSubtype('pack_type', ['Pack', 'Fastpack', 'Daypack'], 'fastpack'), ['Fastpack']);
     });
 });

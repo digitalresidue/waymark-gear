@@ -247,6 +247,10 @@ export const SPEC_FIELDS = {
     measuring_marks: { label: 'Measuring marks', ...yesNo },
 
     // Water filters
+    // Water's sub-items on Explore and in the catalog pickers (explore.js
+    // subtypes). Filled in from the category, or the name for a loose
+    // category like "Water Kit", when the catalog doesn't say.
+    water_type: { label: 'Water gear type', ...choice([['filter', 'Filter or purifier'], ['treatment', 'Tablets or drops'], ['bottle', 'Bottle'], ['soft_flask', 'Soft flask'], ['bladder', 'Bladder or reservoir'], ['storage', 'Bag or storage'], ['accessory', 'Accessory']]), aliases: { purifier: 'filter', waterfilter: 'filter', tablets: 'treatment', drops: 'treatment', chemical: 'treatment', waterbottle: 'bottle', flask: 'soft_flask', softflask: 'soft_flask', reservoir: 'bladder', hydrationbladder: 'bladder', bag: 'storage', dirtybag: 'storage', waterbag: 'storage', accessories: 'accessory' } },
     filter_type: { label: 'Type', ...choice([['squeeze', 'Squeeze'], ['gravity', 'Gravity'], ['pump', 'Pump'], ['straw', 'Straw'], ['bottle', 'Filter bottle'], ['inline', 'Inline'], ['chemical', 'Tablets or drops'], ['uv', 'UV']]), aliases: { tablets: 'chemical', drops: 'chemical', chlorine: 'chemical', chlorinedioxide: 'chemical', uvlight: 'uv' }, swap: 'same' },
     flow_rate: { label: 'Flow rate', ...num(0, 10, { suffix: 'L/min', units: ['l/min', 'lpm'], range: [0.2, 3], better: 'high' }) },
     pore_size: { label: 'Pore size', ...num(0, 5, { decimals: 2, suffix: 'µm', units: ['um', 'micron', 'microns'], range: [0.01, 0.5], better: 'low' }) },
@@ -374,8 +378,16 @@ export const SPEC_TYPES = [
         fields: ['pot_volume', 'material', 'lid', 'measuring_marks', 'gender'],
     },
     {
-        id: 'filter', label: 'Water filter', categories: ['Water Filter', 'Filter', 'Water Treatment', 'Water Purifier', 'Purifier', 'Water Purification', 'Water Filtration', 'Gravity Filter', 'Squeeze Filter'],
-        fields: ['filter_type', 'flow_rate', 'pore_size', 'removes_viruses', 'lifespan_l', 'gender'],
+        id: 'filter', label: 'Water filter', categories: ['Water Filter', 'Filter', 'Water Treatment', 'Water Purifier', 'Purifier', 'Water Purification', 'Water Filtration', 'Gravity Filter', 'Squeeze Filter',
+            'UV Purifier', 'Steripen', 'Water Tablets', 'Purification Tablets', 'Tablets', 'Drops', 'Water Treatment Drops'],
+        fields: ['water_type', 'filter_type', 'flow_rate', 'pore_size', 'removes_viruses', 'lifespan_l', 'gender'],
+    },
+    {
+        // The rest of the water gear: bottles, bladders, flasks, bags, the bits.
+        id: 'water', label: 'Water gear', categories: ['Water', 'Water Kit', 'Water System', 'Water Gear', 'Hydration', 'Hydration System', 'Hydration Reservoir',
+            'Bottle', 'Water Bottle', 'Bladder', 'Hydration Bladder', 'Reservoir', 'Soft Flask', 'Flask', 'Canteen',
+            'Water Storage', 'Water Bag', 'Dirty Bag', 'Gravity Bag', 'Water Container', 'Water Accessories', 'Hose', 'Drinking Tube', 'Bite Valve', 'Scoop', 'Water Scoop', 'Prefilter'],
+        fields: ['water_type', 'gender'],
     },
     {
         id: 'shoe', label: 'Shoe',
