@@ -247,7 +247,8 @@ anyone who has the link.
 ## Support and moderation access
 
 Site moderators can search accounts by username or email address, reset a
-user's password, and sign a user out of all sessions. They review reported
+user's password, and sign a user out of all sessions (not for people on the
+site's team; only the owner can do that). They review reported
 comments and can hide them. This exists to handle account-recovery requests
 and abuse reports. Moderators cannot read your password.
 

@@ -114,8 +114,7 @@ export default defineConfig({
         packwizardUrl: 'http://127.0.0.1:3997',
         // Lets the suite exercise the moderator-only endpoints. Names have to be
         // fixed rather than generated, since the list is read at startup. One
-        // per worker, because a user row holds a single session token - sharing
-        // an account across workers would sign each other out.
+        // per worker, so parallel tests don't act on the same account.
         moderators: Array.from({ length: 32 }, (_, i) => `lpe2emoderator${i}`),
         // Hundreds of sign-ins from one IP in a few minutes is exactly what the
         // limiter exists to stop. It has its own test in test/unit.

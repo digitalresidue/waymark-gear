@@ -2,7 +2,8 @@ import express from 'express';
 import knex from './db.js';
 import { loadLibrary } from './library-store.js';
 import { logWithRequest } from './log.js';
-import { authenticateModerator, issueResetToken, resetPasswordUrl } from './auth.js';
+import { authenticateModerator, issueResetToken, outranks, resetPasswordUrl } from './auth.js';
+import { endAllSessions } from './sessions.js';
 
 const router = express.Router();
 
@@ -59,9 +60,19 @@ router.get('/moderation/search', (req, res) => {
     authenticateModerator(req, res, search);
 });
 
-async function resetPassword(req, res) {
+// Account help is for members and for people with a lower role: a reset link
+// for an owner or a fellow moderator would hand over their account.
+function refuseHigherRole(req, res, user, username) {
+    if (outranks(user.username, username)) return false;
+    logWithRequest(req, { message: 'MODERATION refused: same or higher role', by: user.username, username });
+    res.status(403).json({ message: 'Only the site owner can do that for someone on the team.' });
+    return true;
+}
+
+async function resetPassword(req, res, user) {
     const username = String(req.body.username).toLowerCase().trim();
     logWithRequest(req, { message: 'MODERATION Reset password start', username });
+    if (refuseHigherRole(req, res, user, username)) return undefined;
 
     try {
         const users = await knex('users').select().where({username});
@@ -92,9 +103,10 @@ router.post('/moderation/reset-password', (req, res) => {
     authenticateModerator(req, res, resetPassword);
 });
 
-async function clearSession(req, res) {
+async function clearSession(req, res, user) {
     const username = String(req.body.username).toLowerCase().trim();
     logWithRequest(req, { message: 'MODERATION Clear session start', username });
+    if (refuseHigherRole(req, res, user, username)) return undefined;
 
     try {
         const users = await knex('users').select().where({username});
@@ -104,9 +116,7 @@ async function clearSession(req, res) {
             return res.status(500).json({ message: 'An error occurred.' });
         }
 
-        await knex('users').where({username}).update({
-            token: ''
-        });
+        await endAllSessions(users[0].user_id);
 
         logWithRequest(req, { message: 'MODERATION Clear session succeeded', username });
         return res.status(200).json({ message: 'success' });

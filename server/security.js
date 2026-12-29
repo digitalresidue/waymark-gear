@@ -64,8 +64,8 @@ export function securityHeaders({ enforceCsp }) {
 // behind it if you ever run more than one instance.
 //
 // Must be mounted after the body parsers: authenticateUser (server/auth.js)
-// accepts a username and password in the body of *any* authenticated POST,
-// so limiting /signin alone would leave every other endpoint open as a
+// accepts a username and password in the body of *any* authenticated request,
+// whatever its method, so limiting /signin alone would leave every other endpoint open as a
 // password-guessing oracle. Any request carrying a password counts.
 export function authRateLimit() {
     const opts = config.get('rateLimit');
@@ -77,8 +77,8 @@ export function authRateLimit() {
         limit: Number(opts.authMaxPerWindow),
         standardHeaders: 'draft-8',
         legacyHeaders: false,
-        skip: (req) => req.method !== 'POST'
-            || !(rateLimitedPaths.includes(req.path) || (req.body && req.body.password)),
+        skip: (req) => !(req.body && req.body.password)
+            && !(req.method === 'POST' && rateLimitedPaths.includes(routePath(req.path))),
         handler: (req, res, _next, options) => {
             logWithRequest(req, { message: 'rate limited', url: req.originalUrl });
             res.status(options.statusCode).json({
@@ -88,12 +88,16 @@ export function authRateLimit() {
     });
 }
 
+// As Express matches routes: any case, with or without a trailing slash.
+const routePath = (p) => p.toLowerCase().replace(/\/+$/, '');
+
+// Lower case, to compare with routePath().
 export const rateLimitedPaths = [
     '/signin',
     '/register',
-    '/forgotPassword',
-    '/forgotUsername',
-    '/resetPassword',
+    '/forgotpassword',
+    '/forgotusername',
+    '/resetpassword',
     '/account',
     '/delete-account',
 ];

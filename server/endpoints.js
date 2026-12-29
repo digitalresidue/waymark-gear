@@ -1,16 +1,14 @@
 import bcrypt from 'bcryptjs';
-import crypto from 'crypto';
 import fs from 'fs';
 import express from 'express';
 import { customAlphabet } from 'nanoid';
-import { promisify } from 'util';
 import formidable from 'formidable';
 import knex from './db.js';
 import { logWithRequest } from './log.js';
 import { applyCatalog } from './catalog.js';
 import { syncPublishedKits } from './kits.js';
 import { applyChanges, LibraryError, loadLibrary, normalizeLibrary, replaceLibrary } from './library-store.js';
-import { authenticateUser, isAdmin, isModerator, isOwner, roleOf, verifyPassword, generateSession, startSession, hashSessionToken, sessionCookieOptions, issueResetToken, hashResetToken, resetPasswordUrl, RESET_TOKEN_TTL_MS } from './auth.js';
+import { authenticateUser, isAdmin, isModerator, isOwner, roleOf, verifyPassword, generateSession, startSession, sessionCookieOptions, issueResetToken, hashResetToken, resetPasswordUrl, RESET_TOKEN_TTL_MS } from './auth.js';
 import { canFollowFeed } from './activity.js';
 import { sniffImage, storeImage, storeProfileImage, storeGearPhoto } from './images.js';
 import { deleteUserAccount } from './accounts.js';
@@ -22,13 +20,12 @@ import { isSupporter } from './billing.js';
 import { pickUsername } from './usernames.js';
 import { uploadRefusal, maxFileBytes, tooLargeMessage } from './upload-limits.js';
 import { SIGNUP_OFFER_MS } from './signup-offer.js';
+import { createSession, endAllSessions, endSession } from './sessions.js';
 import { announceLibraryChange } from './shared-lists.js';
 
 const router = express.Router();
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-const randomBytesAsync = promisify(crypto.randomBytes);
 
 // Applies to the public endpoint only. A moderator issuing a link is acting
 // because this flow already failed, so that path deliberately skips it.
@@ -93,9 +90,6 @@ async function register(req, res) {
         }
         const salt = await bcrypt.genSalt(10);
         const hash = await bcrypt.hash(password, salt);
-        const tokenBuffer = await randomBytesAsync(48);
-        const token = tokenBuffer.toString('hex');
-
         // A library built before registering (saved in the browser) moves
         // into the new account; otherwise the account starts with a blank one.
         let library;
@@ -112,7 +106,7 @@ async function register(req, res) {
             username,
             password: hash,
             email,
-            token: hashSessionToken(token),
+            token: '', // unused since server/sessions.js
             sync_token: newSyncToken,
             registered: new Date(),
             last_seen: new Date(),
@@ -122,9 +116,10 @@ async function register(req, res) {
         logWithRequest(req, { message: 'Saving new user', username });
 
         try {
-            await knex.transaction(async (trx) => {
+            const token = await knex.transaction(async (trx) => {
                 const [created] = await trx('users').insert(newUser).returning('user_id');
                 await replaceLibrary(created.user_id, library, trx);
+                return createSession(created.user_id, trx);
             });
             const out = { username, library: JSON.stringify(library), sync_token: newSyncToken, account: accountInfo(newUser) };
             const opts = sessionCookieOptions();
@@ -433,8 +428,9 @@ async function resetPassword(req, res) {
 
         logWithRequest(req, { message: 'password reset for user', username: user.username });
 
-        // Signs this browser in. generateSession also overwrites users.token,
-        // which invalidates every other session - the point of a reset.
+        // Every session ends - the point of a reset - and this browser gets
+        // a new one.
+        await endAllSessions(user.user_id);
         return generateSession(req, res, user, signin);
     } catch (err) {
         logWithRequest(req, { message: 'Password reset error', err });
@@ -535,9 +531,9 @@ async function account(req, res, user) {
                 password: newPasswordHash
             });
 
-            // A new password should sign out every other device. Re-issuing
-            // the session replaces users.token, and this browser gets the new
-            // cookie so it stays signed in.
+            // A new password signs out every device; this browser gets a new
+            // session so it stays signed in.
+            await endAllSessions(user.user_id);
             await startSession(res, user.user_id);
         }
 
@@ -617,7 +613,7 @@ async function deleteAccount(req, res, user) {
 router.post('/signout', async (req, res) => {
     if (req.cookies.lp) {
         try {
-            await knex('users').where({ token: hashSessionToken(String(req.cookies.lp)) }).update({ token: '' });
+            await endSession(String(req.cookies.lp));
         } catch (err) {
             logWithRequest(req, { message: 'Error invalidating token on signout', err });
         }
@@ -626,6 +622,15 @@ router.post('/signout', async (req, res) => {
     res.clearCookie('lp', opts);
     res.clearCookie('lp_loggedin', { ...opts, httpOnly: false });
     return res.status(200).json({ message: 'success' });
+});
+
+// Account settings → Sign out other devices (a lost phone, a shared computer).
+router.post('/signout-others', (req, res) => {
+    authenticateUser(req, res, async (req, res, user) => {
+        const ended = await endAllSessions(user.user_id, { exceptHash: user.sessionHash });
+        logWithRequest(req, { message: 'signed out other devices', username: user.username, ended });
+        return res.json({ message: 'success', ended });
+    });
 });
 
 router.post('/imageUpload', (req, res) => {

@@ -74,6 +74,9 @@
                                     Create password reset link
                                 </button>
                             </div>
+                            <p v-if="actionError" class="wgMuted" role="alert" data-testid="mod-action-error">
+                                {{ actionError }}
+                            </p>
                             <p v-if="sessionCleared" class="wgMuted" role="status">
                                 Signed out everywhere.
                             </p>
@@ -170,6 +173,7 @@ export default {
             userToInspect: null,
             editableLibrary: null,
             resetUrl: null,
+            actionError: '',
             sessionCleared: false,
         };
     },
@@ -224,6 +228,7 @@ export default {
             this.editableLibrary = JSON.stringify(this.userToInspect.library, null, 2);
             this.resetUrl = null;
             this.sessionCleared = false;
+            this.actionError = '';
         },
         clearSession(user) {
             fetchJson(`/moderation/clear-session`, {
@@ -235,11 +240,10 @@ export default {
                 body: JSON.stringify({username: user.username}),
             })
                 .then((_response) => {
+                    this.actionError = '';
                     this.sessionCleared = true;
                 })
-                .catch((err) => {
-                    console.log(err);
-                });
+                .catch((err) => this.showError(err));
         },
         resetPassword(user) {
             fetchJson(`/moderation/reset-password`, {
@@ -251,12 +255,15 @@ export default {
                 body: JSON.stringify({username: user.username}),
             })
                 .then((response) => {
+                    this.actionError = '';
                     this.resetUrl = response.resetUrl;
                 })
-                .catch((err) => {
-                    console.log(err);
-                });
-        }
+                .catch((err) => this.showError(err));
+        },
+        // fetchJson rejects with a list of { message }.
+        showError(err) {
+            this.actionError = (Array.isArray(err) && err[0] && err[0].message) || 'That didn\'t work. Please try again.';
+        },
     },
 };
 </script>

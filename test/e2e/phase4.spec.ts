@@ -253,7 +253,6 @@ test.describe('Phase 4', () => {
         await page.getByTestId('dark-mode-toggle').click();
         await savedPref;
 
-        // (Each account has one session, so do this before signing in elsewhere.)
         await page.goto(url('/profile'));
         await page.getByTestId('tag-thru-hiking').click();
         await page.getByTestId('tag-winter').click();

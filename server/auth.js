@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import knex from './db.js';
 import { logWithRequest } from './log.js';
+import { createSession, userForSession } from './sessions.js';
 
 const moderatorList = config.get('moderators');
 // Roles, most to least:
@@ -77,18 +78,11 @@ const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 // anyone's password - the same reasoning that applies to the password column.
 const hashResetToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
-// Session tokens get the same treatment: users.token holds the hash, and the
-// raw value only ever exists in the user's cookie. Migration
-// 20261025000100_hash_session_tokens converted the tokens already stored.
-const hashSessionToken = hashResetToken;
-
-// Mint a session token, store its hash and set the cookies. Shared by signin,
-// registration and anything that rotates the session (password change/reset).
+// Sign this browser in: a new session (server/sessions.js) and its cookies.
+// Other browsers stay signed in; a password change or reset ends theirs
+// first (endAllSessions).
 const startSession = async function (res, userId) {
-    const tokenBuffer = await randomBytesAsync(48);
-    const token = tokenBuffer.toString('hex');
-
-    await knex('users').where({ user_id: userId }).update({ token: hashSessionToken(token) });
+    const token = await createSession(userId);
 
     const opts = sessionCookieOptions();
     res.cookie('lp', token, opts);
@@ -168,15 +162,13 @@ const authenticateUser = async function (req, res, callback) {
         const token = String(req.cookies.lp);
 
         try {
-            const users = await knex('users').select().where({ token: hashSessionToken(token) });
+            const user = await userForSession(token);
 
-            if (!users.length) {
+            if (!user) {
                 logWithRequest(req, { message: 'bad cookie!' });
                 clearStaleSessionCookies(req, res);
                 return res.status(404).json({ message: 'Please log in again.' });
             }
-
-            const user = users[0];
 
             req.lighterpackusername = user.username || 'UNKNOWN';
             await callback(req, res, user);
@@ -235,6 +227,16 @@ function isAdmin(username) {
     return role === 'owner' || role === 'admin';
 }
 
+const RANKS = { moderator: 1, admin: 2, owner: 3 };
+
+// May `username` act on `target`'s account (a reset link, signing them out)?
+// Only on someone below them, or the reset link would be a way to take over
+// an owner's account. Owners may act on anyone.
+function outranks(username, target) {
+    const mine = RANKS[roleOf(username)] || 0;
+    return mine === RANKS.owner || mine > (RANKS[roleOf(target)] || 0);
+}
+
 // The signed-in user behind this request's session cookie, or null. For
 // public pages that show a little more to a signed-in reader; never sends a
 // response or touches cookies.
@@ -242,7 +244,7 @@ async function optionalUser(req) {
     const token = req.cookies && req.cookies.lp;
     if (!token) return null;
     try {
-        return (await knex('users').where({ token: hashSessionToken(String(token)) }).first()) || null;
+        return await userForSession(String(token));
     } catch {
         return null;
     }
@@ -272,4 +274,4 @@ const authenticateOwner = async function (req, res, callback) {
     });
 };
 
-export { optionalUser, authenticateAdmin, authenticateOwner, isOwner, roleOf, refreshTeam, isAdmin, authenticateModerator, authenticateUser, verifyPassword, generateSession, startSession, hashSessionToken, isModerator, sessionCookieOptions, issueResetToken, hashResetToken, resetPasswordUrl, RESET_TOKEN_TTL_MS };
+export { optionalUser, authenticateAdmin, authenticateOwner, isOwner, roleOf, refreshTeam, isAdmin, authenticateModerator, authenticateUser, verifyPassword, generateSession, startSession, isModerator, outranks, sessionCookieOptions, issueResetToken, hashResetToken, resetPasswordUrl, RESET_TOKEN_TTL_MS };
