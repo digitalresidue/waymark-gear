@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html class="lp" lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>{{heading}} — Waymark Gear</title>
+        <meta name="robots" content="noindex">
+        {{{styles}}}
+        <link rel="icon" href="/favicon.png" />
+        <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <script nonce="{{{cspNonce}}}">
+            (function () {
+                try {
+                    var t = localStorage.getItem('lpTheme');
+                    if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+                } catch (e) { /* storage blocked; the media query decides */ }
+            }());
+        </script>
+    </head>
+    <body class="wgProfilePage">
+        {{> siteHeader}}
+
+        <main id="wgMain" tabindex="-1" class="wgCompare" data-testid="not-found">
+            <header class="wgJournalHead">
+                <h1>{{heading}}</h1>
+                <p class="wgMuted">It may have been moved, unpublished or typed a little differently.</p>
+            </header>
+            <p>
+                <a class="wgBtn wgBtnPrimary" href="{{href}}">{{label}}</a>
+                <a class="wgBtn wgBtnGhost" href="/">Go to the homepage</a>
+            </p>
+        </main>
+
+        {{> siteFooter}}
+        {{{scripts}}}
+    </body>
+</html>
