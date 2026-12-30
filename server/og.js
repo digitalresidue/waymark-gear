@@ -146,6 +146,27 @@ async function render(kind, data, tree) {
     return { png, etag: key };
 }
 
+function trailTree(t) {
+    return frame(
+        h('div', {}, logoEl()),
+        h('div', { flexDirection: 'column' },
+            h('div', { fontSize: 34, color: MUTED, fontWeight: 500 }, 'What hikers carry on the'),
+            h('div', { fontFamily: 'Archivo', fontSize: t.name.length > 26 ? 56 : 76, fontWeight: 800, lineHeight: 1.05, marginTop: 6, maxWidth: W - PAD_X * 2 }, clip(t.name, 50)),
+            t.median
+                ? h('div', { alignItems: 'baseline', marginTop: 20 },
+                    h('div', { fontSize: 104, fontWeight: 700, letterSpacing: -2 }, t.median),
+                    h('div', { fontSize: 30, color: MUTED, marginLeft: 20, fontWeight: 500 }, 'median base weight'))
+                : null),
+        h('div', { alignItems: 'center' },
+            t.packs ? chip(`${t.packs} ${t.packs === 1 ? 'pack' : 'packs'}`) : chip('Be the first to share your pack', ORANGE, '#fff'),
+            t.facts.length ? h('div', { fontSize: 26, color: MUTED, marginLeft: 20 }, t.facts.join(', ')) : null),
+    );
+}
+
+// `trail`: { name, median, packs, facts: ['Quilts 5 of 6', ...] }
+export const trailImage = (trail) => render('trail', trail, trailTree);
+export const trailImageVersion = (trail) => crypto.createHash('sha256').update(JSON.stringify(trail)).digest('hex').slice(0, 10);
+
 // `list`: { name, username, baseWeightMg, itemCount, weightClass, shakedown, categories: [{ weightMg }] }
 export function listImage(list) {
     return render('list', {

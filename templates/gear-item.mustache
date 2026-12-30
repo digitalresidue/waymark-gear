@@ -10,7 +10,7 @@
         <meta property="og:title" content="{{pageTitle}}">
         <meta property="og:description" content="{{metaDescription}}">
         <meta property="og:url" content="{{deployUrl}}{{path}}">
-        {{#item.imageUrl}}<meta property="og:image" content="{{item.imageUrl}}">{{/item.imageUrl}}
+        <meta property="og:image" content="{{#ogImage}}{{ogImage}}{{/ogImage}}{{^ogImage}}{{defaultOgImage}}{{/ogImage}}">
         <script type="application/ld+json" nonce="{{{cspNonce}}}">{{{structuredData}}}</script>
         {{{styles}}}
         <link rel="icon" href="/favicon.png" />

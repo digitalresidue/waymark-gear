@@ -7,27 +7,16 @@ import notifications from './views/notifications.vue';
 import leaderboard from './views/leaderboard.vue';
 import printList from './views/print.vue';
 import report from './views/report.vue';
-import staffTickets from './views/staff-tickets.vue';
 import home from './views/home.vue';
 import explore from './views/explore.vue';
-import ownerCatalog from './views/owner-catalog.vue';
-import ownerKits from './views/owner-kits.vue';
-import ownerBlog from './views/owner-blog.vue';
 import signin from './views/signin.vue';
 import register from './views/register.vue';
 import forgotPassword from './views/forgot-password.vue';
 import resetPassword from './views/reset-password.vue';
-import moderation from './views/moderation.vue';
 import trips from './views/trips.vue';
 import tripEdit from './views/trip-edit.vue';
 import developers from './views/developers.vue';
 import supporter from './views/supporter.vue';
-import ownerRevenue from './views/owner-revenue.vue';
-import ownerTrails from './views/owner-trails.vue';
-import ownerBrands from './views/owner-brands.vue';
-import ownerTeam from './views/owner-team.vue';
-import ownerActivity from './views/owner-activity.vue';
-import ownerMembers from './views/owner-members.vue';
 import start from './views/start.vue';
 
 export default [
@@ -41,12 +30,14 @@ export default [
     { path: '/leaderboard', component: leaderboard },
     { path: '/print', component: printList },
     { path: '/report', component: report },
-    { path: '/staff/tickets', component: staffTickets },
+    { path: '/staff/tickets', component: () => import('./views/staff-tickets.vue') },
     { path: '/welcome', component: home },
     { path: '/kits', component: explore },
-    { path: '/owner/catalog', component: ownerCatalog },
-    { path: '/owner/kits', component: ownerKits },
-    { path: '/owner/blog', component: ownerBlog },
+    // The owner's and staff's screens load when they're opened, so members'
+    // phones never download them. Screens that must work offline stay above.
+    { path: '/owner/catalog', component: () => import('./views/owner-catalog.vue') },
+    { path: '/owner/kits', component: () => import('./views/owner-kits.vue') },
+    { path: '/owner/blog', component: () => import('./views/owner-blog.vue') },
     // The editor (and Tiptap) loads only when someone writes.
     { path: '/owner/blog/:id', component: () => import('./views/owner-blog-edit.vue') },
     { path: '/signin', component: signin },
@@ -56,16 +47,16 @@ export default [
     { path: '/start', component: start },
     { path: '/forgot-password', component: forgotPassword },
     { path: '/reset-password/:token', component: resetPassword },
-    { path: '/moderation', component: moderation },
+    { path: '/moderation', component: () => import('./views/moderation.vue') },
     { path: '/trips', component: trips },
     { path: '/trips/:id', component: tripEdit },
     { path: '/developers', component: developers },
     { path: '/supporter', component: supporter },
-    { path: '/owner/revenue', component: ownerRevenue },
-    { path: '/owner/trails', component: ownerTrails },
-    { path: '/owner/brands', component: ownerBrands },
-    { path: '/owner/team', component: ownerTeam },
-    { path: '/owner/activity', component: ownerActivity },
-    { path: '/owner/members', component: ownerMembers },
+    { path: '/owner/revenue', component: () => import('./views/owner-revenue.vue') },
+    { path: '/owner/trails', component: () => import('./views/owner-trails.vue') },
+    { path: '/owner/brands', component: () => import('./views/owner-brands.vue') },
+    { path: '/owner/team', component: () => import('./views/owner-team.vue') },
+    { path: '/owner/activity', component: () => import('./views/owner-activity.vue') },
+    { path: '/owner/members', component: () => import('./views/owner-members.vue') },
     { path: '/:pathMatch(.*)*', component: dashboard },
 ];

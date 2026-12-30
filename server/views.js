@@ -20,7 +20,7 @@ import knex from './db.js';
 import { formatWeightMg } from '../client/utils/format.js';
 import { publicProfile, publicGear } from './profiles.js';
 import { youTubeId, TRIP_TYPE_LABELS } from '../client/utils/gear-meta.js';
-import { listImage, listImageVersion, profileImage, profileImageVersion } from './og.js';
+import { listImage, listImageVersion, profileImage, profileImageVersion, trailImage, trailImageVersion } from './og.js';
 import { cachedPage, storePage, sendCachedPage, NONCE_PLACEHOLDER } from './page-cache.js';
 import { optionalUser } from './auth.js';
 import { viewTrip, tripsOnProfile } from './trips.js';
@@ -44,6 +44,7 @@ import { ratingFor } from './ratings.js';
 import { RATING_WORDS } from '../client/utils/ratings.js';
 import { renderPage } from './site-chrome.js';
 import { localizeHtml, currentT, currentUnits } from './i18n.js';
+import { escapeHtml } from '../client/utils/i18n.js';
 import * as blog from './blog.js';
 import { isAdmin } from './auth.js';
 import { landingData, wantsApp, LANDING_CLASSES, LANDING_FAQ } from './landing.js';
@@ -224,6 +225,8 @@ function renderDocPage(doc, sibling) {
         content,
         title: doc.title,
         description: doc.description,
+        path: doc.path,
+        deployUrl: config.get('deployUrl'),
         siblingPath: sibling.path,
         siblingTitle: sibling.title,
     });
@@ -328,10 +331,34 @@ router.get('/', async (req, res, next) => {
     }
 });
 
-for (let i = 0; i < vueRoutes.length; i++) {
-    router.get(vueRoutes[i].path, (req, res) => {
+// The app's public pages say what they are before any script runs, for search
+// engines and link previews. The rest share the general title.
+const APP_HEADS = {
+    '/kits': ['Explore kits', 'Browse the packs hikers have published, from ultra-ultralight to traditional, by trip type and base weight.'],
+    '/leaderboard': ['Leaderboards', 'The top voted and lightest published packs, by trip type.'],
+    '/welcome': ['Welcome', "Featured kits, packs by trail, shakedown requests and what's new on Waymark Gear."],
+    '/supporter': ['Support Waymark Gear', 'Every feature for planning your hike is free. Supporters keep it that way, and get a few extras.'],
+    '/developers': ['API and AI assistants', 'Connect Claude, ChatGPT and other assistants to your closet, or build on the Waymark Gear API.'],
+};
+
+function appPage(route) {
+    const head = APP_HEADS[route];
+    if (!head) return index.replace('{{pageHead}}', '');
+    const [name, description] = head.map(escapeHtml);
+    const page = `${config.get('deployUrl')}${route}`;
+    const title = name.includes('Waymark Gear') ? name : `${name} — Waymark Gear`;
+    return index
+        .replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`)
+        .replace(/(<meta (?:name|property)="(?:og:)?description" content=")[^"]*"/g, (_m, start) => `${start}${description}"`)
+        .replace(/(<meta property="og:title" content=")[^"]*"/, (_m, start) => `${start}${name}"`)
+        .replace('{{pageHead}}', () => `<link rel="canonical" href="${page}" />\n        <meta property="og:url" content="${page}" />`);
+}
+
+for (const route of vueRoutes) {
+    const html = appPage(route.path);
+    router.get(route.path, (req, res) => {
         // The app reads its language from <html lang> (server/i18n.js picked it).
-        res.send(localizeHtml(index));
+        res.send(localizeHtml(html));
     });
 }
 
@@ -444,6 +471,31 @@ router.get('/og/@:file', async (req, res) => {
     }
 });
 
+// "Quilts 5 of 6": what sets a trail's packs apart, as on its page.
+function trailCardModel({ trail, stats }) {
+    const f = stats.features || {};
+    const fact = (k, label) => (f[k] > 0 ? [`${label} ${shareLabel(f[k], stats.packs)}`] : []);
+    return {
+        name: trail.name,
+        packs: stats.packs,
+        median: stats.packs ? lbLabel(stats.medianMg) : '',
+        facts: [...fact('quilt', 'Quilts'), ...fact('trail-runners', 'Trail runners'), ...fact('bear-canister', 'Bear canisters')].slice(0, 2),
+    };
+}
+
+router.get('/og/trail/:file', async (req, res) => {
+    const m = String(req.params.file).match(/^([a-z0-9-]{1,60})\.png$/);
+    if (!m) return res.status(404).end();
+    try {
+        const card = await trails.trailCard(m[1]);
+        if (!card) return res.status(404).end();
+        sendPng(req, res, await trailImage(trailCardModel(card)));
+    } catch (err) {
+        logWithRequest(req, { message: 'error rendering trail image', err });
+        res.status(500).end();
+    }
+});
+
 // ---- public @profiles --------------------------------------------------------
 
 const profileTemplate = fs.readFileSync(path.join(import.meta.dirname, '../templates/profile.mustache'), 'utf8');
@@ -462,7 +514,7 @@ function kitCardModel(kit) {
 
 router.get('/@:username', async (req, res) => {
     const username = String(req.params.username || '');
-    if (!/^[A-Za-z0-9_.-]{1,64}$/.test(username)) return res.status(404).send('No such profile.');
+    if (!/^[A-Za-z0-9_.-]{1,64}$/.test(username)) return notFound(req, res, 'No such profile', '/kits', 'Explore kits');
     const cacheKey = `p:${username.toLowerCase()}:${req.query.view === 'gear' ? 'gear' : 'lists'}`;
     // Trips depend on who's reading (followers-only trips), so that tab is never cached.
     const tripsView = req.query.view === 'trips';
@@ -470,7 +522,7 @@ router.get('/@:username', async (req, res) => {
     if (hit) return sendCachedPage(req, res, hit);
     try {
         const found = await publicProfile(username);
-        if (!found) return res.status(404).send('No such profile.');
+        if (!found) return notFound(req, res, 'No such profile', '/kits', 'Explore kits');
         const { profile, featured, others, kits } = found;
         const gearView = req.query.view === 'gear';
         const trips = tripsView ? await tripsOnProfile(found.userId, await optionalUser(req)) : [];
@@ -577,7 +629,17 @@ const plain = (md) => String(md || '').replace(/[#*_`>[\]()!]/g, '').replace(/\s
 export const shareAssets = () => ({ styles: shareStylesHtml, scripts: shareScriptsHtml });
 
 function shareHead() {
-    return { styles: shareStylesHtml, scripts: shareScriptsHtml, deployUrl: config.get('deployUrl') };
+    // Pages without a picture of their own preview with the site's.
+    return { defaultOgImage: `${config.get('deployUrl')}/images/og-image.png`, styles: shareStylesHtml, scripts: shareScriptsHtml, deployUrl: config.get('deployUrl') };
+}
+
+const notFoundTemplate = fs.readFileSync(path.join(import.meta.dirname, '../templates/not-found.mustache'), 'utf8');
+
+// A page that isn't there, with the site around it and a way on.
+function notFound(req, res, heading = "That page isn't here", href = '/explore', label = 'Explore gear') {
+    const model = { ...shareHead(), cspNonce: NONCE_PLACEHOLDER, heading, href, label };
+    res.status(404);
+    return sendFresh(res, renderPage(notFoundTemplate, model, {}, req.path));
 }
 
 // Pages that depend on who's reading: rendered every time, never cached.
@@ -590,7 +652,7 @@ router.get('/t/:id', async (req, res) => {
     try {
         const viewer = await optionalUser(req);
         const view = await viewTrip(req.params.id, viewer);
-        if (!view) return res.status(404).send('That trip could not be found.');
+        if (!view) return notFound(req, res, "That trip couldn't be found", '/trails', 'See trails');
         const { trip, author, list } = view;
         const imperial = currentUnits() === 'imperial';
         const totalKm = trip.entries.reduce((n, e) => n + (e.distanceKm || 0), 0);
@@ -672,10 +734,10 @@ function buyModel(item, badges, { from, testid, btnClass }) {
 
 router.get('/g/:id', async (req, res) => {
     const id = String(req.params.id);
-    if (!isUuid(id)) return res.status(404).send('No such gear.');
+    if (!isUuid(id)) return notFound(req, res, 'No such gear');
     try {
         const item = await catalogItem(id);
-        if (!item || item.status !== 'published') return res.status(404).send('No such gear.');
+        if (!item || item.status !== 'published') return notFound(req, res, 'No such gear');
         const viewer = await optionalUser(req);
         const { reviews } = await reviewsFor(id, viewer);
         const mine = viewer ? (await ratingFor(id, viewer)).mine : null;
@@ -688,8 +750,9 @@ router.get('/g/:id', async (req, res) => {
             ...shareHead(),
             cspNonce: NONCE_PLACEHOLDER,
             path: `/g/${id}`,
-            pageTitle: `${fullName}: weight and reviews`,
-            metaDescription: `${fullName}, ${weightUtils.MgToFixedWeight(item.weightMg, item.unit)} ${item.unit}.${item.rating.average ? ` Rated ${item.rating.average}/5 by ${item.rating.count} ${item.rating.count === 1 ? 'member' : 'members'} on Waymark Gear.` : ''}`,
+            pageTitle: `${fullName}: weight, specs and price`,
+            ogImage: item.imageUrl ? absolute(item.imageUrl) : '',
+            metaDescription: `${gearSummary(item, fullName)}${item.rating.average ? ` Rated ${item.rating.average}/5 by ${item.rating.count} ${item.rating.count === 1 ? 'member' : 'members'} on Waymark Gear.` : ''}`,
             item: {
                 ...item,
                 initial: item.name.trim().charAt(0).toUpperCase(),
@@ -726,6 +789,17 @@ router.get('/g/:id', async (req, res) => {
         res.status(500).send('An error occurred.');
     }
 });
+
+// "Durston X-Mid 2 weighs 1090 g (38.4 oz). Size: 2P. Pitch: Trekking pole.
+// Price: $319." for search results: the answer first, then its main specs.
+function gearSummary(item, fullName) {
+    const grams = Math.round(item.weightMg / 100) / 10;
+    const ounces = Math.round(item.weightMg / 2834.95) / 10;
+    const weight = item.weightMg > 0 ? `${fullName} weighs ${grams} g (${ounces} oz).` : `${fullName}: specs and price.`;
+    const specs = specRows(item.category, item.specs, currentUnits()).slice(0, 3).map((s) => `${s.label}: ${s.text}.`);
+    const price = Number(item.price) > 0 ? [`Price: ${moneyLabel(item.price, item.currency)}.`] : [];
+    return [weight, ...specs, ...price].join(' ');
+}
 
 /**
  * A gear page's structured data: the Product (its weight and specs; an
@@ -1017,7 +1091,7 @@ const MAX_SECTION_ITEMS = 3000;
 
 router.get('/explore/:slug', async (req, res) => {
     const slug = String(req.params.slug).toLowerCase();
-    if (!/^[a-z0-9-]{1,80}$/.test(slug)) return res.status(404).send('Not found.');
+    if (!/^[a-z0-9-]{1,80}$/.test(slug)) return notFound(req, res);
     try {
         const categories = await catalogCategories();
         const found = resolveSection(slug, categories);
@@ -1264,7 +1338,7 @@ router.get('/trails/all', async (req, res) => {
 router.get('/trails/:slug', async (req, res) => {
     try {
         const data = await trails.trailPage(req.params.slug, { sort: String(req.query.sort || 'top') });
-        if (!data) return res.status(404).send('No such trail. See /trails/all.');
+        if (!data) return notFound(req, res, 'No such trail', '/trails/all', 'See all trails');
         const body = trailBodyModel(data, await trails.comparison(data.trail.slug));
         // The picker swaps just the body in place.
         if (req.query.partial === '1') {
@@ -1280,6 +1354,7 @@ router.get('/trails/:slug', async (req, res) => {
             path: `/trails/${data.trail.slug}`,
             metaDescription: `${data.stats.packs} pack lists for the ${data.trail.name}${data.stats.packs ? `: median base weight ${lbLabel(data.stats.medianMg)}` : ''}. What hikers carry, and how it compares.`,
             ...body,
+            ogImage: `${config.get('deployUrl')}/og/trail/${data.trail.slug}.png?v=${trailImageVersion(trailCardModel(data))}`,
             trailView: true,
             chips: chips.map((t) => ({ slug: t.slug, label: t.short || t.name, count: t.count || 0, on: t.slug === data.trail.slug })),
         };
@@ -1328,7 +1403,7 @@ async function renderListView(req, res) {
         const user = await libraryForExternalId(id);
 
         if (!user) {
-            res.status(400).send('Invalid list specified.');
+            notFound(req, res, "That list isn't here", '/kits', 'Explore kits');
             return;
         }
 
@@ -1350,7 +1425,7 @@ async function renderListView(req, res) {
         }
 
         if (!list) { //List is in the DB but not the library
-            res.status(400).send('Invalid list specified.');
+            notFound(req, res, "That list isn't here", '/kits', 'Explore kits');
             return;
         }
 
@@ -1844,7 +1919,7 @@ async function renderBlogIndex(req, res, { tag = '' } = {}) {
     const cards = posts.map(blogCard);
     const tags = await blog.publicTags();
     const tagName = tag ? (tags.find((x) => x.slug === tag) || {}).tag : '';
-    if (tag && !tagName) return res.status(404).send('No posts with that tag. See /blog.');
+    if (tag && !tagName) return notFound(req, res, 'No posts with that tag', '/blog', 'Read the blog');
     const base = tag ? `/blog/tag/${tag}` : '/blog';
     const at = (n) => (n === 1 ? base : `${base}?page=${n}`);
     const deployUrl = config.get('deployUrl');
@@ -2042,9 +2117,9 @@ router.get('/blog/preview/:id', async (req, res) => {
     try {
         const viewer = await optionalUser(req);
         if (!viewer || !isAdmin(viewer.username)) return res.redirect(302, '/blog');
-        if (!isUuid(req.params.id)) return res.status(404).send('No such post.');
+        if (!isUuid(req.params.id)) return notFound(req, res, 'No such post', '/blog', 'Read the blog');
         const row = await blog.findForPreview(req.params.id);
-        if (!row) return res.status(404).send('No such post.');
+        if (!row) return notFound(req, res, 'No such post', '/blog', 'Read the blog');
         await renderBlogPost(req, res, row, { preview: true });
     } catch (err) {
         logWithRequest(req, { message: 'error rendering blog preview', err });
@@ -2055,13 +2130,20 @@ router.get('/blog/preview/:id', async (req, res) => {
 router.get('/blog/:slug', async (req, res) => {
     try {
         const found = await blog.findPublic(String(req.params.slug).toLowerCase());
-        if (!found) return res.status(404).send('No such post. See /blog.');
+        if (!found) return notFound(req, res, 'No such post', '/blog', 'Read the blog');
         if (found.redirect) return res.redirect(301, `/blog/${found.redirect}`);
         await renderBlogPost(req, res, found.post);
     } catch (err) {
         logWithRequest(req, { message: 'error rendering blog post', err });
         res.status(500).send('An error occurred.');
     }
+});
+
+// Anything else someone opens in a browser. API calls, images and files keep
+// Express's plain 404.
+router.get('/{*path}', (req, res, next) => {
+    if (/^\/(api|dist|og|e|userimages|\.well-known)(\/|$)/.test(req.path) || path.extname(req.path) || !req.accepts('html')) return next();
+    return notFound(req, res);
 });
 
 export default router;

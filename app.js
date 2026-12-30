@@ -126,6 +126,9 @@ app.use(express.urlencoded({ extended: true, limit: bodyLimit }));
 
 app.use(authRateLimit());
 
+// Built files have a hash of their contents in the name, so a browser can keep
+// them for good; a new build uses new names.
+app.use('/dist/assets', express.static(`${import.meta.dirname}/public/dist/assets/`, { maxAge: 365 * oneDay, immutable: true }));
 app.use(express.static(`${import.meta.dirname}/public/`, { maxAge: oneDay }));
 
 // The reader's language, for the rest of the request (server/i18n.js).

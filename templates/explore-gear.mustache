@@ -10,6 +10,8 @@
         <meta property="og:title" content="{{pageTitle}}">
         <meta property="og:description" content="{{metaDescription}}">
         <meta property="og:url" content="{{deployUrl}}{{canonicalPath}}">
+        <meta property="og:image" content="{{defaultOgImage}}">
+        <meta name="twitter:card" content="summary_large_image">
         {{#structuredData}}<script type="application/ld+json" nonce="{{{cspNonce}}}">{{{structuredData}}}</script>{{/structuredData}}
         {{{styles}}}
         <link rel="icon" href="/favicon.png" />

@@ -8,7 +8,7 @@
 import knex from './db.js';
 import { listKits, kitToApi } from './kits.js';
 import { PACK_FEATURES } from '../client/utils/trails.js';
-import { clothingLayer } from '../client/utils/insights.js';
+import { CARRIED, carriedGroup } from './trail-carried.js';
 import { ensureTrails, trailIndex, withSections, keyOf } from './trails-index.js';
 
 export class TrailError extends Error {
@@ -161,31 +161,21 @@ async function trailStats(ids) {
     return { packs: rows.length, medianMg: median(weights), lightestMg: Math.min(...weights), features };
 }
 
-// The most used catalog item in each of a few categories.
-// Most carried, by what it is: gear by catalog category, and clothing
-// split into the two layers that change most from trail to trail.
-const CARRIED = [
-    { label: 'Shelter', category: 'Shelter' },
-    { label: 'Sleep', category: 'Sleep' },
-    { label: 'Packs', category: 'Packs' },
-    { label: 'Insulation', category: 'Clothing', layer: 'insulation', hint: 'Warmth for cold camps and mornings' },
-    { label: 'Shell layers', category: 'Clothing', layer: 'shell', hint: 'Rain, snow and wind' },
-];
-
+// The most used catalog items in each part of the kit (server/trail-carried.js).
 async function mostCarried(ids, packs) {
     if (!packs) return [];
-    const categories = [...new Set(CARRIED.map((c) => c.category))];
     const rows = await knex.with('uses', (qb) => qb.select(knex.raw('distinct external_id, unnest(catalog_ids) as catalog_id')).from('public_kits').whereIn('trail_id', ids))
         .select('c.id', 'c.name', 'c.brand', 'c.description', 'c.category', knex.raw('coalesce(c.community_weight_mg, c.weight_mg) as weight_mg'), 'c.unit')
         .count({ n: '*' })
         .from('uses').join('catalog_items as c', 'c.id', 'uses.catalog_id')
-        .whereIn('c.category', categories).where('c.status', 'published')
+        .where('c.status', 'published')
         .groupBy('c.id').orderBy([{ column: 'n', order: 'desc' }, { column: 'c.name', order: 'asc' }]);
+    for (const r of rows) r.group = carriedGroup(r);
     // The top three in each group, most carried first.
     const out = [];
     for (const group of CARRIED) {
         const items = rows
-            .filter((r) => r.category === group.category && (!group.layer || clothingLayer(r.name, r.description) === group.layer))
+            .filter((r) => r.group === group.id)
             .slice(0, 3)
             .map((r, i) => ({
                 rank: i + 1,
@@ -232,6 +222,14 @@ export async function trailPage(slug, { sort = 'top' } = {}) {
         sort: sortKey,
         year,
     };
+}
+
+// What a trail's link-preview image shows (server/og.js), or null.
+export async function trailCard(slug) {
+    await ensureTrails();
+    const t = trailIndex().bySlug.get(String(slug));
+    if (!t || !published(t)) return null;
+    return { trail: present(t), stats: await trailStats(withSections(t.id)) };
 }
 
 // The trail compared with the two most-packed others.
