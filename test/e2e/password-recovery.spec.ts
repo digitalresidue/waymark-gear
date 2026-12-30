@@ -305,8 +305,7 @@ test.describe('Password reset token flow', () => {
   // broken, so it sends nothing and hands the link back to a human to relay.
   // Must match the configured moderator list, so it can't be randomised per
   // run: register it the first time, sign in on every run after that. One
-  // account per worker - a user row holds a single session token, so sharing
-  // one would have each worker signing the others out mid-test.
+  // account per worker, so parallel tests don't share one.
   async function signInAsModerator(request: APIRequestContext) {
     const username = `lpe2emoderator${test.info().workerIndex}`;
     const moderator = {
@@ -360,6 +359,29 @@ test.describe('Password reset token flow', () => {
     });
     expect(withNew.status()).toBe(200);
     await after.dispose();
+  });
+
+  test('a moderator can\'t reset or sign out the owner', async ({ playwright }) => {
+    const owner = await playwright.request.newContext();
+    const username = `wge2eowner${test.info().workerIndex}`;
+    const registered = await owner.post(url('/register'), { data: { username, email: `${username}@example.com`, password: 'testtest' } });
+    if (registered.status() !== 200) {
+      expect((await owner.post(url('/signin'), { data: { username, password: 'testtest' } })).status()).toBe(200);
+    }
+
+    const mod = await playwright.request.newContext();
+    await signInAsModerator(mod);
+    for (const path of ['/moderation/reset-password', '/moderation/clear-session']) {
+      const response = await mod.post(url(path), { data: { username } });
+      expect(response.status(), path).toBe(403);
+      expect((await response.json()).resetUrl).toBeUndefined();
+      // The owner can, for the moderator.
+      const allowed = await owner.post(url(path), { data: { username: `lpe2emoderator${test.info().workerIndex}` } });
+      expect(allowed.status(), path).toBe(200);
+    }
+    expect((await (await owner.get(url('/api/viewer'))).json()).username).toBe(username);
+    await mod.dispose();
+    await owner.dispose();
   });
 
   test('a moderator link is issued even inside the resend cooldown', async ({ playwright }) => {

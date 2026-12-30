@@ -39,6 +39,19 @@
         </div>
         <hr v-if="googleEnabled">
 
+        <div class="wgAccountDevices">
+            <p>
+                <strong>Devices:</strong> you can be signed in on as many as you like.
+                <button type="button" class="wgBtn wgBtnSmall wgBtnGhost" data-testid="signout-others" :disabled="signingOutOthers" @click="signOutOthers">
+                    Sign out other devices
+                </button>
+            </p>
+            <p v-if="devicesMessage" class="wgMuted" role="status" data-testid="signout-others-message">
+                {{ devicesMessage }}
+            </p>
+        </div>
+        <hr>
+
         <form id="accountForm" @submit.prevent="updateAccount()">
             <div class="lpFields">
                 <input type="text" name="username" class="username" aria-label="Username" disabled :value="username">
@@ -103,6 +116,8 @@ export default {
             confirmNewPassword: '',
             googleEnabled: false,
             googleMessage: '',
+            signingOutOthers: false,
+            devicesMessage: '',
         };
     },
     computed: {
@@ -139,6 +154,18 @@ export default {
                 this.googleMessage = 'Google disconnected.';
             } catch (err) {
                 this.googleMessage = err.message;
+            }
+        },
+        async signOutOthers() {
+            this.signingOutOthers = true;
+            try {
+                const { ended } = await api('/signout-others', { method: 'POST', body: '{}' });
+                if (!ended) this.devicesMessage = 'No other devices were signed in.';
+                else this.devicesMessage = ended === 1 ? 'Signed out 1 other device.' : `Signed out ${ended} other devices.`;
+            } catch (err) {
+                this.devicesMessage = err.message;
+            } finally {
+                this.signingOutOthers = false;
             }
         },
         toggleSharedItemBubble() {

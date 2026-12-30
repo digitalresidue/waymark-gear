@@ -473,7 +473,7 @@ test.describe('share page URL sanitization', () => {
 });
 
 test.describe('session tokens', () => {
-    // users.token holds sha256(cookie), never the cookie itself, so a copy of
+    // sessions.token_hash holds sha256(cookie), never the cookie itself, so a copy of
     // the database can't be replayed as a session.
 
     let knex: any;
@@ -501,15 +501,59 @@ test.describe('session tokens', () => {
         const cookie = await sessionCookie(request);
         expect(cookie).toBeTruthy();
 
-        const rows = await knex('users').select('token').where({ username: user.username });
-        expect(rows[0].token).not.toBe(cookie);
-        expect(rows[0].token).toBe(crypto.createHash('sha256').update(cookie!).digest('hex'));
+        const rows = await knex('sessions').join('users', 'users.user_id', 'sessions.user_id')
+            .select('sessions.token_hash').where({ username: user.username });
+        expect(rows).toHaveLength(1);
+        expect(rows[0].token_hash).not.toBe(cookie);
+        expect(rows[0].token_hash).toBe(crypto.createHash('sha256').update(cookie!).digest('hex'));
 
         // and the cookie still authenticates
         const save = await request.post(url('/saveLibrary'), {
             data: { username: user.username, sync_token: user.sync_token, data: user.library },
         });
         expect(save.status()).toBe(200);
+        await request.dispose();
+    });
+
+    const signedIn = async (request: APIRequestContext) => (await (await request.get(url('/api/viewer'))).json()).username;
+
+    test('a phone and a laptop stay signed in side by side; signing out ends one', async ({ playwright }) => {
+        const laptop = await playwright.request.newContext();
+        const user = await registerViaApi(laptop);
+        const phone = await playwright.request.newContext();
+        expect((await phone.post(url('/signin'), { data: { username: user.username, password: user.password } })).status()).toBe(200);
+        expect(await signedIn(laptop)).toBe(user.username);
+        expect(await signedIn(phone)).toBe(user.username);
+
+        await phone.post(url('/signout'));
+        expect(await signedIn(phone)).toBeNull();
+        expect(await signedIn(laptop)).toBe(user.username);
+        await laptop.dispose();
+        await phone.dispose();
+    });
+
+    test('"Sign out other devices" keeps only this one', async ({ playwright }) => {
+        const laptop = await playwright.request.newContext();
+        const user = await registerViaApi(laptop);
+        const lost = await playwright.request.newContext();
+        await lost.post(url('/signin'), { data: { username: user.username, password: user.password } });
+
+        const response = await laptop.post(url('/signout-others'), { data: {} });
+        expect(response.status()).toBe(200);
+        expect((await response.json()).ended).toBe(1);
+        expect(await signedIn(lost)).toBeNull();
+        expect(await signedIn(laptop)).toBe(user.username);
+        await laptop.dispose();
+        await lost.dispose();
+    });
+
+    test('a session older than sessionDays no longer works', async ({ playwright }) => {
+        const request = await playwright.request.newContext();
+        const user = await registerViaApi(request);
+        expect(await signedIn(request)).toBe(user.username);
+        const { user_id: id } = await knex('users').where({ username: user.username }).first('user_id');
+        await knex('sessions').where({ user_id: id }).update({ created_at: new Date(Date.now() - 91 * 86400000) });
+        expect(await signedIn(request)).toBeNull();
         await request.dispose();
     });
 

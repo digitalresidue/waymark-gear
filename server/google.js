@@ -19,7 +19,7 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 import knex from './db.js';
 import { replaceLibrary } from './library-store.js';
 import { logWithRequest } from './log.js';
-import { hashSessionToken, startSession } from './auth.js';
+import { optionalUser, startSession } from './auth.js';
 import { Library } from '../client/dataTypes.js';
 import { pickUsername } from './usernames.js';
 import { SIGNUP_OFFER_MS } from './signup-offer.js';
@@ -179,8 +179,7 @@ router.get('/auth/google/callback', async (req, res) => {
 
     try {
         if (saved.mode === 'link') {
-            const token = req.cookies.lp ? hashSessionToken(String(req.cookies.lp)) : null;
-            const current = token ? await knex('users').where({ token }).first() : null;
+            const current = await optionalUser(req);
             if (!current) return fail('link without a session', '/signin');
             const other = await knex('users').where({ google_sub: sub }).whereNot({ user_id: current.user_id }).first('user_id');
             if (other) return fail('google account already linked elsewhere', '/?google=in-use');
@@ -204,7 +203,7 @@ router.get('/auth/google/callback', async (req, res) => {
                     email_verified: true,
                     google_sub: sub,
                     password: null,
-                    token: hashSessionToken(crypto.randomBytes(48).toString('hex')),
+                    token: '', // unused since server/sessions.js
                     sync_token: 0,
                     registered: new Date(),
                     last_seen: new Date(),
@@ -234,8 +233,7 @@ router.get('/auth/google/callback', async (req, res) => {
 // Disconnect Google from an account. Only allowed if the account also has a
 // password, or the user would lock themselves out.
 router.post('/auth/google/unlink', async (req, res) => {
-    const token = req.cookies.lp ? hashSessionToken(String(req.cookies.lp)) : null;
-    const user = token ? await knex('users').where({ token }).first() : null;
+    const user = await optionalUser(req);
     if (!user) return res.status(401).json({ message: 'Please log in.' });
     if (!user.password) {
         return res.status(400).json({ message: 'Set a password first, or you would have no way to sign in.' });

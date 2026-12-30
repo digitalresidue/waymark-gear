@@ -127,7 +127,7 @@ function backTo(uri, params) {
 
 // Ties the consent form to this signed-in session, so another site can't
 // submit it on someone's behalf.
-const formSignature = (user, fields) => crypto.createHmac('sha256', String(user.token || user.user_id))
+const formSignature = (user, fields) => crypto.createHmac('sha256', user.sessionHash)
     .update(JSON.stringify(PARAMS.map((p) => fields[p] || ''))).digest('hex');
 
 router.get('/oauth/authorize', async (req, res) => {

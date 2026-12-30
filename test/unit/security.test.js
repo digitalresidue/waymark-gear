@@ -18,6 +18,8 @@ function buildApp() {
     app.use(authRateLimit());
     app.post('/signin', (_req, res) => res.json({ ok: true }));
     app.post('/saveLibrary', (_req, res) => res.json({ ok: true }));
+    app.post('/forgotUsername', (_req, res) => res.json({ ok: true }));
+    app.put('/api/profile', (_req, res) => res.json({ ok: true }));
     app.get('/r/:id', (_req, res) => res.json({ ok: true }));
     return app;
 }
@@ -60,6 +62,17 @@ describe('authRateLimit', () => {
         // /saveLibrary with a password must not be a way around the limit.
         const res = await post(`${base}/saveLibrary`, { username: 'a', password: 'b' });
         assert.equal(res.status, 429);
+    });
+
+    test('neither another method nor another spelling of a path gets around it', async () => {
+        const put = await fetch(`${base}/api/profile`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: 'a', password: 'b' }),
+        });
+        assert.equal(put.status, 429);
+        assert.equal((await post(`${base}/forgotUsername/`, { email: 'a@example.com' })).status, 429);
+        assert.equal((await post(`${base}/FORGOTusername`, { email: 'a@example.com' })).status, 429);
     });
 
     test('ordinary requests are never counted', async () => {
