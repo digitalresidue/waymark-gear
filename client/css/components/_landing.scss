@@ -278,6 +278,11 @@ $land-ember-light: #E8A57E; // Ember on Forest: 5.9:1
     font-size: 14px;
 }
 
+.wgLanding .wgLandFine a {
+    color: #fff;
+    text-decoration: underline;
+}
+
 .wgLandHeroCardWrap {
     display: flex;
     flex: 1 1 420px;

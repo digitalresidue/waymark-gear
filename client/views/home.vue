@@ -26,6 +26,7 @@
                         </template>
                         <a href="#kits" class="wgBtn wgBtnGhost">Browse kits</a>
                     </div>
+                    <signupNotice v-if="!hasLibrary && googleOn" class="wgHeroNote" />
                     <p v-if="!hasLibrary" class="wgHeroNote wgMuted">
                         <!-- eslint-disable-next-line vue/singleline-html-element-content-newline -->
                         Free, and no account needed to start. Prefer email? <router-link to="/register">Create an account</router-link> or <router-link to="/signin">sign in</router-link>.
@@ -403,6 +404,7 @@ import siteHeader from '../components/site-header.vue';
 import siteFooter from '../components/site-footer.vue';
 import globalAlerts from '../components/global-alerts.vue';
 import googleButton from '../components/google-button.vue';
+import signupNotice from '../components/signup-notice.vue';
 import kitCard from '../components/kit-card.vue';
 import { api, formatWeightMg, siteConfig } from '../utils/format.js';
 
@@ -426,7 +428,7 @@ const EXAMPLE = {
 
 export default {
     name: 'Home',
-    components: { siteHeader, siteFooter, globalAlerts, googleButton, kitCard },
+    components: { siteHeader, siteFooter, globalAlerts, googleButton, kitCard, signupNotice },
     data() {
         return {
             // Trails, latest reviews, brands, leaderboards (GET /api/home).
