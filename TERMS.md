@@ -120,8 +120,8 @@ feature for planning a hike stays free.
 - **No refunds.** Payments aren't refundable, including for part of a period you
   don't use, except where the law requires a refund. If the law where you live
   gives you a right to cancel or be refunded, this doesn't take it away.
-- **Cancel before you delete your account.** Deleting your account doesn't cancel
-  the subscription. If you've already deleted it, email [contact@waymarkgear.com](mailto:contact@waymarkgear.com) and we'll cancel it.
+- **Deleting your account cancels your plan** right away. You won't be charged again,
+  and the rest of the period isn't refunded, except where the law requires it.
 - **Sign-up offer.** If you subscribed with a discount offered when you joined, it
   applies for as long as that subscription continues. It ends if you cancel.
 - **Price changes.** We may change the price for future periods with at least 30

@@ -317,8 +317,8 @@ Some things last longer:
 - **Payment records** are kept by Stripe, and by us where tax or accounting law
   requires it.
 
-If you're a paying Supporter, **cancel your plan first**: deleting your account
-doesn't cancel a subscription at Stripe.
+If you're a paying Supporter, deleting your account also cancels your plan at
+Stripe, so you won't be charged again.
 
 ## Your rights
 
