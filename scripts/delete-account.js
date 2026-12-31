@@ -178,7 +178,7 @@ async function main() {
         // thing that is missing when you need it.
         fs.writeFileSync(backupPath, JSON.stringify({ deletedAt: new Date().toISOString(), user, lists }, null, 2));
 
-        const { removedImages, imageError } = await deleteUserAccount(user);
+        const { cancelledSubscriptions, removedImages, imageError } = await deleteUserAccount(user);
 
         // Same shape as the app's logger, so an operator deletion is greppable
         // alongside the user-initiated ones.
@@ -190,6 +190,7 @@ async function main() {
             shareLinks,
             imagesExpected: images,
             removedImages,
+            cancelledSubscriptions,
             backup: path.relative(process.cwd(), backupPath),
             ...(imageError ? { err: { message: imageError.message } } : {}),
         }));

@@ -6,6 +6,9 @@
             <p class="lpWarning">
                 <strong>This action is permanent and cannot be undone.</strong>
             </p>
+            <p v-if="paysForSupporter" data-testid="delete-cancels-plan">
+                Your Supporter plan will be cancelled right away, and you won't be charged again. Payments already made aren't refunded, except where the law requires it.
+            </p>
             <p v-if="hasPassword">
                 If you want to delete your account, please enter your current password and the text <strong>delete my account</strong>:
             </p>
@@ -31,6 +34,7 @@
 <script>
 import errors from './errors.vue';
 import modal from './modal.vue';
+import { api } from '../utils/format.js';
 import { fetchJson } from '../utils/utils.js';
 
 export default {
@@ -52,6 +56,7 @@ export default {
             errors: [],
             confirmationText: '',
             currentPassword: '',
+            paysForSupporter: false,
         };
     },
     computed: {
@@ -63,6 +68,17 @@ export default {
             // Trimmed: phone keyboards add a trailing space when you accept an
             // autocomplete suggestion, which is invisible in the field.
             return this.confirmationText.trim().toLocaleLowerCase() === 'delete my account';
+        },
+    },
+    watch: {
+        async shown(shown) {
+            if (!shown) return;
+            try {
+                const plan = await api('/api/plan');
+                this.paysForSupporter = plan.supporter && plan.source === 'stripe';
+            } catch {
+                this.paysForSupporter = false; // only a note; deleting cancels the plan either way
+            }
         },
     },
     methods: {

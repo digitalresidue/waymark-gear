@@ -328,8 +328,9 @@ the gear page instead.
    price ids (`price_…`) into `.env` as `STRIPE_PRICE_MONTHLY` and
    `STRIPE_PRICE_YEARLY`.
 2. **Developers → API keys**: put the secret key in `STRIPE_SECRET_KEY`. (A
-   restricted key needs write access to Checkout Sessions and Customer portal
-   and read access to Subscriptions.)
+   restricted key needs write access to Checkout Sessions, Customer portal and
+   Subscriptions: deleting an account cancels its plan, and is refused if
+   Stripe can't do that.)
 3. **Developers → Webhooks → Add endpoint**: `https://waymarkgear.com/stripe/webhook`,
    events `checkout.session.completed`, `customer.subscription.created`,
    `customer.subscription.updated`, `customer.subscription.deleted`. Put its

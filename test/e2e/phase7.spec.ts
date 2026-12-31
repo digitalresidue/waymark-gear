@@ -249,6 +249,76 @@ test.describe('Phase 7: affiliate links and the Supporter plan', () => {
     });
 });
 
+test.describe('Deleting an account that pays for Supporter', () => {
+    let knex: any;
+
+    test.beforeAll(async () => {
+        const Knex = (await import('knex')).default;
+        const { connectionConfig } = await import('../../server/db-config.js');
+        knex = Knex({ client: 'pg', connection: connectionConfig() });
+    });
+
+    test.afterAll(async () => {
+        await knex?.destroy();
+    });
+
+    const stripeBase = 'http://127.0.0.1:3998';
+    const auth = { Authorization: 'Bearer sk_test_fake' };
+    const checkout = async (request: APIRequestContext) => {
+        const response = await request.post(url('/api/plan/checkout'), { data: { interval: 'month' } });
+        expect(response.status()).toBe(200);
+        return (await response.json()).url as string;
+    };
+    const subscription = async (request: APIRequestContext, payUrl: string) => {
+        const session = await (await request.get(`${stripeBase}/v1/checkout/sessions/${payUrl.split('/').pop()}`, { headers: auth })).json();
+        return (await request.get(`${stripeBase}/v1/subscriptions/${session.subscription}`, { headers: auth })).json();
+    };
+
+    test('cancels the plan at Stripe, and says so first', async ({ browser, request }) => {
+        const u = await newUser(browser, 'p7del');
+        const pay = await checkout(u.page.request);
+        await u.page.goto(pay);
+        await expect.poll(async () => (await (await u.page.request.get(url('/api/plan'))).json()).source).toBe('stripe');
+        expect((await subscription(request, pay)).status).toBe('active');
+
+        await u.page.goto(testRoot);
+        await u.page.getByTestId('account-menu').hover();
+        await u.page.getByText('Account Settings').click();
+        await u.page.getByText('Delete account', { exact: false }).first().click();
+        const dialog = u.page.locator('#deleteAccount');
+        await expect(dialog.getByTestId('delete-cancels-plan')).toBeVisible();
+        await dialog.locator('[name=currentPassword]').fill(u.password);
+        await dialog.locator('[name=confirmationText]').fill('delete my account');
+        await dialog.locator('input[type=submit]').click();
+        await expect(u.page).toHaveURL(/\/signin/);
+        expect((await subscription(request, pay)).status).toBe('canceled');
+        await u.context.close();
+    });
+
+    test('a checkout paid after the account is gone is cancelled too', async ({ browser, request }) => {
+        const u = await newUser(browser, 'p7late');
+        const pay = await checkout(u.page.request);
+        const del = await u.page.request.post(url('/delete-account'), { data: { username: u.username, password: u.password } });
+        expect(del.status()).toBe(200);
+        await request.get(pay, { maxRedirects: 0 });
+        expect((await subscription(request, pay)).status).toBe('canceled');
+        await u.context.close();
+    });
+
+    test("if Stripe can't cancel, the account stays", async ({ browser }) => {
+        const u = await newUser(browser, 'p7stay');
+        await knex('users').where({ username: u.username }).update({ stripe_customer_id: 'cus_unreachable', plan: 'supporter', plan_source: 'stripe' });
+        const remove = () => u.page.request.post(url('/delete-account'), { data: { username: u.username, password: u.password } });
+        const refused = await remove();
+        expect(refused.status()).toBe(502);
+        expect((await refused.json()).errors[0].message).toContain("hasn't been deleted");
+        expect((await (await u.page.request.get(url('/api/viewer'))).json()).username).toBe(u.username);
+        await knex('users').where({ username: u.username }).update({ stripe_customer_id: null });
+        expect((await remove()).status()).toBe(200);
+        await u.context.close();
+    });
+});
+
 test.describe('Phase 7: API, MCP and AI assistant sign-in', () => {
     const rpc = (request: APIRequestContext, token: string | null, body: any) => request.post(url('/mcp'), {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(token ? { Authorization: `Bearer ${token}` } : {}) },

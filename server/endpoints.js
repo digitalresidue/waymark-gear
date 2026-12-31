@@ -594,9 +594,9 @@ async function deleteAccount(req, res, user) {
     }
 
     try {
-        const { removedImages, imageError } = await deleteUserAccount(user);
+        const { cancelledSubscriptions, removedImages, imageError } = await deleteUserAccount(user);
 
-        logWithRequest(req, { message: 'Completed account delete', username: user.username });
+        logWithRequest(req, { message: 'Completed account delete', username: user.username, cancelledSubscriptions });
         if (imageError) {
             logWithRequest(req, { message: 'Account image cleanup failed', username: user.username, err: imageError });
         } else {
@@ -606,6 +606,9 @@ async function deleteAccount(req, res, user) {
         return res.status(200).json({ message: 'success' });
     } catch (err) {
         logWithRequest(req, { message: 'Account delete failed', username: user.username, err });
+        if (err.billing) {
+            return res.status(502).json({ errors: [{ message: "We couldn't cancel your Supporter plan, so your account hasn't been deleted. Please try again in a few minutes." }] });
+        }
         res.status(500).json({ errors: [{ message: 'An error occurred, please try again later.' }] });
     }
 }
