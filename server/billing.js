@@ -15,41 +15,19 @@ import knex from './db.js';
 import { authenticateUser, authenticateOwner } from './auth.js';
 import { logWithRequest, logger } from './log.js';
 import { forgetUserPages } from './page-cache.js';
+import { cancelSubscription, stripe, stripeCall } from './stripe.js';
 import { supporterPerks } from '../client/utils/supporter-perks.js';
 
 const router = express.Router();
 const GRACE_MS = 3 * 86400000; // a late renewal doesn't drop the badge at once
 const ACTIVE = ['active', 'trialing', 'past_due'];
 
-export const stripe = () => (config.has('stripe') ? config.get('stripe') : {});
+export { stripe, stripeCall };
 export const billingEnabled = () => Boolean(stripe().secretKey && stripe().priceMonthly);
 
 export function isSupporter(user, now = Date.now()) {
     if (!user || user.plan !== 'supporter') return false;
     return !user.plan_until || new Date(user.plan_until).getTime() > now;
-}
-
-// Stripe takes form-encoded bodies with bracketed keys.
-function form(obj, prefix = '', out = new URLSearchParams()) {
-    for (const [k, v] of Object.entries(obj)) {
-        if (v === undefined || v === null) continue;
-        const key = prefix ? `${prefix}[${k}]` : k;
-        if (typeof v === 'object') form(v, key, out);
-        else out.append(key, String(v));
-    }
-    return out;
-}
-
-export async function stripeCall(method, path, body) {
-    const s = stripe();
-    const res = await fetch(`${s.apiBase || 'https://api.stripe.com'}${path}`, {
-        method,
-        headers: { Authorization: `Bearer ${s.secretKey}`, ...(body ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}) },
-        body: body ? form(body).toString() : undefined,
-    });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error((json.error && json.error.message) || `Stripe error ${res.status}`);
-    return json;
 }
 
 // The owner's own words for what Supporter money gives to trails, or ''.
@@ -190,8 +168,13 @@ export async function webhookHandler(req, res) {
     try {
         const obj = event.data && event.data.object;
         if (event.type === 'checkout.session.completed' && obj && obj.client_reference_id && obj.customer) {
-            await knex('users').where({ user_id: obj.client_reference_id }).update({ stripe_customer_id: String(obj.customer) });
-            if (obj.subscription) await applySubscription(await stripeCall('GET', `/v1/subscriptions/${encodeURIComponent(obj.subscription)}`));
+            const found = await knex('users').where({ user_id: obj.client_reference_id }).update({ stripe_customer_id: String(obj.customer) });
+            if (!found && obj.subscription) {
+                // They paid from a checkout left open after deleting their
+                // account: nobody could ever cancel it, so end it now.
+                await cancelSubscription(obj.subscription);
+                logger.info({ message: 'cancelled a subscription for a deleted account', subscription: obj.subscription });
+            } else if (obj.subscription) await applySubscription(await stripeCall('GET', `/v1/subscriptions/${encodeURIComponent(obj.subscription)}`));
         } else if (/^customer\.subscription\.(created|updated|deleted)$/.test(event.type) && obj) {
             await applySubscription(obj);
         }

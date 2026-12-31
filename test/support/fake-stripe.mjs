@@ -75,6 +75,19 @@ http.createServer(async (req, res) => {
             if (req.method === 'GET' && cs && sessions.has(cs[1])) return json(res, 200, sessions.get(cs[1]));
             const m = /^\/v1\/subscriptions\/(.+)$/.exec(url.pathname);
             if (req.method === 'GET' && m && subscriptions.has(m[1])) return json(res, 200, subscriptions.get(m[1]));
+            if (req.method === 'GET' && url.pathname === '/v1/subscriptions') {
+                const customer = url.searchParams.get('customer');
+                // For tests: a customer Stripe can't be reached about.
+                if (customer === 'cus_unreachable') return json(res, 500, { error: { message: 'Something went wrong' } });
+                return json(res, 200, { object: 'list', data: [...subscriptions.values()].filter((s) => s.customer === customer && s.status !== 'canceled') });
+            }
+            if (req.method === 'DELETE' && m) {
+                const sub = subscriptions.get(m[1]);
+                if (!sub || sub.status === 'canceled') return json(res, 404, { error: { code: 'resource_missing', message: 'No such subscription' } });
+                sub.status = 'canceled';
+                json(res, 200, sub);
+                return sendEvent('customer.subscription.deleted', sub).catch(() => {});
+            }
             return json(res, 404, { error: { message: 'Not found' } });
         }
 
@@ -91,6 +104,7 @@ http.createServer(async (req, res) => {
                 items: { data: [{ current_period_end: Math.floor(Date.now() / 1000) + (yearly ? 365 : 30) * 86400 }] },
             };
             subscriptions.set(sub.id, sub);
+            s.subscription = sub.id;
             await sendEvent('checkout.session.completed', { id: s.id, customer: s.customer, client_reference_id: s.client_reference_id, subscription: sub.id, mode: 'subscription' });
             res.writeHead(303, { Location: s.success_url });
             return res.end();

@@ -1,6 +1,7 @@
 import knex from './db.js';
 import { deleteUserImages } from './images.js';
 import { forgetUserPages } from './page-cache.js';
+import { cancelSubscriptionsFor } from './stripe.js';
 
 
 /**
@@ -12,11 +13,22 @@ import { forgetUserPages } from './page-cache.js';
  * like the FK ordering and the image directory, whose name is a hash of the
  * user_id rather than anything you could spot in the filesystem.
  *
- * Returns { removedImages, imageError }. Image cleanup is best effort and
+ * A paid Supporter plan is cancelled at Stripe first. If that fails this
+ * throws (err.billing is true) and nothing is deleted.
+ *
+ * Returns { cancelledSubscriptions, removedImages, imageError }. Image cleanup is best effort and
  * reported rather than thrown: the account is already gone by then, and files
  * left behind are recoverable in a way that failing the caller is not.
  */
 async function deleteUserAccount(user) {
+    let cancelledSubscriptions;
+    try {
+        cancelledSubscriptions = await cancelSubscriptionsFor(user);
+    } catch (err) {
+        err.billing = true;
+        throw err;
+    }
+
     // list rows FK-reference the user, so they must go first (same transaction)
     await knex.transaction(async (trx) => {
         await trx('list').where({ user_id: user.user_id }).del();
@@ -30,9 +42,9 @@ async function deleteUserAccount(user) {
     // After the commit, so a rolled-back delete never destroys photos.
     try {
         forgetUserPages(user.user_id);
-        return { removedImages: deleteUserImages(user.user_id) };
+        return { cancelledSubscriptions, removedImages: deleteUserImages(user.user_id) };
     } catch (err) {
-        return { removedImages: 0, imageError: err };
+        return { cancelledSubscriptions, removedImages: 0, imageError: err };
     }
 }
 
