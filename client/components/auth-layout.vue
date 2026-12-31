@@ -13,6 +13,8 @@
                     <p v-if="googleError" class="wgAuthError" role="alert" data-testid="google-error">
                         {{ googleError }}
                     </p>
+                    <!-- Signing in with Google makes an account for someone new. -->
+                    <signupNotice v-if="cardId === 'register' || (google && googleOn)" />
                     <template v-if="google">
                         <googleButton class="wgAuthGoogle" @availability="googleOn = $event" />
                         <div v-if="googleOn" class="wgAuthDivider">
@@ -39,6 +41,7 @@ import siteHeader from './site-header.vue';
 import siteFooter from './site-footer.vue';
 import globalAlerts from './global-alerts.vue';
 import googleButton from './google-button.vue';
+import signupNotice from './signup-notice.vue';
 
 const GOOGLE_ERRORS = {
     'google-email-exists': 'An account with that email already exists. Sign in with your username and password, then connect Google from Account settings.',
@@ -50,7 +53,7 @@ const GOOGLE_ERRORS = {
 
 export default {
     name: 'AuthLayout',
-    components: { siteHeader, siteFooter, globalAlerts, googleButton },
+    components: { siteHeader, siteFooter, globalAlerts, googleButton, signupNotice },
     props: {
         title: { type: String, required: true },
         subtitle: { type: String, default: '' },
