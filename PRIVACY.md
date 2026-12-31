@@ -232,8 +232,8 @@ information on your device once you play it, under
 
 ## Who else handles your data
 
-- **DigitalOcean** hosts the application, database and backups, and
-  therefore stores everything above on our behalf.
+- **DigitalOcean** hosts the application, database and backups on servers in
+  the United States, and therefore stores everything above on our behalf.
 - **Cloudflare** sits between your browser and our server to protect and speed
   up the site. Every request passes through it, including your IP address. It may
   set its own strictly necessary security cookies.
@@ -308,9 +308,10 @@ Some things last longer:
 
 - **Comments you left on other people's lists** are emptied and shown as
   "deleted", so the replies other people wrote to them still make sense.
-- **Backups** are made every night and kept on our server for 14 days. Backup
-  copies stored elsewhere can last longer. We use backups only to restore the
-  site.
+- **Backups** are made every night and kept on our server for 14 days. DigitalOcean
+  also keeps backup copies of the whole server for up to four weeks. Together,
+  that means deleted data can stay in backups for up to about six weeks. We use
+  backups only to restore the site.
 - **Server logs, problem reports and records of staff actions** may still contain
   your username.
 - **Payment records** are kept by Stripe, and by us where tax or accounting law
@@ -341,8 +342,8 @@ make automated decisions that have legal or similarly significant effects on you
 data: to provide the service you signed up for (your account, lists, trips and
 Supporter plan); your consent (body stats and Analytics, which you can withdraw at
 any time); our legitimate interest in keeping the site secure and working (logs,
-moderation and anonymous counts); and legal obligations. Our providers may process
-data in the United States and other countries.
+moderation and anonymous counts); and legal obligations. Your data is
+stored in the United States, and our providers may process it in other countries.
 
 ## Children
 
